@@ -113,14 +113,27 @@ export default {
       now: '',
       interval: null,
       options: {
-        chart: { type: 'column' },
+        chart: {
+          type: 'column',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
+        },
         plotOptions: {
           series: {
             borderWidth: 0,
+            style: {
+              fontFamily: 'Poppins, "Open Sans", sans-serif',
+            },
             dataLabels: { enabled: true, style: { color: '#ffffff' } },
           },
         },
-        title: { text: '' },
+        title: {
+          text: '',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
+        },
         xAxis: {
           categories: [],
           labels: { style: { color: '#FFFFFF' } },
@@ -345,7 +358,11 @@ export default {
         subtitleColor = this.theme.themes[currentTheme].subtitlecolor;
       }
 
-      const style = { color: subtitleColor, fontSize: lablesize };
+      const style = {
+        color: subtitleColor,
+        fontSize: lablesize,
+        fontFamily: 'Poppins, "Open Sans", sans-serif',
+      };
 
       if (!this.options.xAxis.labels) this.options.xAxis.labels = {};
       this.options.xAxis.labels.style = style;
@@ -355,9 +372,15 @@ export default {
       if (!this.options.yAxis.labels) this.options.yAxis.labels = {};
       this.options.yAxis.labels.style = style;
 
-      if
-      (!this.options.plotOptions.series.dataLabels) this.options.plotOptions.series.dataLabels = {};
-      this.options.plotOptions.series.dataLabels.style = { fontSize: lablesize, color: '#ffffff' };
+      if (!this.options.plotOptions.series.dataLabels) {
+        this.options.plotOptions.series.dataLabels = {};
+      }
+      this.options.plotOptions.series.dataLabels.style = {
+        fontSize: lablesize,
+        color: '#ffffff',
+        textOutline: 'none',
+        fontFamily: 'Poppins, "Open Sans", sans-serif',
+      };
     },
 
     createUUID() {

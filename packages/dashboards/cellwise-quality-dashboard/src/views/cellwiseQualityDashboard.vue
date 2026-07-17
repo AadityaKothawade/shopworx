@@ -161,7 +161,7 @@ export default {
     ...mapGetters('cellwiseQualityDashboard', ['activeSite']),
 
     dashboardTitle() {
-      const cell = this.$route.query.selectedcell;
+      const cell = this.$route.query.selectedcell || this.$route.query.cellname;
       if (cell) {
         return `Quality Dashboard - ${cell}`;
       }
@@ -188,16 +188,38 @@ export default {
       immediate: true,
       async handler(val) {
         const query = val.query || {};
-        if (query.theme) {
-          const isDark = query.theme !== 'light';
-          this.$vuetify.theme.dark = isDark;
-          if (this.theme) this.theme.isDark = isDark;
+        const nextQuery = { ...query };
+        let shouldReplaceQuery = false;
+        const routeCell = query.selectedcell || query.cellname;
+
+        let urlTheme = query.theme;
+        if (urlTheme !== 'dark' && urlTheme !== 'light') {
+          const localDark = localStorage.getItem('dark');
+          urlTheme = (localDark === 'false' || localDark === false) ? 'light' : 'dark';
+        }
+
+        if (query.theme !== urlTheme) {
+          nextQuery.theme = urlTheme;
+          shouldReplaceQuery = true;
+        }
+
+        if (shouldReplaceQuery) {
+          this.$router.replace({ query: nextQuery }).catch(() => {});
+          return;
+        }
+
+        const isDark = urlTheme === 'dark';
+        this.$vuetify.theme.dark = isDark;
+        if (this.theme && this.theme.isDark !== isDark) {
+          this.setTheme({ ...this.theme, isDark });
         }
 
         const userKey = `${query.userid || ''}|${query.customerid || ''}|${query.username || ''}`;
         if (!this.dashboardBootstrapped || this.dashboardUserKey !== userKey) {
           this.dashboardUserKey = userKey;
           await this.initializeDashboard(query);
+        } else if (routeCell) {
+          this.setSelectedCell(routeCell);
         }
       },
     },
@@ -260,6 +282,7 @@ export default {
       'setCustomerId',
       'setUsername',
       'setTheme',
+      'setSelectedCell',
     ]),
     ...mapActions('user', ['getMe']),
     ...mapActions('cellwiseQualityDashboard', ['getMachines', 'getBusinessTime', 'allShifts']),
@@ -279,7 +302,6 @@ export default {
     async initializeDashboard(query) {
       this.loading = true;
       this.initialized = false;
-      this.dashboardBootstrapped = true;
 
       const { userid, customerid, username } = query;
       let finalUserId = +userid;
@@ -303,10 +325,37 @@ export default {
       this.setCustomerId(finalCustomerId || 0);
       this.setUsername(finalUsername || 'admin@shopworx');
 
-      // await this.fetchConfig();
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
+
+      const machines = this.$store.state.cellwiseQualityDashboard.machines || [];
+      const allCells = machines.map((m) => m.machinecell).filter((c) => c && c.trim() !== '');
+      const uniqueCells = [...new Set(allCells)].sort();
+
+      if (uniqueCells.length > 0) {
+        const STORAGE_KEY = 'cellwiseQuality_selectedCell';
+        const storedCell = localStorage.getItem(STORAGE_KEY);
+        let targetCell = query.selectedcell || query.cellname;
+
+        if (!targetCell || !uniqueCells.includes(targetCell)) {
+          if (storedCell && uniqueCells.includes(storedCell)) {
+            targetCell = storedCell;
+          } else {
+            const [firstCell] = uniqueCells;
+            targetCell = firstCell;
+          }
+        }
+
+        localStorage.setItem(STORAGE_KEY, targetCell);
+        this.setSelectedCell(targetCell);
+
+        if (this.$route.query.selectedcell !== targetCell) {
+          this.$router.replace({
+            query: { ...this.$route.query, selectedcell: targetCell },
+          }).catch(() => {});
+        }
+      }
 
       if (this.activeSite) {
         this.initialized = true;
@@ -314,6 +363,7 @@ export default {
         console.log('[Component Log] Waiting for Shopworx shell to hydrate user session...');
       }
 
+      this.dashboardBootstrapped = true;
       this.loading = false;
     },
 

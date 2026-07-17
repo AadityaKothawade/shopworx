@@ -13,7 +13,7 @@
 import { mapActions, mapState } from 'vuex';
 import StackChart from '../StackChart.vue';
 import {
-  buildDowntimeDepartmentList,
+  buildDowntimeDepartmentDisplayOrder,
   getDowntimeCategoryColor,
   getDowntimeDepartmentValue,
   summarizeDowntimeByMachineCategory,
@@ -33,7 +33,7 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', [
-      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config',
+      'shifts', 'serverTime', 'dataFromJSON', 'machines', 'downtimeReasons', 'currentDate', 'config', 'theme',
     ]),
     cellname() { return this.$route.query.selectedcell; },
   },
@@ -41,6 +41,10 @@ export default {
     cellname() { this.fetchData(); },
     currentDate(newVal, oldVal) {
       if (newVal && newVal !== oldVal && !this.dataFromJSON) this.fetchData();
+    },
+    'theme.isDark': function themeIsDark() {
+      if (this.dataFromJSON) this.dummydata();
+      else this.fetchData();
     },
   },
   mounted() {
@@ -157,14 +161,13 @@ export default {
               this.downtimeReasons,
             );
             const series = [];
-            const visibleCategories = buildDowntimeDepartmentList({
-              categoryMap: deptMap,
-              config: this.config,
-              downtimeReasons: this.downtimeReasons,
-            }).filter((catName) => {
-              const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
-              return Object.values(departmentValues).some((amount) => Number(amount) > 0);
-            });
+            const activeTheme = this.$vuetify.theme.dark ? 'dark' : 'light';
+            const visibleCategories = buildDowntimeDepartmentDisplayOrder(
+              actualArray,
+              this.downtimeReasons,
+              6,
+            );
+            const departmentOrder = visibleCategories;
 
             visibleCategories.forEach((catName) => {
               const departmentValues = getDowntimeDepartmentValue(deptMap, catName) || {};
@@ -173,7 +176,12 @@ export default {
               series.push({
                 name: catName,
                 data: dataArr,
-                color: getDowntimeCategoryColor(catName, this.config),
+                color: getDowntimeCategoryColor(
+                  this.config,
+                  catName,
+                  activeTheme,
+                  departmentOrder,
+                ),
               });
             });
 

@@ -3,7 +3,7 @@ const routes = [
     path: 'cellwise-production-dashboard', // cellwise-production-dashboard
     component: () => import(/* webpackChunkName: "cellwise-production-dashboard" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {

@@ -57,6 +57,9 @@ export default {
         chart: {
           type: 'line',
           backgroundColor: 'transparent',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
         },
         plotOptions: {
           line: {
@@ -136,6 +139,7 @@ export default {
           ...plotOpts.line.dataLabels.style,
           color: currentTheme.titlecolor,
           textOutline: 'none',
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         };
       }
 
@@ -143,12 +147,14 @@ export default {
         this.options.xAxis.labels.style = {
           ...this.options.xAxis.labels.style,
           color: currentTheme.subtitlecolor,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         };
       }
       if (this.options.yAxis.labels) {
         this.options.yAxis.labels.style = {
           ...this.options.yAxis.labels.style,
           color: currentTheme.subtitlecolor,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         };
       }
 
@@ -178,6 +184,7 @@ export default {
         this.options.plotOptions.line.dataLabels.style = {
           ...this.options.plotOptions.line.dataLabels.style,
           fontSize: `${lablesize}px`,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         };
       }
     },
