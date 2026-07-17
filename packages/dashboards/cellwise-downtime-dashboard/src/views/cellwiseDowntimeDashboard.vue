@@ -202,15 +202,12 @@ export default {
       async handler(val) {
         const query = val ? val.query : {};
         const routeCellName = query.selectedcell || query.cellname;
+        const nextQuery = { ...query };
+        let shouldReplaceQuery = false;
 
         if (routeCellName && query.selectedcell !== routeCellName) {
-          this.$router.replace({
-            query: {
-              ...query,
-              selectedcell: routeCellName,
-            },
-          }).catch(() => {});
-          return;
+          nextQuery.selectedcell = routeCellName;
+          shouldReplaceQuery = true;
         }
 
         let urlTheme = query.theme;
@@ -218,6 +215,16 @@ export default {
         if (urlTheme !== 'dark' && urlTheme !== 'light') {
           const localDark = localStorage.getItem('dark');
           urlTheme = (localDark === 'false' || localDark === false) ? 'light' : 'dark';
+        }
+
+        if (query.theme !== urlTheme) {
+          nextQuery.theme = urlTheme;
+          shouldReplaceQuery = true;
+        }
+
+        if (shouldReplaceQuery) {
+          this.$router.replace({ query: nextQuery }).catch(() => {});
+          return;
         }
 
         const isDark = urlTheme === 'dark';
@@ -298,6 +305,7 @@ export default {
       'setCustomerId',
       'setUsername',
       'setDataFromJSON',
+      'setConfigJson',
       'setIntervalFetch',
       'setSiteId',
       'setLoading',
@@ -345,6 +353,7 @@ export default {
       this.setCustomerId(finalCustomerId || 0);
       this.setUsername(finalUsername || 'admin@shopworx');
 
+      await this.fetchConfig();
       await this.allShifts();
       await this.getBusinessTime();
       await this.getMachines();
@@ -357,6 +366,15 @@ export default {
       }
 
       this.loading = false;
+    },
+
+    async fetchConfig() {
+      const configData = await this.getFileData('assets/config.json');
+      if (configData && typeof configData === 'object' && !Array.isArray(configData)) {
+        this.setConfigJson(configData);
+      } else {
+        this.setConfigJson({});
+      }
     },
 
     onResize() {

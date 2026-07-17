@@ -36,6 +36,8 @@ export default {
     return {
       loading: false,
       criticalpart: null,
+      fetchDataSerial: 0,
+      fetchCriticalPartSerial: 0,
     };
   },
   computed: {
@@ -61,7 +63,14 @@ export default {
             this.$refs.chart.selectedPart = '';
           }
           await this.fetchCriticalPart();
-          this.fetchData();
+          await this.fetchData();
+        }
+      },
+    },
+    yestedayworstpart: {
+      handler(newVal, oldVal) {
+        if (!this.dataFromJSON && newVal !== oldVal) {
+          this.fetchData(false, false);
         }
       },
     },
@@ -84,7 +93,29 @@ export default {
     ]),
     ...mapMutations('cellwiseQualityDashboard', ['setPlanParts']),
 
+    normalizePartName(value) {
+      return String(value || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    },
+
+    resolvePartName(target, candidates = []) {
+      const normalizedTarget = this.normalizePartName(target);
+      if (!normalizedTarget) return '';
+
+      const matched = candidates.find((candidate) => (
+        this.normalizePartName(candidate) === normalizedTarget
+      ));
+
+      return matched || '';
+    },
+
     async fetchData(part = false, loading = true) {
+      this.fetchDataSerial += 1;
+      const requestSerial = this.fetchDataSerial;
       if (loading) this.loading = true;
       if (part) {
         await this.setCriticalPart(part);
@@ -92,7 +123,9 @@ export default {
       }
 
       if (!this.currentDate) {
-        this.loading = false;
+        if (requestSerial === this.fetchDataSerial) {
+          this.loading = false;
+        }
         return;
       }
 
@@ -115,11 +148,14 @@ export default {
       };
 
       const res = await this.getReports({ reportName: 'hourlyrejectionbyreason', payload });
+      if (requestSerial !== this.fetchDataSerial) return;
       const data = (typeof res === 'string' ? JSON.parse(res) : res)?.reportData || res;
 
       // PASS THE 'part' ARGUMENT HERE
       this.setOptions(data, part);
-      this.loading = false;
+      if (requestSerial === this.fetchDataSerial) {
+        this.loading = false;
+      }
     },
 
     async setCriticalPart(part) {
@@ -140,13 +176,18 @@ export default {
     },
 
     async fetchCriticalPart() {
+      this.fetchCriticalPartSerial += 1;
+      const requestSerial = this.fetchCriticalPartSerial;
       const query = `?query=widget==${this.widgetnumber}%26%26cell=="${this.cellname}"`
         + '&sortquery=modifiedtimestamp==-1&pagenumber=1&pagesize=1';
       try {
         const res = await this.getCriticalPart(query);
+        if (requestSerial !== this.fetchCriticalPartSerial) return;
         this.criticalpart = (Array.isArray(res) && res.length) ? res[0] : null;
       } catch (e) {
-        this.criticalpart = null;
+        if (requestSerial === this.fetchCriticalPartSerial) {
+          this.criticalpart = null;
+        }
       }
     },
 
@@ -157,27 +198,23 @@ export default {
       if (uniqueParts.length > 0) this.setPlanParts(uniqueParts);
 
       let selectedPart = explicitPart || this.criticalpart?.partname || '';
-      let source = explicitPart ? 'user-selection' : 'db-config';
 
-      if (!selectedPart) {
-        selectedPart = this.yestedayworstpart?.[this.partindex]?.name
+      const resolvedSelectedPart = this.resolvePartName(selectedPart, uniqueParts);
+      if (resolvedSelectedPart) {
+        selectedPart = resolvedSelectedPart;
+      } else {
+        const fallbackSource = this.yestedayworstpart?.[this.partindex]?.name;
+        const fallbackPart = this.resolvePartName(fallbackSource, uniqueParts)
           || uniqueParts[this.partindex]
           || '';
-        source = 'ranked-fallback';
+        selectedPart = fallbackPart;
       }
-
-      console.log('[CriticalPart] resolved part',
-        {
-          widget: this.widgetnumber,
-          source,
-          selectedPart,
-        });
 
       if (this.$refs.chart) {
         this.$refs.chart.selectedPart = selectedPart;
 
         safeData.forEach((row) => {
-          if (row.partname?.trim().toLowerCase() === selectedPart?.trim().toLowerCase()) {
+          if (this.normalizePartName(row.partname) === this.normalizePartName(selectedPart)) {
             const reason = row.reason || 'Unknown';
             reasonMap[reason] = (reasonMap[reason] || 0) + (Number(row.rejected) || 0);
           }

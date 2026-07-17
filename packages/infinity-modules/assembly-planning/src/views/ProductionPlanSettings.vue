@@ -117,15 +117,17 @@
 
 <script>
 import SettingsWindow from '../components/settings/SettingsWindow.vue';
+import planningConfigMixin from '../mixins/planning-config';
 
 export default {
   name: 'ProductionPlanSettings',
+  mixins: [planningConfigMixin],
   components: {
     SettingsWindow,
   },
   data() {
     return {
-      items: [
+      baseItems: [
         {
           header: 'assemblyPlanning.settings.general',
         },
@@ -153,6 +155,12 @@ export default {
     this.redirect();
   },
   computed: {
+    items() {
+      if (this.isPlanImportEnabled) {
+        return this.baseItems;
+      }
+      return this.baseItems.filter((item) => item.to !== 'import');
+    },
     id() {
       return this.$route.params.id;
     },
@@ -191,9 +199,10 @@ export default {
       } else if (this.id && this.$vuetify.breakpoint.mdAndUp) {
         const validId = to.includes(this.id);
         if (!validId) {
-          const invalidPath = this.$route.fullPath;
-          this.$router.push({ name: '404', params: { 0: invalidPath } });
+          this.$router.push({ params: { id: to[0] } });
         }
+      } else if (this.id && !to.includes(this.id)) {
+        this.$router.push({ name: 'assemblyPlanSettings' });
       }
     },
   },

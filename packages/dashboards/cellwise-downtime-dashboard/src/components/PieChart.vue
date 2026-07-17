@@ -51,11 +51,12 @@
               `"
             >
               <div
-                class="titlecolor--text font-weight-medium"
+                class="font-weight-medium"
                 :style="`
                   font-size: calc(${scale} * ${legendValueSize}rem);
                   line-height: 1.05;
                   margin-bottom: 1px;
+                  color: ${legendValueColor};
                 `"
               >
                 {{ legend.y }}%
@@ -114,6 +115,9 @@ export default {
       options: {
         chart: {
           backgroundColor: 'transparent',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
           plotBackgroundColor: null,
           plotBorderWidth: null,
           plotShadow: false,
@@ -172,6 +176,17 @@ export default {
       if (this.legends.length > 9) return 0.65;
       return 0.8;
     },
+    legendValueColor() {
+      const isDark = this.activeTheme === 'dark';
+      if (isDark) return '#FFFFFF';
+
+      const themes = this.theme && this.theme.themes;
+      const currentTheme = themes && themes[this.activeTheme]
+        ? themes[this.activeTheme]
+        : null;
+
+      return (currentTheme && currentTheme.subtitlecolor) || '#333333';
+    },
     noData() {
       return !this.legends || !this.legends.some((legend) => Number(legend.y) > 0);
     },
@@ -211,11 +226,11 @@ export default {
         distance: -distance,
         format: '{point.percentage:.0f}',
         style: {
-          color: textColor,
+          color: '#FFFFFF',
           fontSize: `${lablesize}px`,
           fontWeight: 'normal',
           textOutline: 'none',
-          fontFamily: 'inherit',
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         },
       };
 
@@ -223,7 +238,7 @@ export default {
       this.options.title.style.lineHeight = `${lineheight}px`;
       this.options.title.style.color = textColor;
       this.options.title.style.fontWeight = 'normal';
-      this.options.title.style.fontFamily = 'inherit';
+      this.options.title.style.fontFamily = 'Poppins, "Open Sans", sans-serif';
     },
     createUUID() {
       let dt = new Date().getTime();

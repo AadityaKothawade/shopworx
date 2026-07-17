@@ -65,6 +65,7 @@
 		"@shopworx/sales": "^4.6.17",
 		"@shopworx/services": "^4.6.17",
 		"@shopworx/setup": "^4.6.17",
+		"@shopworx/monthly-planning": "^4.6.17",
 		"@shopworx/solution": "^4.6.17",
 		"@shopworx/spc": "^4.6.17",
 		"@shopworx/stock-taking": "^4.6.17",

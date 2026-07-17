@@ -35,9 +35,11 @@ import PlanStatusTemplate from './PlanStatusTemplate.vue';
 import PlanIdTemplate from './PlanIdTemplate.vue';
 import PlanStartTemplate from './PlanStartTemplate.vue';
 import PlanActionsTemplate from './PlanActionsTemplate.vue';
+import planningConfigMixin from '../../mixins/planning-config';
 
 export default {
   name: 'MachineView',
+  mixins: [planningConfigMixin],
   components: {
     PlanStatusTemplate,
     PlanIdTemplate,
@@ -50,9 +52,43 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      headers: [
+  computed: {
+    headers() {
+      if (this.isLinePartMoldCustomerMode) {
+        return [
+          { text: '', value: 'status' },
+          { text: this.$t('assemblyPlanning.plan'), value: 'planid' },
+          {
+            text: this.$t('assemblyPlanning.customer'),
+            value: 'customer',
+            width: '12%',
+          },
+          {
+            text: this.$t('assemblyPlanning.equipment'),
+            value: 'equipmentname',
+            width: '12%',
+          },
+          {
+            text: this.$t('assemblyPlanning.remark'),
+            value: 'remark',
+            width: '12%',
+          },
+          {
+            text: this.$t('assemblyPlanning.part'),
+            value: 'partname',
+            width: '24%',
+          },
+          { text: this.$t('assemblyPlanning.plannedQty'), value: 'plannedquantity' },
+          { text: this.$t('assemblyPlanning.planStart'), value: 'actualstart' },
+          {
+            text: this.$t('assemblyPlanning.action'),
+            value: 'action',
+            sortable: false,
+            width: '20%',
+          },
+        ];
+      }
+      return [
         { text: '', value: 'status' },
         { text: this.$t('assemblyPlanning.plan'), value: 'planid' },
         {
@@ -88,8 +124,8 @@ export default {
           sortable: false,
           width: '20%',
         },
-      ],
-    };
+      ];
+    },
   },
 };
 </script>

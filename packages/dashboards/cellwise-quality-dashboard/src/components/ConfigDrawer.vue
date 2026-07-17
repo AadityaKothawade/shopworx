@@ -74,7 +74,7 @@ export default {
     ...mapGetters('helper', ['isTV']),
 
     selectedCell() {
-      return this.$route.query.selectedcell;
+      return this.$route.query.selectedcell || this.$route.query.cellname;
     },
 
     drawerInput: {

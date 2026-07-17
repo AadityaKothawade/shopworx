@@ -73,7 +73,7 @@ export default {
     unit: { type: String },
     loading: { type: Boolean, default: false },
     criticalpart: { type: Object },
-    columncolor: { type: String, default: '#495364' },
+    columncolor: { type: String, default: '#ffffff' }, // #495364
   },
   components: { WidgetLoading },
   data() {
@@ -81,7 +81,12 @@ export default {
       uuid: 'uuid',
       selectedPart: '',
       options: {
-        chart: { type: 'column' },
+        chart: {
+          type: 'column',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
+        },
         title: { text: '' },
         plotOptions: {
           series: {
@@ -89,7 +94,10 @@ export default {
             dataLabels: {
               enabled: true,
               valueDecimals: 2,
-              style: { fontSize: 10, color: '#ffffff' },
+              style: { fontSize: 10, color: '#ffffff', textOutline: 'none' },
+            },
+            style: {
+              fontFamily: 'Poppins, "Open Sans", sans-serif',
             },
           },
         },
@@ -151,10 +159,13 @@ export default {
       if (!val) return;
       let selected = val.partname;
       const safePlanParts = Array.isArray(this.planParts) ? this.planParts : [];
-      const found = safePlanParts.find((part) => part === val.partname);
+      const normalizedTarget = this.normalizePartName(val.partname);
+      const found = safePlanParts.find((part) => this.normalizePartName(part) === normalizedTarget);
 
       if (!found) {
         selected = safePlanParts.length > 0 ? safePlanParts[0] : '';
+      } else {
+        selected = found;
       }
       this.$nextTick(() => {
         this.selectedPart = selected;
@@ -171,6 +182,15 @@ export default {
     }
   },
   methods: {
+    normalizePartName(value) {
+      return String(value || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    },
+
     assignData(result) {
       this.options.xAxis.categories = result.categories;
       this.options.series[1].data = result.series;
@@ -188,16 +208,30 @@ export default {
       const xlabels = {
         reserveSpace: true,
         y: padding,
-        style: { color: subtitleColor, fontSize: lablesize },
+        style: {
+          color: subtitleColor,
+          fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
+        },
       };
       const ylables = {
-        style: { color: subtitleColor, fontSize: lablesize },
+        style: {
+          color: subtitleColor,
+          fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
+        },
       };
       this.options.xAxis.labels = xlabels;
       this.options.yAxis[0].labels = ylables;
       this.options.yAxis[1].labels = ylables;
       if (this.options.plotOptions.series.dataLabels) {
-        this.options.plotOptions.series.dataLabels.style.fontSize = lablesize;
+        this.options.plotOptions.series.dataLabels.style = {
+          ...this.options.plotOptions.series.dataLabels.style,
+          fontSize: lablesize,
+          color: '#ffffff',
+          textOutline: 'none',
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
+        };
       }
     },
     partselect() {
