@@ -73,7 +73,13 @@ export default {
     return {
       uuid: 'uuid',
       options: {
-        chart: { type: 'column', backgroundColor: 'transparent' },
+        chart: {
+          type: 'column',
+          backgroundColor: 'transparent',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
+        },
         title: { text: '' },
         xAxis: { categories: [], labels: { style: {} } },
         yAxis: { min: 0, title: { text: '' }, labels: { style: {} } },
@@ -156,7 +162,7 @@ export default {
             reserveSpace: true,
             y: padding,
             style: {
-              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'inherit',
+              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'Poppins, "Open Sans", sans-serif',
             },
           },
         },
@@ -165,7 +171,7 @@ export default {
           gridLineColor: gridColor,
           labels: {
             style: {
-              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'inherit',
+              color: textColor, fontSize: `${lablesize}px`, fontWeight: 'normal', fontFamily: 'Poppins, "Open Sans", sans-serif',
             },
           },
         },
@@ -182,7 +188,7 @@ export default {
                 fontSize: `${lablesize}px`,
                 color: '#FFFFFF',
                 textOutline: '1px contrast',
-                fontFamily: 'inherit',
+                fontFamily: 'Poppins, "Open Sans", sans-serif',
               },
             },
           },

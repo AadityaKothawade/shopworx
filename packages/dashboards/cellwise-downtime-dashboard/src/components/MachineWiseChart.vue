@@ -217,7 +217,7 @@ export default {
             color: textColor,
             fontSize: `${lablesize}px`,
             fontWeight: 'normal',
-            fontFamily: 'inherit',
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
           },
         };
         const ylables = {
@@ -225,7 +225,7 @@ export default {
             color: textColor,
             fontSize: `${lablesize}px`,
             fontWeight: 'normal',
-            fontFamily: 'inherit',
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
           },
         };
 
@@ -242,7 +242,7 @@ export default {
                 color: '#FFFFFF',
                 textOutline: '1px contrast',
                 fontWeight: 'normal',
-                fontFamily: 'inherit',
+                fontFamily: 'Poppins, "Open Sans", sans-serif',
               },
               crop: false,
               overflow: 'allow',
