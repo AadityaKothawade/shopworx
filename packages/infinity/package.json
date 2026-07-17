@@ -18,6 +18,7 @@
 		"@shopworx/assembly-planning-taco": "^4.6.17",
 		"@shopworx/assets": "^4.6.17",
 		"@shopworx/bottleneck-machine-dashboard": "^4.6.17",
+		"@shopworx/billing-app": "^4.6.17",
 		"@shopworx/calibration-app": "^4.6.17",
 		"@shopworx/cellwise-downtime-dashboard": "^4.6.17",
 		"@shopworx/cellwise-production-dashboard": "^4.6.17",

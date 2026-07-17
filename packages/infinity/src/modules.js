@@ -24,6 +24,7 @@ import ReportViewer from '@shopworx/report-viewer';
 import Setup from '@shopworx/setup';
 import Spc from '@shopworx/spc';
 import UserDashboard from '@shopworx/user-dashboard';
+import BillingApp from '@shopworx/billing-app';
 import KpiDashboard from '@shopworx/kpi-dashboard';
 import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import CellwiseDowntimeDashboard from '@shopworx/cellwise-downtime-dashboard';
@@ -162,6 +163,11 @@ Vue.use(Spc, {
   i18n,
 });
 Vue.use(UserDashboard, {
+  router,
+  store,
+  i18n,
+});
+Vue.use(BillingApp, {
   router,
   store,
   i18n,
