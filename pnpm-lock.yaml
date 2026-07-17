@@ -60,106 +60,106 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/assembly-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/opw-assembly-dashboard
       '@shopworx/assembly-hourly-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/assembly-hourly-dashboard
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/bottleneck-machine-tv-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/bottleneck-machine-tv-dashboard
       '@shopworx/camso-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/camso-dashboard
       '@shopworx/carcass-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/carcass-dashboard
       '@shopworx/carcass-weight-variation-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/carcass-weight-variation-dashboard
       '@shopworx/cellwise-downtime-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-downtime-dashboard
       '@shopworx/cellwise-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-production-dashboard
       '@shopworx/cellwise-quality-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-quality-dashboard
       '@shopworx/cylinder-block-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cylinder-block-dashboard
       '@shopworx/dljm-utility-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/utility-dashboard-dljm
       '@shopworx/dover-plant-metrics-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/dover-plant-metrics-dashboard
       '@shopworx/dover-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/dover-production-dashboard
       '@shopworx/dover-productivity-metrics-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/dover-productivity-metrics-dashboard
       '@shopworx/ems-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/ems-dashboard
       '@shopworx/energy-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/energy-dashboard
       '@shopworx/flow-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/flow-dashboard
       '@shopworx/line-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/line-dashboard
       '@shopworx/live-shopfloor':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/live-shopfloor
       '@shopworx/machine-status-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/machine-status-dashboard
       '@shopworx/maintenance-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/maintenance-dashboard
       '@shopworx/multisite-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/multisite-dashboard
       '@shopworx/po-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/po-production-dashboard
       '@shopworx/process-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/process-dashboard
       '@shopworx/realtime-status-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/vista-realtime-dashboard
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       '@shopworx/sop-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/sop-dashboard
       '@shopworx/taco-office-tv-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/taco-office-tv-dashboard
       '@shopworx/taco-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/taco-production-dashboard
       '@shopworx/taco-quality-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/taco-quality-dashboard
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../ui-components
       '@shopworx/vista-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/vista-production-dashboard
       '@shopworx/vista-utility-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/vista-utility-dashboard
       highcharts:
         specifier: ^8.2.2
@@ -253,10 +253,10 @@ importers:
   packages/dashboards/assembly-hourly-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -287,10 +287,10 @@ importers:
   packages/dashboards/bottleneck-machine-tv-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -321,10 +321,10 @@ importers:
   packages/dashboards/camso-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -358,10 +358,10 @@ importers:
   packages/dashboards/carcass-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -395,10 +395,10 @@ importers:
   packages/dashboards/carcass-weight-variation-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       highcharts:
         specifier: ^8.2.2
@@ -438,13 +438,13 @@ importers:
   packages/dashboards/cellwise-downtime-dashboard:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -478,13 +478,13 @@ importers:
   packages/dashboards/cellwise-production-dashboard:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -518,13 +518,13 @@ importers:
   packages/dashboards/cellwise-quality-dashboard:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-pdf:
         specifier: ^4.3.0
@@ -561,10 +561,10 @@ importers:
   packages/dashboards/cylinder-block-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -595,10 +595,10 @@ importers:
   packages/dashboards/dover-plant-metrics-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -629,10 +629,10 @@ importers:
   packages/dashboards/dover-production-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -663,10 +663,10 @@ importers:
   packages/dashboards/dover-productivity-metrics-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -697,13 +697,13 @@ importers:
   packages/dashboards/ems-dashboard:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-pdf:
         specifier: ^4.3.0
@@ -740,10 +740,10 @@ importers:
   packages/dashboards/energy-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -777,10 +777,10 @@ importers:
   packages/dashboards/flow-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -814,7 +814,7 @@ importers:
   packages/dashboards/line-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -845,10 +845,10 @@ importers:
   packages/dashboards/live-shopfloor:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -882,10 +882,10 @@ importers:
   packages/dashboards/machine-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -919,10 +919,10 @@ importers:
   packages/dashboards/machine-status-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       moment:
         specifier: ^2.29.1
@@ -956,10 +956,10 @@ importers:
   packages/dashboards/maintenance-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -993,10 +993,10 @@ importers:
   packages/dashboards/multisite-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       leaflet:
         specifier: ^1.7.1
@@ -1033,10 +1033,10 @@ importers:
   packages/dashboards/opw-assembly-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -1067,10 +1067,10 @@ importers:
   packages/dashboards/po-production-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       moment:
         specifier: ^2.29.1
@@ -1104,10 +1104,10 @@ importers:
   packages/dashboards/process-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -1141,10 +1141,10 @@ importers:
   packages/dashboards/process-dashboard-temp:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -1178,13 +1178,13 @@ importers:
   packages/dashboards/sop-dashboard:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-pdf:
         specifier: ^4.3.0
@@ -1218,10 +1218,10 @@ importers:
   packages/dashboards/taco-office-tv-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -1252,10 +1252,10 @@ importers:
   packages/dashboards/taco-production-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -1286,10 +1286,10 @@ importers:
   packages/dashboards/taco-quality-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -1320,10 +1320,10 @@ importers:
   packages/dashboards/utility-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -1360,10 +1360,10 @@ importers:
   packages/dashboards/utility-dashboard-dljm:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -1400,7 +1400,7 @@ importers:
   packages/dashboards/vista-production-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -1431,10 +1431,10 @@ importers:
   packages/dashboards/vista-realtime-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
@@ -1465,7 +1465,7 @@ importers:
   packages/dashboards/vista-utility-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -1502,190 +1502,190 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/admin':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/admin
       '@shopworx/alerts':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/alerts
       '@shopworx/assembly-planning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/assembly-planning
       '@shopworx/assembly-planning-dover':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/assembly-planning-dover
       '@shopworx/assembly-planning-taco':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/assembly-planning-taco
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/bottleneck-machine-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/bottleneck-machine-dashboard
       '@shopworx/calibration-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/calibration-app
       '@shopworx/cellwise-downtime-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-downtime-dashboard
       '@shopworx/cellwise-production-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-production-dashboard
       '@shopworx/cellwise-quality-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/cellwise-quality-dashboard
       '@shopworx/checklist-report':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/checklist-report
       '@shopworx/cron':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/cron
       '@shopworx/data-analyzer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/data-analyzer
       '@shopworx/data-visualizer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/data-visualizer
       '@shopworx/downtime-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/downtime-log
       '@shopworx/ems-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/ems-dashboard
       '@shopworx/file-manager':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/file-manager
       '@shopworx/kpi-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/kpi-dashboard
       '@shopworx/machine':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/machine
       '@shopworx/maintenance-plan':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/maintenance-plan
       '@shopworx/maintenance-task':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/maintenance-task
       '@shopworx/manpower-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manpower-log
       '@shopworx/manual-inbound':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manual-inbound
       '@shopworx/manual-outbound':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manual-outbound
       '@shopworx/masters':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/masters
       '@shopworx/material-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/material-management
       '@shopworx/model-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/model-management
       '@shopworx/monthly-planning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/monthly-planning
       '@shopworx/ng-code-configuration':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/ng-code-configuration
       '@shopworx/operator':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/operator
       '@shopworx/order-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/order-management
       '@shopworx/packaging-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/packaging-management
       '@shopworx/parameter-configuration-mes':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/parameter-configuration-mes
       '@shopworx/partstatus-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/partstatus-management
       '@shopworx/planning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/planning-dover
       '@shopworx/product-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/product-management
       '@shopworx/production-image':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-image
       '@shopworx/production-layout-mes':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-layout-mes
       '@shopworx/production-layout-sf':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-layout-sf
       '@shopworx/production-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-log
       '@shopworx/production-planning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-planning
       '@shopworx/production-planning-camso':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-planning-camso
       '@shopworx/production-planning-vista':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-planning-vista
       '@shopworx/production-process':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-process
       '@shopworx/receiving-production-vista':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/receiving-production-vista
       '@shopworx/recipe-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/recipe-management
       '@shopworx/report-export':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/report-export
       '@shopworx/report-viewer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/report-viewer
       '@shopworx/rework-operation':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/rework-operation
       '@shopworx/roadmap-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/roadmap-management
       '@shopworx/sales':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/sales
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       '@shopworx/setup':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/setup
       '@shopworx/solution':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/solution
       '@shopworx/spc':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/spc
       '@shopworx/stock-taking':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/stock-taking
       '@shopworx/traceability-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/traceability-app
       '@shopworx/traceability-report':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/traceability-report
       '@shopworx/traceability-taco':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/traceability-taco
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../ui-components
       '@shopworx/user-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/user-dashboard
       ag-grid-community:
         specifier: ^25.0.1
@@ -1815,7 +1815,7 @@ importers:
   packages/infinity-modules/admin:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -1846,7 +1846,7 @@ importers:
   packages/infinity-modules/alerts:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -1880,7 +1880,7 @@ importers:
   packages/infinity-modules/assembly-planning:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -1914,7 +1914,7 @@ importers:
   packages/infinity-modules/assembly-planning-dover:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -1948,7 +1948,7 @@ importers:
   packages/infinity-modules/assembly-planning-taco:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -1982,10 +1982,10 @@ importers:
   packages/infinity-modules/bottleneck-machine-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -2019,7 +2019,7 @@ importers:
   packages/infinity-modules/calibration-app:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.0
@@ -2062,7 +2062,7 @@ importers:
   packages/infinity-modules/checklist-report:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vue-html2pdf:
         specifier: ^1.8.0
@@ -2096,7 +2096,7 @@ importers:
   packages/infinity-modules/cron:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2127,7 +2127,7 @@ importers:
   packages/infinity-modules/cycletime-analysis:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2158,7 +2158,7 @@ importers:
   packages/infinity-modules/data-analyzer:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2189,7 +2189,7 @@ importers:
   packages/infinity-modules/data-visualizer:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2220,7 +2220,7 @@ importers:
   packages/infinity-modules/downtime-log:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2251,7 +2251,7 @@ importers:
   packages/infinity-modules/equipment-stop-breakdown:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2282,7 +2282,7 @@ importers:
   packages/infinity-modules/file-manager:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vue-pdf:
         specifier: ^4.3.0
@@ -2319,7 +2319,7 @@ importers:
   packages/infinity-modules/gantt-analysis:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2350,10 +2350,10 @@ importers:
   packages/infinity-modules/kpi-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -2387,7 +2387,7 @@ importers:
   packages/infinity-modules/machine:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       axios:
         specifier: ^0.21.0
@@ -2448,7 +2448,7 @@ importers:
   packages/infinity-modules/machine-manpower:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2479,7 +2479,7 @@ importers:
   packages/infinity-modules/maintenance-plan:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2510,7 +2510,7 @@ importers:
   packages/infinity-modules/maintenance-task:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2541,7 +2541,7 @@ importers:
   packages/infinity-modules/manpower-log:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2572,7 +2572,7 @@ importers:
   packages/infinity-modules/manual-inbound:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2612,7 +2612,7 @@ importers:
   packages/infinity-modules/manual-outbound:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2652,7 +2652,7 @@ importers:
   packages/infinity-modules/masters:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2683,7 +2683,7 @@ importers:
   packages/infinity-modules/material-fault-analysis:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2714,7 +2714,7 @@ importers:
   packages/infinity-modules/material-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2745,7 +2745,7 @@ importers:
   packages/infinity-modules/model-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vue-grid-layout:
         specifier: ^2.3.11
@@ -2782,7 +2782,7 @@ importers:
   packages/infinity-modules/monthly-planning:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2813,7 +2813,7 @@ importers:
   packages/infinity-modules/ng-code-configuration:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.3.0
@@ -2844,7 +2844,7 @@ importers:
   packages/infinity-modules/operator:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2884,7 +2884,7 @@ importers:
   packages/infinity-modules/order-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -2915,7 +2915,7 @@ importers:
   packages/infinity-modules/packaging-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.0
@@ -2949,7 +2949,7 @@ importers:
   packages/infinity-modules/parameter-configuration-mes:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.0
@@ -3020,7 +3020,7 @@ importers:
   packages/infinity-modules/planning-dover:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3054,7 +3054,7 @@ importers:
   packages/infinity-modules/process-visualizer:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3085,7 +3085,7 @@ importers:
   packages/infinity-modules/product-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3116,7 +3116,7 @@ importers:
   packages/infinity-modules/production-image:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.1
@@ -3153,7 +3153,7 @@ importers:
   packages/infinity-modules/production-layout-mes:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.1
@@ -3196,7 +3196,7 @@ importers:
   packages/infinity-modules/production-layout-sf:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.1
@@ -3230,7 +3230,7 @@ importers:
   packages/infinity-modules/production-log:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3261,7 +3261,7 @@ importers:
   packages/infinity-modules/production-planning:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3295,7 +3295,7 @@ importers:
   packages/infinity-modules/production-planning-camso:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3329,7 +3329,7 @@ importers:
   packages/infinity-modules/production-planning-vista:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3394,7 +3394,7 @@ importers:
   packages/infinity-modules/receiving-production-vista:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3428,7 +3428,7 @@ importers:
   packages/infinity-modules/recipe-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.3.1
@@ -3490,10 +3490,10 @@ importers:
   packages/infinity-modules/report-viewer:
     dependencies:
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       pdfmake:
         specifier: 0.1.71
@@ -3527,7 +3527,7 @@ importers:
   packages/infinity-modules/rework-operation:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.3.0
@@ -3558,7 +3558,7 @@ importers:
   packages/infinity-modules/roadmap-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3589,7 +3589,7 @@ importers:
   packages/infinity-modules/sales:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.5.6
+        specifier: workspace:^
         version: link:../../services
       vuedraggable:
         specifier: ^2.24.3
@@ -3623,7 +3623,7 @@ importers:
   packages/infinity-modules/setup:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3654,7 +3654,7 @@ importers:
   packages/infinity-modules/smg-inventory:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3685,7 +3685,7 @@ importers:
   packages/infinity-modules/smg-maintenance-task:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3716,7 +3716,7 @@ importers:
   packages/infinity-modules/solution:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3756,7 +3756,7 @@ importers:
   packages/infinity-modules/spc:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       lodash:
         specifier: ^4.17.20
@@ -3814,7 +3814,7 @@ importers:
   packages/infinity-modules/stock-taking:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3854,7 +3854,7 @@ importers:
   packages/infinity-modules/toolchange-app:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3894,7 +3894,7 @@ importers:
   packages/infinity-modules/traceability-app:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3925,7 +3925,7 @@ importers:
   packages/infinity-modules/traceability-report:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vue-html2pdf:
         specifier: ^1.8.0
@@ -3959,7 +3959,7 @@ importers:
   packages/infinity-modules/traceability-taco:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -3990,10 +3990,10 @@ importers:
   packages/infinity-modules/user-dashboard:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../ui-components
       vue-grid-layout:
         specifier: ^2.3.11
@@ -4033,10 +4033,10 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       ag-grid-community:
         specifier: ^23.1.1
@@ -4178,157 +4178,157 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/alt-image-preview-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/alt-image-preview-app
       '@shopworx/alt-photo-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/alt-photo-app
       '@shopworx/alt-testing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/alt-testing
       '@shopworx/assembly-plan-input-delux':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/assembly-plan-input-delux
       '@shopworx/assembly-production':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/assembly-production
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/battery-module-assembly':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-module-assembly
       '@shopworx/battery-module-quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-module-quality-gate
       '@shopworx/battery-pack-assembly':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-pack-assembly
       '@shopworx/battery-pack-assembly-quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-pack-assembly-quality-gate
       '@shopworx/battery-pack-assembly-stn-2':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-pack-assembly-stn-2
       '@shopworx/battery-pack-dispatch':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-pack-dispatch
       '@shopworx/battery-pack-modulelinking':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/battery-pack-modulelinking
       '@shopworx/bom-display':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/bom-display
       '@shopworx/cell-scanning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/cell-scanning
       '@shopworx/checklist':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/checklist
       '@shopworx/clw-quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/clw-quality-gate
       '@shopworx/concern-list':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/concern-list
       '@shopworx/curing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/curing
       '@shopworx/delay-observation':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/delay-observation
       '@shopworx/downtime-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/downtime-log
       '@shopworx/eol-quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/eol-quality-gate
       '@shopworx/eol-testing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/eol-testing
       '@shopworx/etching-machine':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/etching-machine
       '@shopworx/generate-dispenser-number':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/generate-dispenser-number
       '@shopworx/machine-manpower':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/machine-manpower
       '@shopworx/missing-serial-number':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/missing-serial-number
       '@shopworx/ocv-cell-sorting':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/ocv-cell-sorting
       '@shopworx/ocv-manual-cell-sorting':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/ocv-manual-cell-sorting
       '@shopworx/pdi-testing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/pdi-testing
       '@shopworx/plan-execution':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/plan-execution
       '@shopworx/plan-execution-taco':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/plan-execution-taco
       '@shopworx/plan-execution-vista':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/plan-execution-vista
       '@shopworx/plw-quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/plw-quality-gate
       '@shopworx/production-delux':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/production-delux
       '@shopworx/production-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-log
       '@shopworx/production-store-delux':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/production-store-delux
       '@shopworx/quality-gate':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/quality-gate
       '@shopworx/rejection-delux':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/rejection-delux
       '@shopworx/report-viewer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/report-viewer
       '@shopworx/reprinting-delux':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/reprinting-delux
       '@shopworx/rework':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/rework
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       '@shopworx/sop':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/sop
       '@shopworx/tire-building':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/tire-building
       '@shopworx/tray-assembly':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/tray-assembly
       '@shopworx/tread-rolling':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/tread-rolling
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../ui-components
       '@shopworx/user-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/user-dashboard
       '@shopworx/utm-testing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/utm-testing
       '@shopworx/voltage-ir-testing':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../oas-modules/voltage-ir-testing
       ag-grid-community:
         specifier: ^25.0.1
@@ -4464,7 +4464,7 @@ importers:
   packages/oas-modules/alt-image-preview-app:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4507,7 +4507,7 @@ importers:
   packages/oas-modules/alt-photo-app:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4550,7 +4550,7 @@ importers:
   packages/oas-modules/alt-testing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4593,7 +4593,7 @@ importers:
   packages/oas-modules/assembly-plan-input-delux:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       socket.io-client:
         specifier: ^2.5.0
@@ -4627,7 +4627,7 @@ importers:
   packages/oas-modules/assembly-production:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -4658,7 +4658,7 @@ importers:
   packages/oas-modules/battery-module-assembly:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4698,7 +4698,7 @@ importers:
   packages/oas-modules/battery-module-quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4738,7 +4738,7 @@ importers:
   packages/oas-modules/battery-pack-assembly:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4778,7 +4778,7 @@ importers:
   packages/oas-modules/battery-pack-assembly-quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4818,7 +4818,7 @@ importers:
   packages/oas-modules/battery-pack-assembly-stn-2:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4858,7 +4858,7 @@ importers:
   packages/oas-modules/battery-pack-dispatch:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4898,7 +4898,7 @@ importers:
   packages/oas-modules/battery-pack-modulelinking:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -4938,7 +4938,7 @@ importers:
   packages/oas-modules/bom-display:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -4969,7 +4969,7 @@ importers:
   packages/oas-modules/cell-scanning:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5012,7 +5012,7 @@ importers:
   packages/oas-modules/checklist:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5043,7 +5043,7 @@ importers:
   packages/oas-modules/clw-quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5083,7 +5083,7 @@ importers:
   packages/oas-modules/concern-list:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5126,7 +5126,7 @@ importers:
   packages/oas-modules/curing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5157,7 +5157,7 @@ importers:
   packages/oas-modules/delay-observation:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5188,7 +5188,7 @@ importers:
   packages/oas-modules/eol-quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5228,7 +5228,7 @@ importers:
   packages/oas-modules/eol-testing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5268,7 +5268,7 @@ importers:
   packages/oas-modules/etching-machine:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5308,7 +5308,7 @@ importers:
   packages/oas-modules/generate-dispenser-number:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       moment:
         specifier: ^2.29.1
@@ -5342,7 +5342,7 @@ importers:
   packages/oas-modules/missing-serial-number:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5373,7 +5373,7 @@ importers:
   packages/oas-modules/oas-home:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5404,7 +5404,7 @@ importers:
   packages/oas-modules/ocv-cell-sorting:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5444,7 +5444,7 @@ importers:
   packages/oas-modules/ocv-manual-cell-sorting:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5487,7 +5487,7 @@ importers:
   packages/oas-modules/pdi-testing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5527,7 +5527,7 @@ importers:
   packages/oas-modules/plan-execution:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5558,7 +5558,7 @@ importers:
   packages/oas-modules/plan-execution-taco:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5589,7 +5589,7 @@ importers:
   packages/oas-modules/plan-execution-vista:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5620,7 +5620,7 @@ importers:
   packages/oas-modules/plw-quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5660,7 +5660,7 @@ importers:
   packages/oas-modules/production-delux:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5691,7 +5691,7 @@ importers:
   packages/oas-modules/production-store-delux:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5722,7 +5722,7 @@ importers:
   packages/oas-modules/quality-gate:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5762,7 +5762,7 @@ importers:
   packages/oas-modules/rejection-delux:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5793,7 +5793,7 @@ importers:
   packages/oas-modules/reprinting-delux:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5824,7 +5824,7 @@ importers:
   packages/oas-modules/rework:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5855,7 +5855,7 @@ importers:
   packages/oas-modules/sop:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vue-pdf:
         specifier: ^4.3.0
@@ -5889,7 +5889,7 @@ importers:
   packages/oas-modules/tire-building:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5920,7 +5920,7 @@ importers:
   packages/oas-modules/tray-assembly:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -5960,7 +5960,7 @@ importers:
   packages/oas-modules/tread-rolling:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -5991,7 +5991,7 @@ importers:
   packages/oas-modules/utm-testing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -6034,7 +6034,7 @@ importers:
   packages/oas-modules/voltage-ir-testing:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       ag-grid-community:
         specifier: ^29.1.0
@@ -6083,40 +6083,40 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/customer-add-new':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-add-new
       '@shopworx/customer-assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-assets
       '@shopworx/customer-data':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-data
       '@shopworx/customer-deployment':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-deployment
       '@shopworx/customer-logo-upload':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-logo-upload
       '@shopworx/customer-sms':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-sms
       '@shopworx/customer-solutions':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-solutions
       '@shopworx/customer-users':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-users
       '@shopworx/customer-webhooks':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/customer-webhooks
       '@shopworx/log-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../origin-modules/log-management
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       ag-grid-community:
         specifier: ^23.1.1
@@ -6231,124 +6231,124 @@ importers:
         specifier: ^5.9.55
         version: 5.9.55
       '@shopworx/admin':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/admin
       '@shopworx/assets':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../assets
       '@shopworx/calibration-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/calibration-app
       '@shopworx/cron':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/cron
       '@shopworx/data-visualizer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/data-visualizer
       '@shopworx/downtime-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/downtime-log
       '@shopworx/machine':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/machine
       '@shopworx/maintenance-plan':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/maintenance-plan
       '@shopworx/maintenance-task':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/maintenance-task
       '@shopworx/manpower-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manpower-log
       '@shopworx/manual-inbound':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manual-inbound
       '@shopworx/manual-outbound':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/manual-outbound
       '@shopworx/masters':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/masters
       '@shopworx/material-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/material-management
       '@shopworx/model-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/model-management
       '@shopworx/ng-code-configuration':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/ng-code-configuration
       '@shopworx/operator':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/operator
       '@shopworx/order-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/order-management
       '@shopworx/packaging-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/packaging-management
       '@shopworx/parameter-configuration-mes':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/parameter-configuration-mes
       '@shopworx/product-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/product-management
       '@shopworx/production-image':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-image
       '@shopworx/production-layout-mes':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-layout-mes
       '@shopworx/production-layout-sf':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-layout-sf
       '@shopworx/production-log':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-log
       '@shopworx/production-planning':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-planning
       '@shopworx/production-planning-camso':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-planning-camso
       '@shopworx/production-process':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/production-process
       '@shopworx/recipe-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/recipe-management
       '@shopworx/report-viewer':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/report-viewer
       '@shopworx/rework-operation':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/rework-operation
       '@shopworx/roadmap-management':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/roadmap-management
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       '@shopworx/setup':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/setup
       '@shopworx/solution':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/solution
       '@shopworx/spc':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/spc
       '@shopworx/stock-taking':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/stock-taking
       '@shopworx/traceability-app':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/traceability-app
       '@shopworx/ui-components':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../ui-components
       '@shopworx/user-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../infinity-modules/user-dashboard
       ag-grid-community:
         specifier: ^25.0.1
@@ -6472,7 +6472,7 @@ importers:
   packages/origin-modules/customer-add-new:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6503,7 +6503,7 @@ importers:
   packages/origin-modules/customer-assets:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6534,7 +6534,7 @@ importers:
   packages/origin-modules/customer-data:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6565,7 +6565,7 @@ importers:
   packages/origin-modules/customer-deployment:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6596,7 +6596,7 @@ importers:
   packages/origin-modules/customer-logo-upload:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6627,7 +6627,7 @@ importers:
   packages/origin-modules/customer-sms:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6658,7 +6658,7 @@ importers:
   packages/origin-modules/customer-solutions:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6689,7 +6689,7 @@ importers:
   packages/origin-modules/customer-users:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6720,7 +6720,7 @@ importers:
   packages/origin-modules/customer-webhooks:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6751,7 +6751,7 @@ importers:
   packages/origin-modules/log-management:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../../services
       vuex:
         specifier: ^3.5.1
@@ -6816,7 +6816,7 @@ importers:
   packages/ui-components:
     dependencies:
       '@shopworx/services':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../services
       vuex:
         specifier: ^3.5.1
