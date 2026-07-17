@@ -17,29 +17,36 @@
 
             <v-card-text>
               <v-row>
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="4"
+                  :class="{ 'col-md-6': !showInitialReading ||
+                  !showFinalReading, 'col-md-12': !showInitialReading && !showFinalReading }">
                   <div class="text-subtitle-2">Billing Period</div>
                   <div class="text-body-1">{{ formattedBillingPeriod }}</div>
                 </v-col>
 
-                <v-col v-if="showInitialReading" cols="12" md="4">
+                <v-col v-if="showInitialReading"
+                cols="12" md="4" :class="{ 'col-md-6': !showFinalReading }">
                   <div class="text-subtitle-2">Initial Reading</div>
                   <div class="text-body-1">{{ formattedInitialReading }} kWh</div>
                 </v-col>
 
-                <v-col v-if="showFinalReading" cols="12" md="4">
+                <v-col v-if="showFinalReading"
+                cols="12" md="4" :class="{ 'col-md-6': !showInitialReading }">
                   <div class="text-subtitle-2">Final Reading</div>
                   <div class="text-body-1">{{ formattedFinalReading }} kWh</div>
                 </v-col>
               </v-row>
 
+              <v-divider class="my-4"></v-divider>
+
               <v-row>
-                <v-col cols="12" md="6">
+                <v-col cols="12" md="6"
+                :class="{ 'col-md-12': !(formattedKvaDemand && formattedKvaDemand !== '0') }">
                   <div class="text-subtitle-2">Total Consumption</div>
                   <div class="text-h6 success--text">{{ formattedTotalConsumption }} kWh</div>
                 </v-col>
 
-                <v-col cols="12" md="6">
+                <v-col v-if="formattedKvaDemand && formattedKvaDemand !== '0'" cols="12" md="6">
                   <div class="text-subtitle-2">{{ demandLabel }}</div>
                   <div class="text-h6 info--text">{{ formattedKvaDemand }} {{ demandUnit }}</div>
                 </v-col>
