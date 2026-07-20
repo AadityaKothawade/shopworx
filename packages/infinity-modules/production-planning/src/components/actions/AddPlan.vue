@@ -574,7 +574,8 @@ export default {
     isInjectionMolding() {
       let result = false;
       if (this.selectedPart && this.selectedPart.assetid) {
-        result = this.selectedAsset(this.selectedPart.assetid) === 'injectionmolding';
+        const assetName = this.selectedAsset(this.selectedPart.assetid);
+        result = assetName === 'injectionmolding' || assetName === 'preform';
       }
       return result;
     },
