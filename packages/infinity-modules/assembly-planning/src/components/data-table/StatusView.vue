@@ -54,6 +54,11 @@ export default {
   },
   computed: {
     headers() {
+      const colorColumn = this.isShowColor ? [{
+        text: this.$t('assemblyPlanning.color'),
+        value: 'color',
+        width: '10%',
+      }] : [];
       if (this.isLinePartMoldCustomerMode) {
         return [
           { text: '', value: 'status' },
@@ -63,6 +68,7 @@ export default {
             value: 'customer',
             width: '10%',
           },
+          ...colorColumn,
           {
             text: this.$t('assemblyPlanning.equipment'),
             value: 'equipmentname',
@@ -107,6 +113,7 @@ export default {
           value: 'customer',
           width: '10%',
         },
+        ...colorColumn,
         {
           text: this.$t('assemblyPlanning.remark'),
           value: 'remark',
