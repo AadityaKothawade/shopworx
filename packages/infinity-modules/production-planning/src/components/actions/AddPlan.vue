@@ -312,7 +312,7 @@
                   <v-col cols="12" sm="4">
                     <validation-provider
                       name="quantity"
-                      :rules="`required|numeric|min_value:1|multiple_of:${plan.activecavity}`"
+                      rules="required|numeric|min_value:1"
                       #default="{ errors }"
                     >
                       <v-text-field
@@ -326,7 +326,6 @@
                         v-model="plan.plannedquantity"
                         hide-details="auto"
                         @change="onQuantityChange"
-                        :hint="`Should be multiple of active cavity(${plan.activecavity})`"
                       ></v-text-field>
                     </validation-provider>
                   </v-col>
@@ -878,8 +877,10 @@ export default {
     },
     async fetchEstimatedEnd() {
       if (this.plan.plannedquantity && this.plan.scheduledstart) {
-        const runTime = (+this.plan.plannedquantity / +this.plan.activecavity)
-          * (+this.plan.stdcycletime * 1000);
+        const runTime = Math.ceil(
+          (+this.plan.plannedquantity / +this.plan.activecavity)
+            * (+this.plan.stdcycletime * 1000),
+        );
         this.plan.scheduledend = await this.getScheduledEnd({
           start: new Date(this.plan.scheduledstart).getTime(),
           duration: runTime,
@@ -928,6 +929,7 @@ export default {
     },
     async save() {
       await this.setSortIndex();
+      await this.fetchEstimatedEnd();
       const matrixTags = this.partMatrixTags(this.plan.assetid);
       const partMatrix = matrixTags.reduce((acc, cur) => {
         acc[cur.tagName] = this.selectedMatrix[cur.tagName];
@@ -942,6 +944,9 @@ export default {
         ...this.plan,
         color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
+        scheduledend: this.plan.scheduledend
+          ? new Date(this.plan.scheduledend).getTime()
+          : '',
         familyName: 'family',
         eaid: selectedMachineDetails.length ? selectedMachineDetails[0].eaid : '',
       }];
