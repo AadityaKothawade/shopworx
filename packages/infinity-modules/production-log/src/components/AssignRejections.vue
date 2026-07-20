@@ -439,7 +439,7 @@
                       )
                     : parseInt(productionShiftwise.produced, 10) -
                       getRejected(productionShiftwise.rejections, index)"
-                  @on-update="updateRejection"
+                  @on-update="updateMultiRejection"
                 />
               </template>
             </v-data-table>
@@ -448,7 +448,9 @@
               #default="{ handleSubmit }"
             >
               <v-form
-                @submit.prevent="handleSubmit(() => addNewMultiRejection(productionShiftwise.newRejection))"
+                @submit.prevent="handleSubmit(() => addNewMultiRejection(
+                  productionShiftwise.newRejection,
+                ))"
                 class="pa-2"
               >
                 <v-row>
@@ -652,7 +654,7 @@ export default {
       'addRejection',
       'fetchAssets',
     ]),
-    ...mapActions('element', ['updateRecordById']),
+    ...mapActions('element', ['updateRecordById', 'deleteRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
     ...mapMutations('helper', ['setAlert']),
     getRejected(rejections, index) {
@@ -827,26 +829,254 @@ export default {
       }
       this.updating = false;
     },
+    async updateMultiRejection(item) {
+      this.updating = true;
+      this.updated = false;
+      const { id } = item;
+      const { payload } = item;
+      const groupedRejection = this.productionShiftwise.rejections
+        .find((rejection) => rejection._id === id);
+      const rejectionDetails = groupedRejection
+        ? groupedRejection.rejectionDetails || []
+        : [];
+      const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
+      const machine = this.machines
+        .find((mac) => mac.machinename === this.production.machinename);
+
+      if (!groupedRejection || !rejectionDetails.length || !reason || !machine) {
+        this.updated = false;
+        this.updating = false;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'REJECTION_UPDATE',
+        });
+        return;
+      }
+
+      const previousQty = this.getShiftRejectionDisplayQty(groupedRejection);
+      const currentQty = Number(payload.quantity || 0);
+      const requests = previousQty === currentQty
+        ? this.getMultiReasonUpdateRequests(payload, reason, machine, rejectionDetails)
+        : this.getMultiQuantityUpdateRequests(
+          payload,
+          reason,
+          machine,
+          rejectionDetails,
+        );
+      const updated = await Promise.all(requests);
+
+      if (requests.length && updated.every(Boolean)) {
+        await this.getHourlyData();
+        await this.reFetchProductionList();
+        this.updated = true;
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'REJECTION_UPDATE',
+        });
+      } else {
+        this.updated = false;
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'REJECTION_UPDATE',
+        });
+      }
+      this.updating = false;
+    },
+    getShiftRejectionDisplayQty(rejection) {
+      if (this.assetType !== 'kgs') {
+        return Number(rejection.quantity || 0);
+      }
+
+      const productionInKgs = (this.productionShiftwise.netweight / 1000)
+        / this.productionShiftwise.produced;
+      return parseInt((productionInKgs * Number(rejection.quantity || 0)).toFixed(2), 10);
+    },
+    getHourlyRejectionQty(hour, qty) {
+      let quantity = Number(qty || 0);
+      if (this.assetType === 'kgs') {
+        const newqtyinkgs = hour.netweight / 1000;
+        const newqtyincount = (quantity / newqtyinkgs) * hour.produced;
+        quantity = Math.round(newqtyincount);
+      }
+      return parseInt(quantity, 10);
+    },
+    getDistributedRejectionWeight(totalWeight, totalQty, qty) {
+      if (!Number(totalWeight) || !Number(totalQty)) {
+        return 0;
+      }
+
+      return parseInt((Number(totalWeight) / Number(totalQty)) * Number(qty || 0), 10);
+    },
+    buildMultiUpdatePayload(
+      payload,
+      reason,
+      machine,
+      hour,
+      qty,
+      weight,
+      useRecordQuantity = false,
+    ) {
+      return {
+        ...payload,
+        ...reason,
+        assetid: machine.assetid,
+        quantity: useRecordQuantity
+          ? parseInt(qty, 10)
+          : this.getHourlyRejectionQty(hour, qty),
+        rejectionWeight: weight,
+      };
+    },
+    buildMultiAddPayload(payload, reason, machine, hour, qty, weight) {
+      return {
+        assetid: machine.assetid,
+        linename: machine.linename,
+        planid: this.production.planid,
+        partname: this.production.partname,
+        componentclass: this.production.componentclass || '-',
+        machinename: this.production.machinename,
+        quantity: this.getHourlyRejectionQty(hour, qty),
+        remark: payload.remark,
+        rejectionWeight: weight,
+        ...reason,
+        timestamp: this.getHourStart(hour.displayhour),
+        timeType: 'BUSINESS_TIME',
+        createdBy: this.fullName,
+      };
+    },
+    getMultiReasonUpdateRequests(payload, reason, machine, rejectionDetails) {
+      const totalQty = rejectionDetails.reduce(
+        (sum, detail) => sum + Number(detail.quantity || 0),
+        0,
+      );
+
+      return rejectionDetails.map((detail) => this.updateRecordById({
+        elementName: 'rejection',
+        id: detail._id,
+        payload: this.buildMultiUpdatePayload(
+          payload,
+          reason,
+          machine,
+          detail,
+          detail.quantity,
+          this.getDistributedRejectionWeight(
+            payload.rejectionWeight,
+            totalQty,
+            detail.quantity,
+          ),
+          true,
+        ),
+      }));
+    },
+    getMultiQuantityUpdateRequests(payload, reason, machine, rejectionDetails) {
+      if (Number(payload.quantity || 0) <= 0) {
+        return rejectionDetails.map((rejection) => this.deleteRecordById({
+          elementName: 'rejection',
+          id: rejection._id,
+        }));
+      }
+
+      const detailsByHour = rejectionDetails.reduce((acc, detail) => {
+        if (!acc[detail.hour]) {
+          acc[detail.hour] = [];
+        }
+        acc[detail.hour].push(detail);
+        return acc;
+      }, {});
+      const hourlyData = this.distributeShiftRejection(this.hourlyData, {
+        qty: payload.quantity,
+        ...reason,
+        remark: payload.remark,
+        ignoredRejectionIds: rejectionDetails.map((rejection) => rejection._id),
+      });
+
+      return hourlyData.reduce((requests, hour) => {
+        const details = detailsByHour[hour.hour] || [];
+        const [rejectionToUpdate, ...rejectionsToDelete] = details;
+        const qty = Number(hour.newRejection.qty || 0);
+        const weight = this.getDistributedRejectionWeight(
+          payload.rejectionWeight,
+          payload.quantity,
+          qty,
+        );
+
+        if (qty > 0 && rejectionToUpdate) {
+          requests.push(this.updateRecordById({
+            elementName: 'rejection',
+            id: rejectionToUpdate._id,
+            payload: this.buildMultiUpdatePayload(
+              payload,
+              reason,
+              machine,
+              hour,
+              qty,
+              weight,
+            ),
+          }));
+        } else if (qty > 0) {
+          requests.push(this.addRejection(
+            this.buildMultiAddPayload(payload, reason, machine, hour, qty, weight),
+          ));
+        }
+
+        if (qty > 0) {
+          rejectionsToDelete.forEach((rejection) => {
+            requests.push(this.deleteRecordById({
+              elementName: 'rejection',
+              id: rejection._id,
+            }));
+          });
+        }
+
+        if (qty <= 0) {
+          details.forEach((rejection) => {
+            requests.push(this.deleteRecordById({
+              elementName: 'rejection',
+              id: rejection._id,
+            }));
+          });
+        }
+
+        return requests;
+      }, []);
+    },
     groupRejectionDataForPlan(data) {
       const result = data.reduce((acc, item) => {
         // Sum top-level values
         acc.produced += item.produced || 0;
         acc.accepted += item.accepted || 0;
         acc.rejected += item.rejected || 0;
+        acc.netweight += Number(item.netweight || 0);
 
         // Merge rejection reasons
         (item.rejections || []).forEach((rej) => {
           const existing = acc.rejections
-            .find((r) => r.reasonname === rej.reasonname);
+            .find((r) => r.reasonname === rej.reasonname && r.remark === rej.remark);
 
           if (existing) {
             existing.quantity += rej.quantity || 0;
             existing.rejectionWeight += rej.rejectionWeight || 0;
+            existing.rejectionDetails.push({
+              ...rej,
+              hour: item.hour,
+              displayhour: item.displayhour,
+              produced: item.produced,
+              netweight: item.netweight,
+            });
           } else {
             acc.rejections.push({
               ...rej,
               quantity: rej.quantity || 0,
               rejectionWeight: rej.rejectionWeight || 0,
+              rejectionDetails: [{
+                ...rej,
+                hour: item.hour,
+                displayhour: item.displayhour,
+                produced: item.produced,
+                netweight: item.netweight,
+              }],
             });
           }
         });
@@ -856,6 +1086,7 @@ export default {
         produced: 0,
         accepted: 0,
         rejected: 0,
+        netweight: 0,
         rejections: [],
       });
       result.newRejection = {
@@ -874,42 +1105,79 @@ export default {
         this.$refs.rejectionForm.reset();
       });
     },
+    getHourAvailableRejectionQty(hour, ignoredRejectionIds = []) {
+      const ignoredIds = new Set(ignoredRejectionIds);
+      const rejected = (hour.rejections || []).reduce((sum, rejection) => {
+        if (ignoredIds.has(rejection._id)) {
+          return sum;
+        }
+
+        return sum + Number(rejection.quantity || 0);
+      }, 0);
+      const available = Math.max(Number(hour.produced || 0) - rejected, 0);
+
+      if (this.assetType !== 'kgs') {
+        return available;
+      }
+
+      if (!Number(hour.produced || 0)) {
+        return 0;
+      }
+
+      const productionInKgs = (hour.netweight / 1000) / hour.produced;
+      return productionInKgs * available;
+    },
     distributeShiftRejection(hours, shiftRejection) {
       if (!Array.isArray(hours) || hours.length === 0) {
         console.error('Hours array is empty or invalid:', hours);
-        return;
+        return [];
       }
 
       if (!shiftRejection) {
         console.error('shiftRejection is undefined:', shiftRejection);
-        return;
+        return [];
       }
 
       const shiftQty = Number(shiftRejection.qty);
 
       if (!Number.isInteger(shiftQty) || shiftQty <= 0) {
         console.error('Invalid shift rejection quantity:', shiftRejection.qty);
-        return;
+        return [];
       }
 
-      const totalProduced = hours.reduce(
-        (sum, item) => sum + Number(item.produced || 0),
+      const availableHours = hours.map((item, index) => ({
+        index,
+        availableQty: Math.floor(this.getHourAvailableRejectionQty(
+          item,
+          shiftRejection.ignoredRejectionIds,
+        )),
+      }));
+      const totalAvailable = availableHours.reduce(
+        (sum, item) => sum + item.availableQty,
         0,
       );
 
-      if (totalProduced <= 0) {
-        console.error('Total production must be greater than zero.');
-        return;
+      if (totalAvailable <= 0) {
+        console.error('Total available production must be greater than zero.');
+        return [];
       }
 
-      const allocations = hours.map((item, index) => {
-        const produced = Number(item.produced || 0);
-        const exactQty = (produced / totalProduced) * shiftQty;
+      if (shiftQty > totalAvailable) {
+        console.error('Shift rejection quantity exceeds available production:', {
+          shiftQty,
+          totalAvailable,
+        });
+        return [];
+      }
+
+      const allocations = availableHours.map((item) => {
+        const exactQty = (item.availableQty / totalAvailable) * shiftQty;
         const qty = Math.floor(exactQty);
 
         return {
-          index,
+          index: item.index,
           qty,
+          maxQty: item.availableQty,
           remainder: exactQty - qty,
         };
       });
@@ -932,14 +1200,18 @@ export default {
       let allocationIndex = 0;
 
       while (remaining > 0) {
-        const allocation = allocations[
-          allocationIndex % allocations.length
-        ];
+        const availableAllocations = allocations.filter((allocation) => (
+          allocation.qty < allocation.maxQty
+        ));
 
-        if (!allocation) {
+        if (!availableAllocations.length) {
           console.error('Allocation not found:', allocationIndex);
           break;
         }
+
+        const allocation = availableAllocations[
+          allocationIndex % availableAllocations.length
+        ];
 
         allocation.qty += 1;
         allocationIndex += 1;
