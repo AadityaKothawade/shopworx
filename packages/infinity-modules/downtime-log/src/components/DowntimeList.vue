@@ -64,7 +64,7 @@
 
           <!-- eslint-disable-next-line -->
           <template #item.reasonname="{ item }">
-            <assign-downtime :downtime="item" @reason-updated="updateGroupedReason(item, $event)" />
+            <assign-downtime :downtime="item" />
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -209,8 +209,8 @@ export default {
      *
      * Inside every shift, records are grouped when:
      * 1. machinename is the same
-     * 2. actualdowntimestart is the same
-     * 3. reason is the same
+     * 2. reason is the same
+     * 3. records are contiguous by downtime start/end
      * 4. isBreak is false
      */
     groupedDowntime() {
@@ -241,7 +241,7 @@ export default {
     /**
      * Group unplanned records using:
      *
-     * machinename + actualdowntimestart + reason + contiguous time
+     * machinename + reason + contiguous time
      *
      * Break records are never grouped.
      */
@@ -252,9 +252,6 @@ export default {
           index,
           start: this.normalizeTimestamp(record.downtimestart),
           end: this.normalizeTimestamp(record.downtimeend),
-          actualStart: this.normalizeTimestamp(
-            record.actualdowntimestart,
-          ),
         }))
         .sort((first, second) => {
           const firstStart = first.start === null
@@ -272,7 +269,6 @@ export default {
           index,
           start,
           end,
-          actualStart,
         }) => {
           const machineName = String(record.machinename || '').trim();
           const isBreak = record.isBreak === true;
@@ -281,13 +277,11 @@ export default {
            * Do not group when:
            * - record is a break
            * - machine name is unavailable
-           * - actual downtime start is unavailable
-           * - visible start or end is unavailable
+           * - downtime start or end is unavailable
            */
           if (
             isBreak
             || !machineName
-            || actualStart === null
             || start === null
             || end === null
           ) {
@@ -321,26 +315,28 @@ export default {
 
           const reasonKey = this.getReasonKey(record);
 
-          const groupKey = [
+          const baseGroupKey = [
             'group',
             shiftName,
             normalizedMachineName,
-            actualStart,
             reasonKey,
           ].join('|');
 
           const matchingGroup = result.find((group) => (
-            group.groupKey === groupKey
+            group.baseGroupKey === baseGroupKey
             && this.normalizeTimestamp(group.downtimeend) === start
           ));
 
           if (!matchingGroup) {
+            const groupKey = [
+              baseGroupKey,
+              start,
+            ].join('|');
+
             result.push({
               ...record,
-              frontendId: [
-                groupKey,
-                start,
-              ].join('|'),
+              frontendId: groupKey,
+              baseGroupKey,
               groupKey,
               groupCount: 1,
 
@@ -352,7 +348,6 @@ export default {
                 ? [record._id]
                 : [],
 
-              actualdowntimestart: actualStart,
             });
 
             return result;
@@ -365,6 +360,8 @@ export default {
           }
 
           matchingGroup.groupCount = matchingGroup.groupRecords.length;
+
+          console.log('Grouped downtime records:', matchingGroup.groupRecords);
 
           /*
            * Contiguous grouping always extends the visible range from the
@@ -515,13 +512,6 @@ export default {
     },
 
     displayDowntimeStart(item) {
-      if (
-        item.groupCount > 1
-        && item.actualdowntimestart
-      ) {
-        return item.actualdowntimestart;
-      }
-
       return item.downtimestart;
     },
 
@@ -554,105 +544,6 @@ export default {
       return records.some(
         (record) => record.status === 'inProgress',
       );
-    },
-
-    /**
-     * Receives the selected reason from AssignDowntime.
-     *
-     * Supported event values:
-     *
-     * {
-     *   reasonid: '123',
-     *   reasonname: 'Power Failure'
-     * }
-     *
-     * or:
-     *
-     * {
-     *   _id: '123',
-     *   name: 'Power Failure'
-     * }
-     */
-    async updateGroupedReason(item, selectedReason) {
-      if (!selectedReason) {
-        return;
-      }
-
-      const records = Array.isArray(item.groupRecords)
-        ? item.groupRecords
-        : [item];
-
-      const payload = this.createReasonPayload(selectedReason);
-
-      if (!records.length || !Object.keys(payload).length) {
-        return;
-      }
-
-      try {
-        await Promise.all(
-          records.map((record) => this.updateReason({
-            id: record._id,
-            payload,
-          })),
-        );
-
-        /*
-         * Update every original object locally.
-         * Vue.set ensures Vue 2 detects newly added properties.
-         */
-        records.forEach((record) => {
-          Object.keys(payload).forEach((key) => {
-            this.$set(record, key, payload[key]);
-          });
-        });
-
-        /*
-         * Update the grouped frontend row immediately.
-         */
-        Object.keys(payload).forEach((key) => {
-          this.$set(item, key, payload[key]);
-        });
-      } catch (reasonUpdateError) {
-        console.error(
-          'Unable to update grouped downtime reason:',
-          reasonUpdateError,
-        );
-      }
-    },
-
-    /**
-     * Creates the updateReason payload from the emitted reason.
-     */
-    createReasonPayload(selectedReason) {
-      if (
-        selectedReason.payload
-        && typeof selectedReason.payload === 'object'
-      ) {
-        return {
-          ...selectedReason.payload,
-        };
-      }
-
-      const reasonId = selectedReason.reasonid
-        || selectedReason.reasonId
-        || selectedReason._id
-        || selectedReason.id;
-
-      const reasonName = selectedReason.reasonname
-        || selectedReason.reasonName
-        || selectedReason.name;
-
-      const payload = {};
-
-      if (reasonId !== undefined) {
-        payload.reasonid = reasonId;
-      }
-
-      if (reasonName !== undefined) {
-        payload.reasonname = reasonName;
-      }
-
-      return payload;
     },
 
     startEdit(item) {

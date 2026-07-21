@@ -250,16 +250,13 @@ export default {
 
     setDowntimes() {
       const {
-        downtimeend,
         reasonname,
         reasoncode,
         category,
         department,
       } = this.downtime;
 
-      const downtimestart = this.displayDowntimeStart(
-        this.downtime,
-      );
+      const downtimestart = this.getSplitSourceStart();
 
       const selectedReason = reasonname
         ? {
@@ -278,7 +275,7 @@ export default {
         },
         {
           downtimestart: '',
-          downtimeend: this.formatTime(downtimeend),
+          downtimeend: this.formatTime(this.getSplitSourceEnd()),
           selectedReason: null,
         },
       ];
@@ -417,15 +414,33 @@ export default {
       );
     },
 
-    displayDowntimeStart(downtime) {
-      if (
-        downtime.groupCount > 1
-        && downtime.actualdowntimestart
-      ) {
-        return downtime.actualdowntimestart;
-      }
+    getSplitSourceStart() {
+      const firstRecord = this.sortedSourceRecords()[0];
 
-      return downtime.downtimestart;
+      return Number(
+        firstRecord && firstRecord.downtimestart
+          ? firstRecord.downtimestart
+          : this.downtime.downtimestart,
+      );
+    },
+
+    getSplitSourceEnd() {
+      const records = this.sortedSourceRecords();
+      const lastRecord = records[
+        records.length - 1
+      ];
+
+      return Number(
+        lastRecord && lastRecord.downtimeend
+          ? lastRecord.downtimeend
+          : this.downtime.downtimeend,
+      );
+    },
+
+    sortedSourceRecords() {
+      return [...this.sourceRecords].sort((first, second) => (
+        Number(first.downtimestart) - Number(second.downtimestart)
+      ));
     },
 
     timeToTimestamp(time, sourceStart) {
@@ -474,12 +489,13 @@ export default {
         return [];
       }
 
-      const sourceStart = Number(
-        this.downtime.downtimestart,
-      );
+      const sourceStart = this.getSplitSourceStart();
 
-      return this.downtimes.map((downtime) => {
-        const start = this.timeToTimestamp(
+      const sourceEnd = this.getSplitSourceEnd();
+      const lastIndex = this.downtimes.length - 1;
+
+      return this.downtimes.map((downtime, index) => {
+        let start = this.timeToTimestamp(
           downtime.downtimestart,
           sourceStart,
         );
@@ -488,6 +504,14 @@ export default {
           downtime.downtimeend,
           sourceStart,
         );
+
+        if (index === 0) {
+          start = sourceStart;
+        }
+
+        if (index === lastIndex) {
+          end = sourceEnd;
+        }
 
         if (
           start !== null
@@ -510,13 +534,9 @@ export default {
         return true;
       }
 
-      const sourceStart = Number(
-        this.downtime.downtimestart,
-      );
+      const sourceStart = this.getSplitSourceStart();
 
-      let sourceEnd = Number(
-        this.downtime.downtimeend,
-      );
+      let sourceEnd = this.getSplitSourceEnd();
 
       if (sourceEnd <= sourceStart) {
         sourceEnd += 86400000;
@@ -599,10 +619,12 @@ export default {
         'createdTimestamp',
         'modifiedtimestamp',
         'frontendId',
+        'baseGroupKey',
         'groupKey',
         'groupCount',
         'groupRecords',
         'groupRecordIds',
+        'questions',
       ];
 
       return Object.keys(sourceRecord).reduce(
@@ -630,6 +652,7 @@ export default {
       } = segment.selectedReason;
 
       const durationInMs = segment.end - segment.start;
+      const durationInSeconds = Math.floor(durationInMs / 1000);
 
       return {
         ...downtimeCopy,
@@ -640,7 +663,7 @@ export default {
         downtimestart: segment.start,
         downtimeend: segment.end,
         downtimeinms: durationInMs,
-        downtimeduration: durationInMs / 1000,
+        downtimeduration: durationInSeconds,
         timestamp: segment.start,
       };
     },
@@ -681,15 +704,40 @@ export default {
         : fallbackReason;
     },
 
-    createSplitOperations(segments) {
+    createPiecesForRange(segments, range, fallbackReason) {
       const boundaries = segments
         .slice(0, -1)
         .map((segment) => segment.end)
-        .filter((boundary) => boundary !== null)
+        .filter((boundary) => (
+          boundary !== null
+          && boundary > range.start
+          && boundary < range.end
+        ))
         .sort((first, second) => first - second);
 
-      const uniqueBoundaries = Array.from(new Set(boundaries));
+      const points = [
+        range.start,
+        ...Array.from(new Set(boundaries)),
+        range.end,
+      ];
 
+      return points.slice(0, -1).map((start, index) => {
+        const end = points[index + 1];
+
+        return {
+          start,
+          end,
+          selectedReason: this.findReasonForRange(
+            segments,
+            start,
+            end,
+            fallbackReason,
+          ),
+        };
+      });
+    },
+
+    createSplitOperations(segments) {
       const sourceRecords = this.sourceRecords
         .map((record) => ({
           record,
@@ -702,37 +750,12 @@ export default {
         ) => first.range.start - second.range.start);
 
       return sourceRecords.reduce((operations, { record, range }) => {
-        const recordBoundaries = uniqueBoundaries.filter((boundary) => (
-          boundary > range.start
-          && boundary < range.end
-        ));
-
-        if (!recordBoundaries.length) {
-          return operations;
-        }
-
-        const points = [
-          range.start,
-          ...recordBoundaries,
-          range.end,
-        ];
-
         const fallbackReason = this.getReasonFromRecord(record);
-
-        const pieces = points.slice(0, -1).map((start, index) => {
-          const end = points[index + 1];
-
-          return {
-            start,
-            end,
-            selectedReason: this.findReasonForRange(
-              segments,
-              start,
-              end,
-              fallbackReason,
-            ),
-          };
-        });
+        const pieces = this.createPiecesForRange(
+          segments,
+          range,
+          fallbackReason,
+        );
 
         const downtimeCopy = this.createDowntimeCopy(record);
         const updatePayload = this.createPayload(
@@ -832,6 +855,8 @@ export default {
     },
 
     saveSplitOperations(operations) {
+      console.log('Downtime split operations:', operations);
+
       return Promise.all(
         operations.map(async ({
           record,
@@ -845,6 +870,11 @@ export default {
           });
 
           if (!updated) {
+            console.log('Downtime split update failed:', {
+              record,
+              updatePayload,
+            });
+
             return false;
           }
 
@@ -855,7 +885,16 @@ export default {
             })),
           );
 
-          return created.every(Boolean);
+          if (!created.every(Boolean)) {
+            console.log('Downtime split create failed:', {
+              createPayloads,
+              created,
+            });
+
+            return false;
+          }
+
+          return true;
         }),
       ).then(
         (results) => results.every(Boolean),
@@ -888,7 +927,23 @@ export default {
 
       const segments = this.createSegments();
 
+      console.log('Downtime split debug:', {
+        downtime: this.downtime,
+        sourceRecords: this.sourceRecords,
+        sortedSourceRecords: this.sortedSourceRecords(),
+        sourceStart: this.getSplitSourceStart(),
+        sourceEnd: this.getSplitSourceEnd(),
+        formDowntimes: this.downtimes,
+        segments,
+      });
+
       if (this.hasInvalidSegments(segments)) {
+        console.log('Downtime split invalid segments:', {
+          sourceStart: this.getSplitSourceStart(),
+          sourceEnd: this.getSplitSourceEnd(),
+          segments,
+        });
+
         this.showInvalidSplitAlert();
 
         return;
@@ -900,7 +955,11 @@ export default {
         const operations = this.createSplitOperations(segments);
 
         if (!operations.length) {
-          if (this.isExistingBoundarySplit(segments)) {
+          const existingBoundarySplit = this.isExistingBoundarySplit(
+            segments,
+          );
+
+          if (existingBoundarySplit) {
             const boundaryOperations = this.createBoundaryUpdateOperations(
               segments,
             );
