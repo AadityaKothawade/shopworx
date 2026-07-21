@@ -532,8 +532,108 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+/* --- FLUID TYPOGRAPHY & DYNAMIC LAYOUT --- */
+
+/* 1. Make the card a container */
+.v-card {
+  container-type: inline-size;
+}
+
+/* 2. DYNAMIC LAYOUT: Use all empty space */
+.v-card .d-inline-block[style*="width"] {
+  width: calc(100% - clamp(70px, 35cqi, 155px) - 16px) !important;
+  vertical-align: top;
+}
+
+.v-card .float-right {
+  width: clamp(70px, 35cqi, 155px) !important;
+  max-width: none !important;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* 3. Fluidly shrink the OEE circle */
+.v-progress-circular {
+  width: clamp(70px, 35cqi, 175px) !important;
+  height: clamp(80px, 45cqi, 175px) !important;
+}
+
+.v-progress-circular svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* OEE Circle Text */
+.v-progress-circular .display-1 {
+  font-size: clamp(14px, 9cqi, 34px) !important;
+  margin: 0 !important;
+}
+
+/* 4. Main Fluid Fonts (Original Vuetify styles preserved) */
+.display-1 {
+  font-size: clamp(14px, 7.5cqi, 34px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+.headline {
+  font-size: clamp(14px, 6cqi, 24px) !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 0 !important;
+}
+
+.title {
+  font-size: clamp(12px, 5cqi, 20px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+/* Small labels (Availability, Performance, etc.) */
+div[class*="text--lighten-4"]:not(.display-1):not(.title) {
+  font-size: clamp(10px, 4cqi, 14px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+/* Compress margins vertically on small scales */
+.v-card .mt-2 {
+  margin-top: clamp(2px, 1.5cqi, 8px) !important;
+}
+.v-card .mt-1 {
+  margin-top: clamp(1px, 1cqi, 4px) !important;
+}
+
+/* --- ORIGINAL ANIMATIONS --- */
+
+.power-icon {
+  font-size: clamp(12px, 5cqi, 20px) !important;
+  border-radius: 20px;
+  animation: glowing 2000ms infinite;
+}
+
+@keyframes glowing {
+  0% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+.blink-chip {
+  animation: blink-warning 1.5s infinite;
+}
+
+@keyframes blink-warning {
+  0% { opacity: 1; }
+  50% { opacity: 0.1; }
+  100% { opacity: 1; }
+}
+</style>
+
+<!-- <style scoped lang="scss">
  .power-icon {
-    font-size: 30px;
+    font-size: 20px;
     border-radius: 20px 20px 20px 20px;
     animation: glowing 2000ms infinite;
   }
@@ -559,4 +659,4 @@ export default {
      50% { opacity: 0.1; } /* Drops the opacity to make it flash */
      100% { opacity: 1; }
    }
-</style>
+</style> -->
