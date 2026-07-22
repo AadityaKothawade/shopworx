@@ -193,6 +193,7 @@ export default {
       'selectedDowntimes',
       'toggleSelection',
     ]),
+    ...mapState('webApp', ['appSchema']),
     ...mapGetters('downtimeLog', ['downtime']),
 
     selected: {
@@ -227,11 +228,21 @@ export default {
 
         result[groupKey] = {
           ...groupData,
-          values: this.groupRecords(records),
+          values: this.shouldGroupDowntime
+            ? this.groupRecords(records)
+            : this.createIndividualRecords(records),
         };
 
         return result;
       }, {});
+    },
+
+    downtimeMode() {
+      return this.getSchemaMode(this.appSchema);
+    },
+
+    shouldGroupDowntime() {
+      return this.downtimeMode === 'shift';
     },
   },
   methods: {
@@ -462,6 +473,51 @@ export default {
           ? [record._id]
           : [],
       };
+    },
+
+    createIndividualRecords(records = []) {
+      return records.map((record, index) => this.createIndividualRecord(
+        record,
+        [
+          'individual',
+          record._id || index,
+        ].join('|'),
+      ));
+    },
+
+    getSchemaMode(schema) {
+      if (!schema) {
+        return 'hourly';
+      }
+
+      if (typeof schema === 'string') {
+        try {
+          return this.getSchemaMode(JSON.parse(schema));
+        } catch (error) {
+          return 'hourly';
+        }
+      }
+
+      if (Array.isArray(schema)) {
+        const schemaWithMode = schema.find((item) => (
+          item
+          && typeof item === 'object'
+          && item.mode
+        ));
+
+        return schemaWithMode
+          ? this.getSchemaMode(schemaWithMode)
+          : 'hourly';
+      }
+
+      if (
+        typeof schema === 'object'
+        && typeof schema.mode === 'string'
+      ) {
+        return schema.mode.trim().toLowerCase();
+      }
+
+      return 'hourly';
     },
 
     /**
