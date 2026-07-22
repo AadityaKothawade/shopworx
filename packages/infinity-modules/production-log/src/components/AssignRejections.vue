@@ -41,7 +41,7 @@
           <v-expansion-panels
             accordion
             :value="hourlyData.length - 1"
-            v-if="1 === 0"
+            v-if="!rejectiontypeIsHourly"
           >
             <v-expansion-panel
               v-for="(data, index) in hourlyData"
@@ -409,7 +409,7 @@
               v-if="productionShiftwise.rejections.length"
               class="mb-2"
             >
-              <template #item.modifiedBy="{ item }">
+              <template v-slot:item.modifiedBy="{ item }">
                   <span v-if="item.editedBy">
                     {{ item.editedBy }}
                   </span>
@@ -418,7 +418,7 @@
                   </span>
                 </template>
               <!-- eslint-disable-next-line -->
-              <template #item.action="{ item, index }">
+              <template v-slot:item.action="{ item, index }">
                 <edit-rejection
                   :hour="productionShiftwise.hour"
                   :productioninkgs="((productionShiftwise.netweight / 1000) /
@@ -510,15 +510,15 @@
                             <v-list-item-title>
                               {{ productionShiftwise.item.reasonname }}
                             </v-list-item-title>
-                            <v-list-item-subtitle
-                              v-text="productionShiftwise.item.reasoncode"
-                            ></v-list-item-subtitle>
-                            <v-list-item-subtitle
-                              v-text="productionShiftwise.item.category"
-                            ></v-list-item-subtitle>
-                            <v-list-item-subtitle
-                              v-text="productionShiftwise.item.department"
-                            ></v-list-item-subtitle>
+                            <v-list-item-subtitle>
+                              {{ productionShiftwise.item.reasoncode }}
+                            </v-list-item-subtitle>
+                            <v-list-item-subtitle>
+                              {{ productionShiftwise.item.category }}
+                            </v-list-item-subtitle>
+                            <v-list-item-subtitle>
+                              {{ productionShiftwise.item.department }}
+                            </v-list-item-subtitle>
                           </v-list-item-content>
                         </template>
                       </v-autocomplete>
@@ -599,6 +599,10 @@ export default {
     production: {
       type: Object,
       required: true,
+    },
+    rejectiontypeIsHourly: {
+      type: Boolean,
+      default: false,
     },
   },
   components: {
