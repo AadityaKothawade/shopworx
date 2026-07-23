@@ -13,7 +13,7 @@
   </div>
 </template>
 <script>
-import { mapState, mapMutations } from 'vuex';
+import { mapState, mapMutations, mapGetters } from 'vuex';
 
 const FIELD_NAME = 'machinecell';
 
@@ -24,16 +24,32 @@ export default {
       cell: '',
     };
   },
+  created() {
+    this.setCellFromFilter();
+  },
   computed: {
-    ...mapState('shopfloor', ['cells', 'selectedCells']),
+    ...mapState('shopfloor', ['cells']),
+    ...mapGetters('webApp', ['filters']),
+    filter() {
+      return this.filters && this.filters[FIELD_NAME];
+    },
     queries() {
       return this.$route.query;
     },
   },
   watch: {
+    filter: {
+      deep: true,
+      handler() {
+        this.setCellFromFilter();
+      },
+    },
     cell: {
       deep: true,
       handler(val) {
+        if (this.filter && this.filter.value === val) {
+          return;
+        }
         this.setFilter({
           field: FIELD_NAME,
           value: {
@@ -46,6 +62,9 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
+    setCellFromFilter() {
+      this.cell = this.filter && this.filter.value ? this.filter.value : '';
+    },
   },
 };
 </script>

@@ -123,7 +123,7 @@ export default {
   computed: {
     ...mapState('webApp', ['config', 'storageLocation']),
     ...mapState('shopfloor', [
-      'loading',
+      // 'loading',
       'selectedView',
       'selectedTheme',
       'machines',
@@ -302,6 +302,7 @@ export default {
         performance,
         quality,
         anetwt_sum: netWeight,
+        targetQty,
       } = data;
       this.machines.forEach((m, index) => {
         if (m.machinename === machinename) {
@@ -348,8 +349,15 @@ export default {
               ...stats,
             };
           }
+          const parsedTargetQty = Number(targetQty);
+          const hasTargetQty = targetQty !== null
+            && targetQty !== undefined
+            && targetQty !== ''
+            && Number.isFinite(parsedTargetQty);
           let timeTarget = 0;
-          if (this.selectedView === 'shift') {
+          if (hasTargetQty) {
+            timeTarget = Math.floor(parsedTargetQty);
+          } else if (this.selectedView === 'shift') {
             timeTarget = Math.floor((shiftAvailableTime / sctm) * activecavity);
           } else if (this.selectedView === 'hour') {
             timeTarget = Math.floor((hourlyAvailableTime / sctm) * activecavity);

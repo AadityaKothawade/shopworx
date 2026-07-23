@@ -1,7 +1,7 @@
 <template>
   <div>
     <portal to="dashboard-title">
-      {{ $t(`shopfloorDashboard.title${selectedView}`) }}
+      {{ $t(shopfloorTitleKey) }}
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
@@ -21,7 +21,7 @@
       <v-responsive :max-height="cHeight" :min-height="cHeight">
         <v-window
           v-model="window"
-          v-if="screens"
+          v-if="screens && !isCompactLayout"
           style="height: 100%; margin-top: 1%;"
         >
           <v-window-item
@@ -89,7 +89,7 @@
           class="text-center py-1"
           cols="4"
         >
-          <div v-if="screens">
+          <div v-if="screens && !isCompactLayout">
             <v-btn
               icon
               small
@@ -178,6 +178,7 @@ export default {
       window: 0,
       now: null,
       interval: null,
+      listenerOptions: { passive: true },
       cHeight: window.innerHeight,
       cWidth: window.innerWidth,
       displayScale: window.devicePixelRatio || 1,
@@ -187,10 +188,10 @@ export default {
   },
   mounted() {
     this.onResize();
-    window.addEventListener('orientationchange', this.onResize);
-    document.addEventListener('fullscreenchange', this.onResize);
+    window.addEventListener('orientationchange', this.onResize, this.listenerOptions);
+    document.addEventListener('fullscreenchange', this.onResize, this.listenerOptions);
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', this.onResize);
+      window.visualViewport.addEventListener('resize', this.onResize, this.listenerOptions);
     }
   },
   computed: {
@@ -221,8 +222,22 @@ export default {
     showFooter() {
       return this.footer?.display;
     },
+    shopfloorTitleKey() {
+      return `shopfloorDashboard.title${this.selectedView || 'shift'}`;
+    },
     isPreviewLayout() {
       return this.isTV || this.isFullscreen;
+    },
+    isCompactLayout() {
+      if (this.isPreviewLayout) {
+        return false;
+      }
+      return this.$vuetify.breakpoint.xsOnly
+        || this.cWidth < this.compactWidthThreshold
+        || this.cHeight < this.previewBaseHeight;
+    },
+    compactWidthThreshold() {
+      return 600;
     },
     previewBaseWidth() {
       return 510;
@@ -396,10 +411,10 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.interval);
-    window.removeEventListener('orientationchange', this.onResize);
-    document.removeEventListener('fullscreenchange', this.onResize);
+    window.removeEventListener('orientationchange', this.onResize, this.listenerOptions);
+    document.removeEventListener('fullscreenchange', this.onResize, this.listenerOptions);
     if (window.visualViewport) {
-      window.visualViewport.removeEventListener('resize', this.onResize);
+      window.visualViewport.removeEventListener('resize', this.onResize, this.listenerOptions);
     }
   },
 };
