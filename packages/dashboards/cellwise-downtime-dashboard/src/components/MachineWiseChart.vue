@@ -12,15 +12,24 @@
       color="primary"
       :style="`
         padding: calc(${scale} * 0.4rem);
-        line-height: calc(${scale} * 0.75rem);
-        font-size: calc(${scale} * 0.7rem);
+        line-height: calc(${scale} * 0.75rem)
       `"
       class="font-weight-medium titlecolor--text d-flex justify-space-between"
     >
-      <span :style="`font-size: calc(${scale} * 0.7rem);`">
-        {{ title }}
+      <div :style="`font-size: calc(${scale} * 0.7rem);
+       display: flex; align-items: center; gap: 8px;`">
+        <span
+          v-if="title && title.includes('Live')"
+          :class="['live-title', { 'live-title--empty': noData }]"
+        >
+          {{ title }}
+        </span>
+        <span v-else>{{ title }}</span>
+      </div>
+
+      <span class="subtitlecolor--text" :style="`font-size: calc(${scale} * 0.7rem);`">
+        {{ daterange }}
       </span>
-      <span class="subtitlecolor--text">{{ daterange }}</span>
     </v-card-title>
     <v-card-text style="height: 92%; padding: 0; padding-left: 8px; line-height: normal;">
       <WidgetLoading v-if="loading" />
@@ -60,7 +69,11 @@
         </v-window-item>
       </v-window>
     </v-card-text>
-    <v-card-actions class="justify-space-between pa-0" style="height: 2%;">
+    <v-card-actions
+      v-if="!hideSlideControls"
+      class="justify-space-between pa-0"
+      style="height: 2%;"
+    >
       <v-btn
         text
         @click="prev"
@@ -141,8 +154,12 @@ export default {
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', ['config', 'theme']),
+    ...mapState('helper', ['isFullscreen']),
     activeTheme() {
       return (this.theme && this.theme.isDark) ? 'dark' : 'light';
+    },
+    hideSlideControls() {
+      return this.isFullscreen;
     },
     slidetime() {
       const seconds = (this.config && this.config.last7DaysWidgetSlideTimeSec) || 10;
@@ -177,6 +194,12 @@ export default {
       this.slideInterval();
     },
   },
+  mounted() {
+    this.slideInterval();
+  },
+  beforeDestroy() {
+    clearInterval(this.timeInterval);
+  },
   methods: {
     assignData(result) {
       if (result.length > 0 && result[0].length > 0) {
@@ -188,6 +211,9 @@ export default {
       this.onboarding = 0;
       this.adjustSize(this.scale);
       this.createUUID();
+      this.$nextTick(() => {
+        this.slideInterval();
+      });
     },
     adjustSize(scale) {
       if (this.chartOptions.length > 0) {
@@ -208,7 +234,7 @@ export default {
             color: textColor,
             fontSize: `${lablesize}px`,
             fontWeight: 'normal',
-            fontFamily: 'inherit',
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
           },
         };
         const ylables = {
@@ -216,7 +242,7 @@ export default {
             color: textColor,
             fontSize: `${lablesize}px`,
             fontWeight: 'normal',
-            fontFamily: 'inherit',
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
           },
         };
 
@@ -233,7 +259,7 @@ export default {
                 color: '#FFFFFF',
                 textOutline: '1px contrast',
                 fontWeight: 'normal',
-                fontFamily: 'inherit',
+                fontFamily: 'Poppins, "Open Sans", sans-serif',
               },
               crop: false,
               overflow: 'allow',
@@ -245,6 +271,10 @@ export default {
     },
     slideInterval() {
       clearInterval(this.timeInterval);
+      if (!this.chartOptions || this.chartOptions.length <= 1) {
+        this.timeInterval = null;
+        return;
+      }
       this.timeInterval = setInterval(() => {
         this.next();
       }, this.slidetime);
@@ -274,6 +304,19 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.live-title {
+  display: inline-block;
+  color: #00E676;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.live-title--empty {
+  color: #FF5252;
+  text-shadow: 0 0 8px #FF5252;
+}
+</style>
 <style lang="scss" scoped>
 .w-full {
   width: 100%;

@@ -364,7 +364,6 @@ export default {
         }
 
         if (!this.currentShift) {
-          console.warn('Waiting for Vuex to load currentShift...');
           this.loading = false;
           return;
         }
@@ -399,7 +398,6 @@ export default {
           this.setProductionData([]);
         }
       } catch (error) {
-        console.error('FetchData failed:', error);
         this.setProductionData([]);
       } finally {
         this.loading = false;

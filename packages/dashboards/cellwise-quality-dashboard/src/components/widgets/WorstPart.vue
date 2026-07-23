@@ -51,7 +51,11 @@ export default {
   components: { WidgetLoading },
   data() {
     return {
-      worstpart: [], loading: false, yesterday: '', rawReportData: [],
+      worstpart: [],
+      loading: false,
+      yesterday: '',
+      rawReportData: [],
+      fetchDataSerial: 0,
     };
   },
   computed: {
@@ -103,6 +107,8 @@ export default {
     },
 
     async fetchData() {
+      this.fetchDataSerial += 1;
+      const requestSerial = this.fetchDataSerial;
       this.loading = true;
 
       if (!this.machines || this.machines.length === 0) {
@@ -115,7 +121,9 @@ export default {
       let starttimeTs = 0;
 
       if (!this.currentDate) {
-        this.loading = false;
+        if (requestSerial === this.fetchDataSerial) {
+          this.loading = false;
+        }
         return;
       }
 
@@ -154,15 +162,19 @@ export default {
 
       const reportName = 'dailyanalysis';
       const result = await this.getReports({ reportName, payload });
+      if (requestSerial !== this.fetchDataSerial) return;
       try {
         const parsed = typeof result === 'string' ? JSON.parse(result) : result;
         this.rawReportData = parsed.reportData || parsed || [];
         this.setOptions(this.rawReportData);
       } catch (e) {
+        if (requestSerial !== this.fetchDataSerial) return;
         this.rawReportData = [];
         this.setOptions([]);
       }
-      this.loading = false;
+      if (requestSerial === this.fetchDataSerial) {
+        this.loading = false;
+      }
     },
 
     setOptions(data) {

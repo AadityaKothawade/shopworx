@@ -1,0 +1,22 @@
+{
+  "monthlyPlan": {
+    "title": "Monthly Plan",
+    "addPlan": "Add Monthly Plan",
+    "part": "Part",
+    "plannedQty": "Planned qty",
+    "weight": "Net Weight",
+    "monthYear": "Month-Year",
+    "machine": "Machine",
+    "tonnage": "Production in Tonnage",
+    "save": "Save",
+    "cancel": "Cancel",
+    "plan": "Plan",
+    "quantity": "Production Plan In Number",
+    "month": "Month",
+    "actions": "Actions",
+    "noRecords": "No monthly plans found",
+    "loading": "Loading monthly plans...",
+    "created": "Plan created successfully",
+    "failed": "Failed to create plan"
+  }
+}

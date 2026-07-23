@@ -17,22 +17,27 @@
 <script>
 import { mapState, mapMutations } from 'vuex';
 
+const STORAGE_KEY = 'cellwiseDowntime_selectedCell';
+
 export default {
   name: 'CellWiseFilter',
   data() {
     return {
-      cell: this.$route.query.selectedcell || '',
+      cell: this.$route.query.selectedcell || this.$route.query.cellname || '',
     };
   },
   computed: {
     ...mapState('cellwiseDowntimeDashboard', ['machines']),
+    routeCell() {
+      return this.$route.query.selectedcell || this.$route.query.cellname || '';
+    },
 
     cells() {
       if (!this.machines || !Array.isArray(this.machines) || this.machines.length === 0) {
         return [];
       }
 
-      // 2. Extract the cells
+      // Extract the cells
       const allCells = this.machines
         .map((m) => m.machinecell)
         .filter((c) => c && c.trim() !== '');
@@ -44,19 +49,62 @@ export default {
   },
   methods: {
     ...mapMutations('cellwiseDowntimeDashboard', ['setSelectedCell']),
-  },
-  watch: {
-    cell(val) {
+    syncCellSelection(value) {
       const query = { ...this.$route.query };
 
-      if (val) {
-        query.selectedcell = val;
+      if (value) {
+        query.selectedcell = value;
       } else {
         delete query.selectedcell;
       }
 
-      this.setSelectedCell(val);
-      this.$router.push({ query }).catch(() => {});
+      this.setSelectedCell(value);
+
+      if (this.$route.query.selectedcell !== value) {
+        this.$router.push({ query }).catch(() => {});
+      }
+    },
+  },
+  watch: {
+    cells: {
+      immediate: true,
+      handler(newCells) {
+        if (newCells && newCells.length > 0) {
+          const { routeCell } = this;
+          const storedCell = localStorage.getItem(STORAGE_KEY);
+          let preferredCell = newCells[0];
+
+          if (routeCell && newCells.includes(routeCell)) {
+            preferredCell = routeCell;
+          } else if (storedCell && newCells.includes(storedCell)) {
+            preferredCell = storedCell;
+          }
+
+          if (this.cell !== preferredCell) {
+            this.cell = preferredCell;
+          }
+
+          if (preferredCell) {
+            localStorage.setItem(STORAGE_KEY, preferredCell);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        }
+      },
+    },
+    routeCell(newCell) {
+      if (newCell !== this.cell) {
+        this.cell = newCell;
+      }
+    },
+    cell(val) {
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+
+      this.syncCellSelection(val);
     },
   },
 };
