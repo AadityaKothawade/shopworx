@@ -67,7 +67,10 @@
                 {{ item.rejected }}
               </div>
               <span class="float-right">
-                <assign-rejections :production="item" />
+                <assign-rejections
+                  :production="item"
+                  :rejectiontypeIsHourly="rejectiontypeIsHourly"
+                />
               </span>
             </template>
             <!-- eslint-disable-next-line -->
@@ -239,6 +242,29 @@ export default {
       }
 
       return headers;
+    },
+    // Rejection type for data show houlry or shiftwise in rejection dialog (houlry/shiftwise)
+    rejectiontypeIsHourly() {
+      let rejectiontype = 'hourly';
+      const schemaDetails = this.appSchema.filter(
+        (schema) => schema.assetId === this.assetId,
+      );
+
+      if (
+        schemaDetails
+        && schemaDetails.length
+        && schemaDetails[0].dataConfiguration
+        && schemaDetails[0].dataConfiguration.length
+      ) {
+        const dataConfig = schemaDetails[0].dataConfiguration.find(
+          (item) => item.value === 'rejectiontype',
+        );
+        if (dataConfig) {
+          rejectiontype = dataConfig.display;
+        }
+      }
+
+      return rejectiontype;
     },
   },
   methods: {
