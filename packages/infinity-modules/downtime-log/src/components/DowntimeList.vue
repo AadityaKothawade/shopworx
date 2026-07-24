@@ -44,7 +44,8 @@
           <!-- eslint-disable-next-line -->
           <template #item.downtimestart="{ item }">
             {{ formatTime(displayDowntimeStart(item)) }}
-            <!-- actual: {{ formatTime(actualDisplayDowntimeStart(item)) }} -->
+            <!-- actual: {{ formatTime(actualDisplayDowntimeStart(item)) }}
+            isBreak: {{ isBreak(item) }} -->
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -214,7 +215,7 @@ export default {
      * 1. machinename is the same
      * 2. reason is the same
      * 3. actualdowntimestart is the same
-     * 4. isBreak is false
+     * 4. planned/break/holiday context is the same
      */
     groupedDowntime() {
       if (!this.downtime) {
@@ -268,7 +269,8 @@ export default {
      *
      * actualdowntimestart + machinename + reason
      *
-     * Break records are never grouped.
+     * Break and holiday context is included in the key so planned rows
+     * do not merge with unplanned rows.
      */
     groupRecords(records = []) {
       const groupedRecords = records
@@ -298,17 +300,13 @@ export default {
           actualStart,
         }) => {
           const machineName = String(record.machinename || '').trim();
-          const isBreak = record.isBreak === true;
-
           /*
            * Do not group when:
-           * - record is a break
            * - machine name is unavailable
            * - actual downtime start, downtime start, or downtime end is unavailable
            */
           if (
-            isBreak
-            || !machineName
+            !machineName
             || actualStart === null
             || start === null
             || end === null
@@ -342,6 +340,7 @@ export default {
           ).trim().toLowerCase();
 
           const reasonKey = this.getReasonKey(record);
+          const plannedKey = this.getPlannedKey(record);
 
           const baseGroupKey = [
             'group',
@@ -349,6 +348,7 @@ export default {
             actualStart,
             normalizedMachineName,
             reasonKey,
+            plannedKey,
           ].join('|');
 
           const matchingGroup = result.find((group) => (
@@ -498,6 +498,26 @@ export default {
     },
 
     /**
+     * Keeps planned/break/holiday rows grouped only with the same planned context.
+     */
+    getPlannedKey(record) {
+      const isBreak = record.isBreak === true;
+      const isHoliday = record.isHoliday === true;
+
+      if (isBreak) {
+        const breakName = String(record.breakName || '').trim().toLowerCase();
+        return `break:${breakName || 'unknown'}`;
+      }
+
+      if (isHoliday) {
+        const holidayName = String(record.holidayName || '').trim().toLowerCase();
+        return `holiday:${holidayName || 'unknown'}`;
+      }
+
+      return 'unplanned';
+    },
+
+    /**
      * Creates the frontend structure for an individual record.
      */
     createIndividualRecord(record, frontendId) {
@@ -610,6 +630,9 @@ export default {
     },
     actualDisplayDowntimeStart(item) {
       return item.actualdowntimestart;
+    },
+    isBreak(item) {
+      return item.isBreak === true;
     },
 
     /**
