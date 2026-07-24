@@ -194,6 +194,7 @@ export default {
       'toggleSelection',
     ]),
     ...mapState('webApp', ['appSchema']),
+    ...mapGetters('webApp', ['sort']),
     ...mapGetters('downtimeLog', ['downtime']),
 
     selected: {
@@ -243,6 +244,18 @@ export default {
 
     shouldGroupDowntime() {
       return this.downtimeMode === 'shift';
+    },
+
+    downtimeSortDirection() {
+      const timeSort = this.sort && this.sort.downtimestart;
+
+      if (typeof timeSort === 'string') {
+        return timeSort;
+      }
+
+      return timeSort && timeSort.value
+        ? timeSort.value
+        : 'DESC';
     },
   },
   methods: {
@@ -431,6 +444,23 @@ export default {
           ...record,
           downtimeduration: calculatedDuration,
         };
+      }).sort((first, second) => {
+        const firstStart = this.normalizeTimestamp(first.downtimestart);
+        const secondStart = this.normalizeTimestamp(second.downtimestart);
+
+        const firstSortValue = firstStart === null
+          ? Number.MAX_SAFE_INTEGER
+          : firstStart;
+
+        const secondSortValue = secondStart === null
+          ? Number.MAX_SAFE_INTEGER
+          : secondStart;
+
+        if (this.downtimeSortDirection === 'DESC') {
+          return secondSortValue - firstSortValue;
+        }
+
+        return firstSortValue - secondSortValue;
       });
     },
 

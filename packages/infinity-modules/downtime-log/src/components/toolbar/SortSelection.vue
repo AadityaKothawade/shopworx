@@ -43,7 +43,10 @@ export default {
       get() {
         const timeSort = this.sort && this.sort[FIELD_NAME];
         if (timeSort) {
-          const value = this.sortList.find((s) => s.value === timeSort.value);
+          const sortValue = typeof timeSort === 'string'
+            ? timeSort
+            : timeSort.value;
+          const value = this.sortList.find((s) => s.value === sortValue);
           if (value) {
             return value;
           }
