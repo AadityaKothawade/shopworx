@@ -855,8 +855,6 @@ export default {
     },
 
     saveSplitOperations(operations) {
-      console.log('Downtime split operations:', operations);
-
       return Promise.all(
         operations.map(async ({
           record,
@@ -870,11 +868,6 @@ export default {
           });
 
           if (!updated) {
-            console.log('Downtime split update failed:', {
-              record,
-              updatePayload,
-            });
-
             return false;
           }
 
@@ -886,11 +879,6 @@ export default {
           );
 
           if (!created.every(Boolean)) {
-            console.log('Downtime split create failed:', {
-              createPayloads,
-              created,
-            });
-
             return false;
           }
 
@@ -927,23 +915,7 @@ export default {
 
       const segments = this.createSegments();
 
-      console.log('Downtime split debug:', {
-        downtime: this.downtime,
-        sourceRecords: this.sourceRecords,
-        sortedSourceRecords: this.sortedSourceRecords(),
-        sourceStart: this.getSplitSourceStart(),
-        sourceEnd: this.getSplitSourceEnd(),
-        formDowntimes: this.downtimes,
-        segments,
-      });
-
       if (this.hasInvalidSegments(segments)) {
-        console.log('Downtime split invalid segments:', {
-          sourceStart: this.getSplitSourceStart(),
-          sourceEnd: this.getSplitSourceEnd(),
-          segments,
-        });
-
         this.showInvalidSplitAlert();
 
         return;

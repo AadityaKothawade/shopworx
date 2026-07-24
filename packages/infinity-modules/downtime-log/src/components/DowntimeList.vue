@@ -385,8 +385,6 @@ export default {
 
           matchingGroup.groupCount = matchingGroup.groupRecords.length;
 
-          console.log('Grouped downtime records:', matchingGroup.groupRecords);
-
           /*
            * Contiguous grouping always extends the visible range from the
            * current group end to the next record end.
