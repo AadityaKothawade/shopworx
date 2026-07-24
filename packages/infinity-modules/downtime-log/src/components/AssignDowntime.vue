@@ -129,10 +129,18 @@ export default {
           };
         }
 
-        await this.updateReason({
-          id: this.downtime._id,
-          payload,
-        });
+        const records = Array.isArray(this.downtime.groupRecords)
+          ? this.downtime.groupRecords
+          : [this.downtime];
+
+        await Promise.all(
+          records
+            .filter((record) => record && record._id)
+            .map((record) => this.updateReason({
+              id: record._id,
+              payload,
+            })),
+        );
 
         this.loading = false;
 

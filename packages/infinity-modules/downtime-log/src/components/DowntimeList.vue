@@ -11,10 +11,10 @@
     </template>
     <template v-else>
       <div
-        :key="i"
+        v-for="(groupData, groupKey, i) in groupedDowntime"
+        :key="groupKey"
         :class="i !== 0 ? 'mt-8 mb-2' : 'mb-2'"
         class="headline ml-4 font-weight-medium"
-        v-for="(groupData, groupKey, i) in downtime"
       >
         <div class="primary--text">
           {{ groupKey }}
@@ -24,21 +24,36 @@
           :items="groupData.values"
           :headers="headers"
           hide-default-footer
-          item-key="_id"
+          item-key="frontendId"
           disable-pagination
           :show-select="toggleSelection"
         >
+          <!-- Machine -->
+          <template #item.machinename="{ item }">
+            <div class="d-flex align-center">
+              <span>
+                {{ item.machinename }}
+              </span>
+
+              <v-chip v-if="item.groupCount > 1" x-small outlined color="primary" class="ml-2">
+                {{ item.groupCount }} records
+              </v-chip>
+            </div>
+          </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.downtimestart="{ item }">
-            {{ new Date(item.downtimestart).toLocaleTimeString('en-GB') }}
+            {{ formatTime(displayDowntimeStart(item)) }}
           </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.downtimeend="{ item }">
             <span v-if="!inProgress(item)">
-              {{ new Date(item.downtimeend).toLocaleTimeString('en-GB') }}
+              {{ formatTime(item.downtimeend) }}
             </span>
             <span v-else>-</span>
           </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.downtimeduration="{ item }">
             <span v-if="!inProgress(item)">
@@ -46,10 +61,12 @@
             </span>
             <span v-else>-</span>
           </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.reasonname="{ item }">
             <assign-downtime :downtime="item" />
           </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
             <v-icon
@@ -66,26 +83,31 @@
             ></v-icon>
             <span v-if="!item.isBreak && !item.isHoliday">-</span>
           </template>
+
           <!-- eslint-disable-next-line -->
           <template #item.action="{ item }">
             <downtime-split
               :downtime="item"
+              :group-records="item.groupRecords"
               :duration="duration(item)"
-              :inProgress="inProgress(item)"
+              :in-progress="inProgress(item)"
             />
           </template>
+
           <!-- Remark Column -->
           <template #item.remark="{ item }">
-            <div v-if="editRow === item._id">
+            <div v-if="editRow === item.frontendId">
               <v-text-field v-model="remarkText" dense hide-details placeholder="Enter remark">
               </v-text-field>
 
               <div class="d-flex mt-2 mb-1">
-                <v-btn small color="success" class="mr-2" @click="updateRemark(item)">
+                <v-btn small color="success"
+                class="mr-2" :loading="updatingRemark" :disabled="updatingRemark"
+                  @click="updateRemark(item)">
                   Update
                 </v-btn>
 
-                <v-btn small color="error" @click="cancelRemark">
+                <v-btn small color="error" :disabled="updatingRemark" @click="cancelRemark">
                   Cancel
                 </v-btn>
               </div>
@@ -133,6 +155,7 @@ export default {
     return {
       remarkText: '',
       editRow: null,
+      updatingRemark: false,
       headers: [
         { text: this.$t('downtime.machine'), value: 'machinename' },
         { text: this.$t('downtime.downtimeStart'), value: 'downtimestart' },
@@ -170,7 +193,10 @@ export default {
       'selectedDowntimes',
       'toggleSelection',
     ]),
+    ...mapState('webApp', ['appSchema']),
+    ...mapGetters('webApp', ['sort']),
     ...mapGetters('downtimeLog', ['downtime']),
+
     selected: {
       get() {
         return this.selectedDowntimes;
@@ -179,23 +205,433 @@ export default {
         this.setSelectedDowntimes(val);
       },
     },
+
+    /**
+     * Keeps the original shift/group structure.
+     *
+     * Inside every shift, records are grouped when:
+     * 1. machinename is the same
+     * 2. reason is the same
+     * 3. records are contiguous by downtime start/end
+     * 4. isBreak is false
+     */
+    groupedDowntime() {
+      if (!this.downtime) {
+        return {};
+      }
+
+      return Object.keys(this.downtime).reduce((result, groupKey) => {
+        const groupData = this.downtime[groupKey];
+
+        const records = groupData && Array.isArray(groupData.values)
+          ? groupData.values
+          : [];
+
+        result[groupKey] = {
+          ...groupData,
+          values: this.shouldGroupDowntime
+            ? this.groupRecords(records)
+            : this.createIndividualRecords(records),
+        };
+
+        return result;
+      }, {});
+    },
+
+    downtimeMode() {
+      return this.getSchemaMode(this.appSchema);
+    },
+
+    shouldGroupDowntime() {
+      return this.downtimeMode === 'shift';
+    },
+
+    downtimeSortDirection() {
+      const timeSort = this.sort && this.sort.downtimestart;
+
+      if (typeof timeSort === 'string') {
+        return timeSort;
+      }
+
+      return timeSort && timeSort.value
+        ? timeSort.value
+        : 'DESC';
+    },
   },
   methods: {
     ...mapActions('downtimeLog', ['fetchDowntimeList', 'updateReason']),
     ...mapMutations('downtimeLog', ['setSelectedDowntimes']),
-    duration(item) {
-      const d = item.downtimeduration;
-      const h = Math.floor(d / 3600);
-      const m = Math.floor((d % 3600) / 60);
-      const s = Math.floor((d % 3600) % 60);
-      return `${h.toString().padStart(2, 0)}:${m.toString().padStart(2, 0)}:${s.toString().padStart(2, 0)}`;
+
+    /**
+     * Group unplanned records using:
+     *
+     * machinename + reason + contiguous time
+     *
+     * Break records are never grouped.
+     */
+    groupRecords(records = []) {
+      const groupedRecords = records
+        .map((record, index) => ({
+          record,
+          index,
+          start: this.normalizeTimestamp(record.downtimestart),
+          end: this.normalizeTimestamp(record.downtimeend),
+        }))
+        .sort((first, second) => {
+          const firstStart = first.start === null
+            ? Number.MAX_SAFE_INTEGER
+            : first.start;
+
+          const secondStart = second.start === null
+            ? Number.MAX_SAFE_INTEGER
+            : second.start;
+
+          return firstStart - secondStart;
+        })
+        .reduce((result, {
+          record,
+          index,
+          start,
+          end,
+        }) => {
+          const machineName = String(record.machinename || '').trim();
+          const isBreak = record.isBreak === true;
+
+          /*
+           * Do not group when:
+           * - record is a break
+           * - machine name is unavailable
+           * - downtime start or end is unavailable
+           */
+          if (
+            isBreak
+            || !machineName
+            || start === null
+            || end === null
+          ) {
+            const individualKey = [
+              'individual',
+              record._id || index,
+            ].join('|');
+
+            result.push(
+              this.createIndividualRecord(
+                record,
+                individualKey,
+              ),
+            );
+
+            return result;
+          }
+
+          /*
+           * Normalize machine name to avoid differences caused by casing.
+           *
+           * Example:
+           * "Transfer 500" and "transfer 500"
+           * will use the same group key.
+           */
+          const normalizedMachineName = machineName.toLowerCase();
+
+          const shiftName = String(
+            record.shiftName || record.shiftname || '',
+          ).trim().toLowerCase();
+
+          const reasonKey = this.getReasonKey(record);
+
+          const baseGroupKey = [
+            'group',
+            shiftName,
+            normalizedMachineName,
+            reasonKey,
+          ].join('|');
+
+          const matchingGroup = result.find((group) => (
+            group.baseGroupKey === baseGroupKey
+            && this.normalizeTimestamp(group.downtimeend) === start
+          ));
+
+          if (!matchingGroup) {
+            const groupKey = [
+              baseGroupKey,
+              start,
+            ].join('|');
+
+            result.push({
+              ...record,
+              frontendId: groupKey,
+              baseGroupKey,
+              groupKey,
+              groupCount: 1,
+
+              // Original database records represented by this row.
+              groupRecords: [record],
+
+              // Database IDs that must be updated.
+              groupRecordIds: record._id
+                ? [record._id]
+                : [],
+
+            });
+
+            return result;
+          }
+
+          matchingGroup.groupRecords.push(record);
+
+          if (record._id) {
+            matchingGroup.groupRecordIds.push(record._id);
+          }
+
+          matchingGroup.groupCount = matchingGroup.groupRecords.length;
+
+          /*
+           * Contiguous grouping always extends the visible range from the
+           * current group end to the next record end.
+           */
+          matchingGroup.downtimeend = record.downtimeend;
+
+          /*
+           * Group is considered in progress when any original record
+           * is currently in progress.
+           */
+          if (record.status === 'inProgress') {
+            matchingGroup.status = 'inProgress';
+          }
+
+          /*
+           * Use an existing reason when the grouped row does not have one.
+           */
+          if (!matchingGroup.reasonname && record.reasonname) {
+            matchingGroup.reasonname = record.reasonname;
+            matchingGroup.reasonid = record.reasonid;
+          }
+
+          /*
+           * Use the first available remark.
+           */
+          if (!matchingGroup.remark && record.remark) {
+            matchingGroup.remark = record.remark;
+          }
+
+          return result;
+        }, []);
+
+      return groupedRecords.map((record) => {
+        const start = this.normalizeTimestamp(record.downtimestart);
+        const end = this.normalizeTimestamp(record.downtimeend);
+
+        let calculatedDuration = Number(record.downtimeduration) || 0;
+
+        /*
+         * For grouped rows, calculate duration using:
+         * latest end - earliest start.
+         */
+        if (
+          record.groupCount > 1
+          && start !== null
+          && end !== null
+        ) {
+          calculatedDuration = Math.max(
+            0,
+            Math.floor((end - start) / 1000),
+          );
+        }
+
+        return {
+          ...record,
+          downtimeduration: calculatedDuration,
+        };
+      }).sort((first, second) => {
+        const firstStart = this.normalizeTimestamp(first.downtimestart);
+        const secondStart = this.normalizeTimestamp(second.downtimestart);
+
+        const firstSortValue = firstStart === null
+          ? Number.MAX_SAFE_INTEGER
+          : firstStart;
+
+        const secondSortValue = secondStart === null
+          ? Number.MAX_SAFE_INTEGER
+          : secondStart;
+
+        if (this.downtimeSortDirection === 'DESC') {
+          return secondSortValue - firstSortValue;
+        }
+
+        return firstSortValue - secondSortValue;
+      });
     },
+
+    /**
+     * Creates a normalized reason key for grouping.
+     */
+    getReasonKey(record) {
+      const reasonCode = String(record.reasoncode || '').trim();
+
+      if (reasonCode) {
+        return `code:${reasonCode.toLowerCase()}`;
+      }
+
+      const reasonId = String(record.reasonid || '').trim();
+
+      if (reasonId) {
+        return `id:${reasonId}`;
+      }
+
+      const reasonName = String(record.reasonname || '').trim();
+
+      if (reasonName) {
+        return `name:${reasonName.toLowerCase()}`;
+      }
+
+      return 'unassigned';
+    },
+
+    /**
+     * Creates the frontend structure for an individual record.
+     */
+    createIndividualRecord(record, frontendId) {
+      return {
+        ...record,
+        frontendId,
+        groupKey: frontendId,
+        groupCount: 1,
+        groupRecords: [record],
+        groupRecordIds: record._id
+          ? [record._id]
+          : [],
+      };
+    },
+
+    createIndividualRecords(records = []) {
+      return records.map((record, index) => this.createIndividualRecord(
+        record,
+        [
+          'individual',
+          record._id || index,
+        ].join('|'),
+      ));
+    },
+
+    getSchemaMode(schema) {
+      if (!schema) {
+        return 'hourly';
+      }
+
+      if (typeof schema === 'string') {
+        try {
+          return this.getSchemaMode(JSON.parse(schema));
+        } catch (error) {
+          return 'hourly';
+        }
+      }
+
+      if (Array.isArray(schema)) {
+        const schemaWithMode = schema.find((item) => (
+          item
+          && typeof item === 'object'
+          && item.mode
+        ));
+
+        return schemaWithMode
+          ? this.getSchemaMode(schemaWithMode)
+          : 'hourly';
+      }
+
+      if (
+        typeof schema === 'object'
+        && typeof schema.mode === 'string'
+      ) {
+        return schema.mode.trim().toLowerCase();
+      }
+
+      return 'hourly';
+    },
+
+    /**
+     * Converts a timestamp or date string into milliseconds.
+     */
+    normalizeTimestamp(value) {
+      if (
+        value === null
+        || value === undefined
+        || value === ''
+      ) {
+        return null;
+      }
+
+      if (value instanceof Date) {
+        return value.getTime();
+      }
+
+      const numericValue = Number(value);
+
+      if (!Number.isNaN(numericValue)) {
+        return numericValue;
+      }
+
+      const parsedTimestamp = new Date(value).getTime();
+
+      return Number.isNaN(parsedTimestamp)
+        ? null
+        : parsedTimestamp;
+    },
+
+    /**
+     * Formats a timestamp as HH:mm:ss.
+     */
+    formatTime(value) {
+      const timestamp = this.normalizeTimestamp(value);
+
+      if (timestamp === null) {
+        return '-';
+      }
+
+      return new Date(timestamp).toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+    },
+
+    displayDowntimeStart(item) {
+      return item.downtimestart;
+    },
+
+    /**
+     * Formats duration seconds as HH:mm:ss.
+     */
+    duration(item) {
+      const totalSeconds = Number(item.downtimeduration) || 0;
+
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = Math.floor(totalSeconds % 60);
+
+      return [
+        hours.toString().padStart(2, '0'),
+        minutes.toString().padStart(2, '0'),
+        seconds.toString().padStart(2, '0'),
+      ].join(':');
+    },
+
+    /**
+     * A grouped row is in progress when any original record
+     * has status "inProgress".
+     */
     inProgress(item) {
-      return item.status === 'inProgress';
+      const records = Array.isArray(item.groupRecords)
+        ? item.groupRecords
+        : [item];
+
+      return records.some(
+        (record) => record.status === 'inProgress',
+      );
     },
 
     startEdit(item) {
-      this.editRow = item._id;
+      this.editRow = item.frontendId;
       this.remarkText = item.remark || '';
     },
 
@@ -204,24 +640,52 @@ export default {
       this.remarkText = '';
     },
 
-    updateRemark(item) {
+    /**
+     * Updates the remark for every database record represented
+     * by the grouped frontend row.
+     */
+    async updateRemark(item) {
+      const records = Array.isArray(item.groupRecords)
+        ? item.groupRecords
+        : [item];
+
+      const newRemark = this.remarkText.trim();
+
       const payload = {
-        remark: this.remarkText,
+        remark: newRemark,
       };
 
-      this.updateReason({
-        id: item._id,
-        payload,
-      });
+      this.updatingRemark = true;
 
-      this.editRow = null;
-      this.remarkText = '';
+      try {
+        await Promise.all(
+          records.map((record) => this.updateReason({
+            id: record._id,
+            payload,
+          })),
+        );
+
+        records.forEach((record) => {
+          this.$set(record, 'remark', newRemark);
+        });
+
+        this.$set(item, 'remark', newRemark);
+
+        this.cancelRemark();
+      } catch (remarkUpdateError) {
+        console.error(
+          'Unable to update grouped downtime remark:',
+          remarkUpdateError,
+        );
+      } finally {
+        this.updatingRemark = false;
+      }
     },
   },
+
   created() {
     this.fetchDowntimeList();
   },
-
 };
 </script>
 
