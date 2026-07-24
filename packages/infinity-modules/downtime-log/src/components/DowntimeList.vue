@@ -44,6 +44,7 @@
           <!-- eslint-disable-next-line -->
           <template #item.downtimestart="{ item }">
             {{ formatTime(displayDowntimeStart(item)) }}
+            <!-- actual: {{ formatTime(actualDisplayDowntimeStart(item)) }} -->
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -212,7 +213,7 @@ export default {
      * Inside every shift, records are grouped when:
      * 1. machinename is the same
      * 2. reason is the same
-     * 3. records are contiguous by downtime start/end
+     * 3. actualdowntimestart is the same
      * 4. isBreak is false
      */
     groupedDowntime() {
@@ -265,7 +266,7 @@ export default {
     /**
      * Group unplanned records using:
      *
-     * machinename + reason + contiguous time
+     * actualdowntimestart + machinename + reason
      *
      * Break records are never grouped.
      */
@@ -276,6 +277,7 @@ export default {
           index,
           start: this.normalizeTimestamp(record.downtimestart),
           end: this.normalizeTimestamp(record.downtimeend),
+          actualStart: this.normalizeTimestamp(record.actualdowntimestart),
         }))
         .sort((first, second) => {
           const firstStart = first.start === null
@@ -293,6 +295,7 @@ export default {
           index,
           start,
           end,
+          actualStart,
         }) => {
           const machineName = String(record.machinename || '').trim();
           const isBreak = record.isBreak === true;
@@ -301,11 +304,12 @@ export default {
            * Do not group when:
            * - record is a break
            * - machine name is unavailable
-           * - downtime start or end is unavailable
+           * - actual downtime start, downtime start, or downtime end is unavailable
            */
           if (
             isBreak
             || !machineName
+            || actualStart === null
             || start === null
             || end === null
           ) {
@@ -342,13 +346,13 @@ export default {
           const baseGroupKey = [
             'group',
             shiftName,
+            actualStart,
             normalizedMachineName,
             reasonKey,
           ].join('|');
 
           const matchingGroup = result.find((group) => (
             group.baseGroupKey === baseGroupKey
-            && this.normalizeTimestamp(group.downtimeend) === start
           ));
 
           if (!matchingGroup) {
@@ -385,11 +389,17 @@ export default {
 
           matchingGroup.groupCount = matchingGroup.groupRecords.length;
 
+          const matchingGroupEnd = this.normalizeTimestamp(matchingGroup.downtimeend);
+
           /*
-           * Contiguous grouping always extends the visible range from the
-           * current group end to the next record end.
+           * Grouped rows show the full visible range covered by the records.
            */
-          matchingGroup.downtimeend = record.downtimeend;
+          if (
+            matchingGroupEnd === null
+            || end > matchingGroupEnd
+          ) {
+            matchingGroup.downtimeend = record.downtimeend;
+          }
 
           /*
            * Group is considered in progress when any original record
@@ -597,6 +607,9 @@ export default {
 
     displayDowntimeStart(item) {
       return item.downtimestart;
+    },
+    actualDisplayDowntimeStart(item) {
+      return item.actualdowntimestart;
     },
 
     /**
