@@ -34,18 +34,12 @@
               <span>
                 {{ item.machinename }}
               </span>
-
-              <v-chip v-if="item.groupCount > 1" x-small outlined color="primary" class="ml-2">
-                {{ item.groupCount }} records
-              </v-chip>
             </div>
           </template>
 
           <!-- eslint-disable-next-line -->
           <template #item.downtimestart="{ item }">
             {{ formatTime(displayDowntimeStart(item)) }}
-            <!-- actual: {{ formatTime(actualDisplayDowntimeStart(item)) }}
-            isBreak: {{ isBreak(item) }} -->
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -198,6 +192,25 @@ export default {
     ...mapState('webApp', ['appSchema']),
     ...mapGetters('webApp', ['sort']),
     ...mapGetters('downtimeLog', ['downtime']),
+    downtimetypeIsShift() {
+      let downtimetype = false;
+      const schemaDetails = this.appSchema;
+      if (
+        schemaDetails
+        && schemaDetails.length
+        && schemaDetails[0].downtimeDataConfig
+        && schemaDetails[0].downtimeDataConfig.length
+      ) {
+        const dataConfig = schemaDetails[0].downtimeDataConfig.find(
+          (item) => item.value === 'downtimetypeshift',
+        );
+        if (dataConfig) {
+          downtimetype = dataConfig.display;
+        }
+      }
+
+      return downtimetype;
+    },
 
     selected: {
       get() {
@@ -243,10 +256,11 @@ export default {
 
     downtimeMode() {
       return this.getSchemaMode(this.appSchema);
+      // return 'hourly';
     },
 
     shouldGroupDowntime() {
-      return this.downtimeMode === 'shift';
+      return this.downtimetypeIsShift;
     },
 
     downtimeSortDirection() {
