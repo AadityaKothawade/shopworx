@@ -44,6 +44,8 @@
           <!-- eslint-disable-next-line -->
           <template #item.downtimestart="{ item }">
             {{ formatTime(displayDowntimeStart(item)) }}
+            <!-- actual: {{ formatTime(actualDisplayDowntimeStart(item)) }}
+            isBreak: {{ isBreak(item) }} -->
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -212,8 +214,9 @@ export default {
      * Inside every shift, records are grouped when:
      * 1. machinename is the same
      * 2. reason is the same
-     * 3. records are contiguous by downtime start/end
-     * 4. isBreak is false
+     * 3. actualdowntimestart is the same
+     * 4. planned/break/holiday context is the same
+     * 5. downtime ranges are continuous
      */
     groupedDowntime() {
       if (!this.downtime) {
@@ -263,19 +266,22 @@ export default {
     ...mapMutations('downtimeLog', ['setSelectedDowntimes']),
 
     /**
-     * Group unplanned records using:
+     * Group continuous downtime records using:
      *
-     * machinename + reason + contiguous time
+     * actualdowntimestart + machinename + reason + planned context
+     * + adjacent time ranges
      *
-     * Break records are never grouped.
+     * Break and holiday context is included in the key so planned rows
+     * do not merge with unplanned rows.
      */
     groupRecords(records = []) {
       const groupedRecords = records
         .map((record, index) => ({
           record,
           index,
-          start: this.normalizeTimestamp(record.downtimestart),
-          end: this.normalizeTimestamp(record.downtimeend),
+          start: this.normalizeTimestampToSecond(record.downtimestart),
+          end: this.normalizeTimestampToSecond(record.downtimeend),
+          actualStart: this.normalizeTimestampToSecond(record.actualdowntimestart),
         }))
         .sort((first, second) => {
           const firstStart = first.start === null
@@ -293,19 +299,17 @@ export default {
           index,
           start,
           end,
+          actualStart,
         }) => {
           const machineName = String(record.machinename || '').trim();
-          const isBreak = record.isBreak === true;
-
           /*
            * Do not group when:
-           * - record is a break
            * - machine name is unavailable
-           * - downtime start or end is unavailable
+           * - actual downtime start, downtime start, or downtime end is unavailable
            */
           if (
-            isBreak
-            || !machineName
+            !machineName
+            || actualStart === null
             || start === null
             || end === null
           ) {
@@ -338,18 +342,24 @@ export default {
           ).trim().toLowerCase();
 
           const reasonKey = this.getReasonKey(record);
+          const plannedKey = this.getPlannedKey(record);
 
           const baseGroupKey = [
             'group',
             shiftName,
+            actualStart,
             normalizedMachineName,
             reasonKey,
+            plannedKey,
           ].join('|');
 
-          const matchingGroup = result.find((group) => (
-            group.baseGroupKey === baseGroupKey
-            && this.normalizeTimestamp(group.downtimeend) === start
-          ));
+          const matchingGroup = result
+            .slice()
+            .reverse()
+            .find((group) => (
+              group.baseGroupKey === baseGroupKey
+              && this.isContinuousRange(group, start)
+            ));
 
           if (!matchingGroup) {
             const groupKey = [
@@ -363,6 +373,7 @@ export default {
               baseGroupKey,
               groupKey,
               groupCount: 1,
+              groupRangeEnd: end,
 
               // Original database records represented by this row.
               groupRecords: [record],
@@ -378,6 +389,10 @@ export default {
           }
 
           matchingGroup.groupRecords.push(record);
+          matchingGroup.groupRecords.sort((first, second) => (
+            this.normalizeTimestamp(first.downtimestart)
+            - this.normalizeTimestamp(second.downtimestart)
+          ));
 
           if (record._id) {
             matchingGroup.groupRecordIds.push(record._id);
@@ -385,11 +400,22 @@ export default {
 
           matchingGroup.groupCount = matchingGroup.groupRecords.length;
 
+          const matchingGroupEnd = this.normalizeTimestamp(matchingGroup.downtimeend);
+
           /*
-           * Contiguous grouping always extends the visible range from the
-           * current group end to the next record end.
+           * Grouped rows show the full visible range covered by the records.
            */
-          matchingGroup.downtimeend = record.downtimeend;
+          if (
+            matchingGroupEnd === null
+            || end > matchingGroupEnd
+          ) {
+            matchingGroup.downtimeend = record.downtimeend;
+          }
+
+          matchingGroup.groupRangeEnd = Math.max(
+            matchingGroup.groupRangeEnd || end,
+            end,
+          );
 
           /*
            * Group is considered in progress when any original record
@@ -438,8 +464,10 @@ export default {
           );
         }
 
+        const { groupRangeEnd, ...groupedRecord } = record;
+
         return {
-          ...record,
+          ...groupedRecord,
           downtimeduration: calculatedDuration,
         };
       }).sort((first, second) => {
@@ -485,6 +513,38 @@ export default {
       }
 
       return 'unassigned';
+    },
+
+    isContinuousRange(group, nextStart) {
+      const groupEnd = group.groupRangeEnd === undefined
+        ? this.normalizeTimestampToSecond(group.downtimeend)
+        : group.groupRangeEnd;
+
+      if (groupEnd === null || nextStart === null) {
+        return false;
+      }
+
+      return Math.abs(groupEnd - nextStart) <= 1000;
+    },
+
+    /**
+     * Keeps planned/break/holiday rows grouped only with the same planned context.
+     */
+    getPlannedKey(record) {
+      const isBreak = record.isBreak === true;
+      const isHoliday = record.isHoliday === true;
+
+      if (isBreak) {
+        const breakName = String(record.breakName || '').trim().toLowerCase();
+        return `break:${breakName || 'unknown'}`;
+      }
+
+      if (isHoliday) {
+        const holidayName = String(record.holidayName || '').trim().toLowerCase();
+        return `holiday:${holidayName || 'unknown'}`;
+      }
+
+      return 'unplanned';
     },
 
     /**
@@ -577,6 +637,14 @@ export default {
         : parsedTimestamp;
     },
 
+    normalizeTimestampToSecond(value) {
+      const timestamp = this.normalizeTimestamp(value);
+
+      return timestamp === null
+        ? null
+        : Math.floor(timestamp / 1000) * 1000;
+    },
+
     /**
      * Formats a timestamp as HH:mm:ss.
      */
@@ -597,6 +665,12 @@ export default {
 
     displayDowntimeStart(item) {
       return item.downtimestart;
+    },
+    actualDisplayDowntimeStart(item) {
+      return item.actualdowntimestart;
+    },
+    isBreak(item) {
+      return item.isBreak === true;
     },
 
     /**
