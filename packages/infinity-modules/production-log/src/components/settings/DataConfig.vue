@@ -53,11 +53,15 @@ export default {
       'assetId',
     ]),
     dataConfiguration() {
-      let columns = [{ text: 'Rejection Type', value: 'rejectiontype', display: false }];
+      let columns = [];
       const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
-      if (schemaDetails && schemaDetails.length && schemaDetails[0].dataConfiguration
-        && schemaDetails[0].dataConfiguration.length) {
-        columns = schemaDetails[0].dataConfiguration;
+      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionDataConfig
+        && schemaDetails[0].productionDataConfig.length) {
+        columns = schemaDetails[0].productionDataConfig;
+      }
+      const rejectiontypeavailable = columns.filter((c) => c.value === 'rejectiontypeshift');
+      if (rejectiontypeavailable.length === 0) {
+        columns.push({ text: 'Rejection Type', value: 'rejectiontypeshift', display: false });
       }
       return columns;
     },
@@ -71,10 +75,10 @@ export default {
       // eslint-disable-next-line
       for (let i = 0; i < schemaLength; i++) {
         if (updatedSchema[i].assetId === this.assetId) {
-          if (!updatedSchema[i].dataConfiguration) {
-            updatedSchema[i].dataConfiguration = [];
+          if (!updatedSchema[i].productionDataConfig) {
+            updatedSchema[i].productionDataConfig = [];
           }
-          updatedSchema[i].dataConfiguration[index] = item;
+          updatedSchema[i].productionDataConfig[index] = item;
         }
       }
       this.setLoading(true);

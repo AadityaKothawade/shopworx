@@ -19,9 +19,11 @@
     </template>
     <v-card>
       <v-card-title primary-title>
-        {{ $t('production.rejectionTitle') }}
-        - {{ production.shift }} | {{ production.machinename }} |
-        {{ production.partname }}
+        <span>
+          {{ $t('production.rejectionTitle') }}
+          - {{ production.shift }} | {{ production.machinename }} |
+          {{ production.partname }}
+        </span>
         <v-spacer></v-spacer>
         <v-btn
           icon
@@ -1238,7 +1240,6 @@ export default {
           weight: allocation.qty,
         });
       });
-      console.log('hours', hours);
       return hours;
     },
     close() {

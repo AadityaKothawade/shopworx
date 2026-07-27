@@ -163,9 +163,6 @@ export default {
         && schemaDetails[0].productionHeaders
         && schemaDetails[0].productionHeaders.length
       ) {
-        headers = schemaDetails[0].productionHeaders.filter(
-          (item) => item.display,
-        );
         /* eslint-disable max-len */
         // Ensure the "Color Name" column exists in the table headers.
         // If the schema already contains a column with value 'color', do nothing to avoid duplicates.
@@ -208,6 +205,7 @@ export default {
             headers.push(colorColumn); // fallback safe
           }
         }
+        headers = schemaDetails[0].productionHeaders.filter((item) => item.display);
       } else {
         headers = [
           { text: 'Plan', value: 'planid', display: true },
@@ -245,7 +243,7 @@ export default {
     },
     // Rejection type for data show houlry or shiftwise in rejection dialog (houlry/shiftwise)
     rejectiontypeIsHourly() {
-      let rejectiontype = 'hourly';
+      let rejectiontype = false;
       const schemaDetails = this.appSchema.filter(
         (schema) => schema.assetId === this.assetId,
       );
@@ -253,11 +251,11 @@ export default {
       if (
         schemaDetails
         && schemaDetails.length
-        && schemaDetails[0].dataConfiguration
-        && schemaDetails[0].dataConfiguration.length
+        && schemaDetails[0].productionDataConfig
+        && schemaDetails[0].productionDataConfig.length
       ) {
-        const dataConfig = schemaDetails[0].dataConfiguration.find(
-          (item) => item.value === 'rejectiontype',
+        const dataConfig = schemaDetails[0].productionDataConfig.find(
+          (item) => item.value === 'rejectiontypeshift',
         );
         if (dataConfig) {
           rejectiontype = dataConfig.display;

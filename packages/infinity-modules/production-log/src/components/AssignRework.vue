@@ -3,7 +3,7 @@
     persistent
     scrollable
     v-model="dialog"
-    max-width="600px"
+    max-width="700px"
     transition="dialog-transition"
   >
     <template #activator="{ on }">
