@@ -216,6 +216,7 @@ export default {
      * 2. reason is the same
      * 3. actualdowntimestart is the same
      * 4. planned/break/holiday context is the same
+     * 5. downtime ranges are continuous
      */
     groupedDowntime() {
       if (!this.downtime) {
@@ -265,9 +266,10 @@ export default {
     ...mapMutations('downtimeLog', ['setSelectedDowntimes']),
 
     /**
-     * Group unplanned records using:
+     * Group continuous downtime records using:
      *
-     * actualdowntimestart + machinename + reason
+     * actualdowntimestart + machinename + reason + planned context
+     * + adjacent time ranges
      *
      * Break and holiday context is included in the key so planned rows
      * do not merge with unplanned rows.
@@ -277,9 +279,9 @@ export default {
         .map((record, index) => ({
           record,
           index,
-          start: this.normalizeTimestamp(record.downtimestart),
-          end: this.normalizeTimestamp(record.downtimeend),
-          actualStart: this.normalizeTimestamp(record.actualdowntimestart),
+          start: this.normalizeTimestampToSecond(record.downtimestart),
+          end: this.normalizeTimestampToSecond(record.downtimeend),
+          actualStart: this.normalizeTimestampToSecond(record.actualdowntimestart),
         }))
         .sort((first, second) => {
           const firstStart = first.start === null
@@ -351,9 +353,13 @@ export default {
             plannedKey,
           ].join('|');
 
-          const matchingGroup = result.find((group) => (
-            group.baseGroupKey === baseGroupKey
-          ));
+          const matchingGroup = result
+            .slice()
+            .reverse()
+            .find((group) => (
+              group.baseGroupKey === baseGroupKey
+              && this.isContinuousRange(group, start)
+            ));
 
           if (!matchingGroup) {
             const groupKey = [
@@ -367,6 +373,7 @@ export default {
               baseGroupKey,
               groupKey,
               groupCount: 1,
+              groupRangeEnd: end,
 
               // Original database records represented by this row.
               groupRecords: [record],
@@ -382,6 +389,10 @@ export default {
           }
 
           matchingGroup.groupRecords.push(record);
+          matchingGroup.groupRecords.sort((first, second) => (
+            this.normalizeTimestamp(first.downtimestart)
+            - this.normalizeTimestamp(second.downtimestart)
+          ));
 
           if (record._id) {
             matchingGroup.groupRecordIds.push(record._id);
@@ -400,6 +411,11 @@ export default {
           ) {
             matchingGroup.downtimeend = record.downtimeend;
           }
+
+          matchingGroup.groupRangeEnd = Math.max(
+            matchingGroup.groupRangeEnd || end,
+            end,
+          );
 
           /*
            * Group is considered in progress when any original record
@@ -448,8 +464,10 @@ export default {
           );
         }
 
+        const { groupRangeEnd, ...groupedRecord } = record;
+
         return {
-          ...record,
+          ...groupedRecord,
           downtimeduration: calculatedDuration,
         };
       }).sort((first, second) => {
@@ -495,6 +513,18 @@ export default {
       }
 
       return 'unassigned';
+    },
+
+    isContinuousRange(group, nextStart) {
+      const groupEnd = group.groupRangeEnd === undefined
+        ? this.normalizeTimestampToSecond(group.downtimeend)
+        : group.groupRangeEnd;
+
+      if (groupEnd === null || nextStart === null) {
+        return false;
+      }
+
+      return Math.abs(groupEnd - nextStart) <= 1000;
     },
 
     /**
@@ -605,6 +635,14 @@ export default {
       return Number.isNaN(parsedTimestamp)
         ? null
         : parsedTimestamp;
+    },
+
+    normalizeTimestampToSecond(value) {
+      const timestamp = this.normalizeTimestamp(value);
+
+      return timestamp === null
+        ? null
+        : Math.floor(timestamp / 1000) * 1000;
     },
 
     /**
