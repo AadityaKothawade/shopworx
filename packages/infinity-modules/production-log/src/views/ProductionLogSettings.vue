@@ -133,6 +133,10 @@ export default {
           title: 'production.settings.columnConfig',
           to: 'columns',
         },
+        {
+          title: 'production.settings.dataConfig',
+          to: 'data-config',
+        },
         { divider: true },
       ],
       routes: [],
