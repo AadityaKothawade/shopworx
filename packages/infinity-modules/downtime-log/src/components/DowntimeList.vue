@@ -186,11 +186,12 @@ export default {
     ...mapState('downtimeLog', [
       'loading',
       'error',
+      'downtimeList',
       'selectedDowntimes',
       'toggleSelection',
     ]),
     ...mapState('webApp', ['appSchema']),
-    ...mapGetters('webApp', ['sort']),
+    ...mapGetters('webApp', ['groupedRecords', 'sort', 'sortedRecords']),
     ...mapGetters('downtimeLog', ['downtime']),
     downtimetypeIsShift() {
       let downtimetype = false;
@@ -274,10 +275,58 @@ export default {
         ? timeSort.value
         : 'DESC';
     },
+    groupedDowntimeCount() {
+      return this.countGroupedDowntime(this.groupedDowntime);
+    },
+    totalGroupedDowntimeCount() {
+      if (!this.downtimeList.length) {
+        return 0;
+      }
+
+      const downtime = this.groupedRecords(this.sortedRecords(this.downtimeList));
+      const groupedDowntime = Object.keys(downtime).reduce((result, groupKey) => {
+        const groupData = downtime[groupKey];
+        const records = groupData && Array.isArray(groupData.values)
+          ? groupData.values
+          : [];
+
+        result[groupKey] = {
+          ...groupData,
+          values: this.groupRecords(records),
+        };
+
+        return result;
+      }, {});
+
+      return this.countGroupedDowntime(groupedDowntime);
+    },
+  },
+  watch: {
+    groupedDowntimeCount: {
+      immediate: true,
+      handler(count) {
+        if (this.shouldGroupDowntime) {
+          this.setFilteredDowntimeCount(count);
+          this.setDowntimeCount(this.totalGroupedDowntimeCount);
+        } else {
+          this.setFilteredDowntimeCount(null);
+          this.setDowntimeCount(this.downtimeList.length);
+        }
+      },
+    },
   },
   methods: {
     ...mapActions('downtimeLog', ['fetchDowntimeList', 'updateReason']),
-    ...mapMutations('downtimeLog', ['setSelectedDowntimes']),
+    ...mapMutations('downtimeLog', [
+      'setDowntimeCount',
+      'setFilteredDowntimeCount',
+      'setSelectedDowntimes',
+    ]),
+    countGroupedDowntime(downtime) {
+      return Object.keys(downtime).reduce((count, groupKey) => (
+        count + downtime[groupKey].values.length
+      ), 0);
+    },
 
     /**
      * Group continuous downtime records using:

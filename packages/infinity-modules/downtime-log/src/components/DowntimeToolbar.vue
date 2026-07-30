@@ -13,8 +13,8 @@
         <span class="title">
           <span v-if="filterCount">
             {{ $t('downtime.records', {
-              current: filterCount,
-              total: totalCount
+              current: currentCount,
+              total: downtimeCount
             }) }}
             <span v-if="$vuetify.breakpoint.smAndUp">|</span>
           </span>
@@ -60,8 +60,8 @@ export default {
       'selectedDowntimes',
       'toggleSelection',
       'downtimeCount',
+      'filteredDowntimeCount',
     ]),
-    ...mapState('webApp', ['appSchema']),
     ...mapGetters('webApp', ['filters', 'filteredRecords']),
     ...mapGetters('helper', ['locale']),
     machine() {
@@ -96,76 +96,16 @@ export default {
     },
     filterCount() {
       const downtime = this.filteredRecords(this.downtimeList);
-      if (this.downtimetypeIsShift) {
-        return this.groupedCount(downtime);
-      }
       return downtime.length;
     },
-    totalCount() {
-      if (this.downtimetypeIsShift) {
-        return this.groupedCount(this.downtimeList);
-      }
-      return this.downtimeCount;
-    },
-    downtimetypeIsShift() {
-      let downtimetype = false;
-      const schemaDetails = this.appSchema;
-      if (
-        schemaDetails
-        && schemaDetails.length
-        && schemaDetails[0].downtimeDataConfig
-        && schemaDetails[0].downtimeDataConfig.length
-      ) {
-        const dataConfig = schemaDetails[0].downtimeDataConfig.find(
-          (item) => item.value === 'downtimetypeshift',
-        );
-        if (dataConfig) {
-          downtimetype = dataConfig.display;
-        }
-      }
-      return downtimetype;
+    currentCount() {
+      return this.filteredDowntimeCount === null
+        ? this.filterCount
+        : this.filteredDowntimeCount;
     },
   },
   methods: {
     ...mapMutations('downtimeLog', ['toggleDrawer']),
-    groupedCount(records = []) {
-      const groups = [];
-      const sortedRecords = [...records].sort((a, b) => (
-        new Date(a.downtimestart).getTime() - new Date(b.downtimestart).getTime()
-      ));
-
-      sortedRecords.forEach((record) => {
-        const start = Math.floor(new Date(record.downtimestart).getTime() / 1000) * 1000;
-        const end = Math.floor(new Date(record.downtimeend).getTime() / 1000) * 1000;
-        const actualStart = Math.floor(
-          new Date(record.actualdowntimestart).getTime() / 1000,
-        ) * 1000;
-        const machine = String(record.machinename || '').trim().toLowerCase();
-
-        if (!machine || Number.isNaN(start) || Number.isNaN(end) || Number.isNaN(actualStart)) {
-          groups.push({ key: record._id, end });
-          return;
-        }
-
-        const shift = String(record.shiftName || record.shiftname || '').trim().toLowerCase();
-        const reason = String(
-          record.reasoncode || record.reasonid || record.reasonname || 'unassigned',
-        ).trim().toLowerCase();
-        const planned = `${record.isBreak || false}|${record.breakName || ''}|${record.isHoliday || false}|${record.holidayName || ''}`;
-        const key = `${shift}|${actualStart}|${machine}|${reason}|${planned}`;
-        const group = groups.slice().reverse().find((g) => (
-          g.key === key && Math.abs(g.end - start) <= 1000
-        ));
-
-        if (group) {
-          group.end = Math.max(group.end, end);
-        } else {
-          groups.push({ key, end });
-        }
-      });
-
-      return groups.length;
-    },
   },
 };
 </script>
