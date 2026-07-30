@@ -109,8 +109,9 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
-                <v-row v-if="isInjectionMolding || isShowCustomer">
-                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isInjectionMolding && isShowColor">
+                <v-row v-if="showColorField || showCustomerField || isInjectionMolding">
+                  <v-col cols="12" :sm="showColorField && showCustomerField ? 4 : 6"
+                    v-if="showColorField">
                     <validation-provider
                       name="color"
                       rules="required"
@@ -136,7 +137,8 @@
                       </v-autocomplete>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isShowCustomer">
+                  <v-col cols="12" :sm="showColorField && showCustomerField ? 4 : 6"
+                    v-if="showCustomerField">
                     <validation-provider
                       name="customer"
                       rules="required"
@@ -157,7 +159,8 @@
                       ></v-combobox>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isInjectionMolding">
+                  <v-col cols="12" :sm="showColorField && showCustomerField ? 4 : 6"
+                    v-if="isInjectionMolding">
                     <validation-provider
                       name="remark"
                       #default="{ errors }"
@@ -563,9 +566,21 @@ export default {
       }
       return false;
     },
+    selectedLicenseAssetId() {
+      return this.licenses && this.licenses.length
+        ? this.licenses[0].assetId
+        : null;
+    },
+    selectedSchema() {
+      if (!Array.isArray(this.appSchema) || !this.selectedLicenseAssetId) {
+        return null;
+      }
+      return this.appSchema.find((element) => element.assetId === this.selectedLicenseAssetId)
+      || null;
+    },
     isShowColor() {
+      const found = this.selectedSchema;
       let isColor = false;
-      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
       if (found && found.isShowColor) {
         isColor = true;
       }
@@ -573,13 +588,19 @@ export default {
     },
     isShowCustomer() {
       let showCustomer = false;
-      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      const found = this.selectedSchema;
       if (found) {
         const composition = (found.partMatrixComposition || [])
           .map((value) => String(value).toLowerCase());
         showCustomer = composition.includes('customer');
       }
       return showCustomer;
+    },
+    showColorField() {
+      return this.isShowColor || !!(this.plan && this.plan.color) || !!this.selectedColor;
+    },
+    showCustomerField() {
+      return this.isShowCustomer || !!(this.plan && this.plan.customer);
     },
     customers() {
       if (!this.isShowCustomer) {
@@ -743,6 +764,7 @@ export default {
         partname: plan.partname,
         machinename: plan.machinename,
         customer: plan.customer || '',
+        color: plan.color || '',
         stdcycletime: plan.stdcycletime,
         delaytime: plan.delaytime,
         cavity: plan.cavity,
