@@ -38,17 +38,17 @@
                       ></v-autocomplete>
                     </v-col>
                     <v-col cols="12" sm="4">
-                      <v-autocomplete
+                      <v-combobox
                         clearable
                         filled
                         :label="$t('assemblyPlanning.customer')"
                         :items="customers"
                         item-text="customername"
                         item-value="customername"
-                        :disabled="saving || !selectedVariant"
+                        :disabled="saving"
                         v-model="selectedCustomer"
                         @change="filterLine"
-                      ></v-autocomplete>
+                      ></v-combobox>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -147,7 +147,7 @@
                         :items="customers"
                         item-text="customer"
                         item-value="customer"
-                        :disabled="saving || !selectedEquipment"
+                        :disabled="saving"
                         v-model="selectedCustomer"
                         @change="onCustomerSelection"
                       ></v-combobox>
@@ -606,23 +606,20 @@ export default {
         return;
       }
       this.selectedModel = this.modelList
-        .find((p) => p.model === plan.model).model;
+        .find((p) => p.model === plan.model)?.model || plan.model;
       this.fetchingMatrix = true;
       this.variantList = await this.fetchModel({ model: this.selectedModel });
       this.selectedVariant = this.variantList
-        .find((p) => p.variant === plan.variant)
-        .variant;
+        .find((p) => p.variant === plan.variant)?.variant || plan.variant;
       this.filterCustomer();
       this.selectedCustomer = this.customers
-        .find((p) => p.customername === plan.customer)
-        .customername;
+        .find((p) => p.customername === plan.customer)?.customername || plan.customer;
       this.filterLine();
       this.selectedLine = this.variantList
-        .find((m) => m.linename === plan.linename)
-        .linename;
+        .find((m) => m.linename === plan.linename)?.linename || plan.linename;
       this.filterPart();
       this.selectedPart = this.variantList
-        .find((p) => p.partname === plan.partname);
+        .find((p) => p.partname === plan.partname) || null;
       this.fetchingMatrix = false;
       await this.setEditParams(plan);
     },
@@ -793,13 +790,23 @@ export default {
       }
     },
     onCustomerSelection() {
-      this.initPlan();
       if (this.selectedCustomer) {
         this.setPlanParameters();
       }
     },
     async setPlanParameters() {
+      const preservedPlan = {
+        plannedquantity: this.plan.plannedquantity,
+        scheduledstart: this.plan.scheduledstart,
+        scheduledend: this.plan.scheduledend,
+        starred: this.plan.starred,
+        trial: this.plan.trial,
+        sortindex: this.plan.sortindex,
+        status: this.plan.status,
+        remark: this.plan.remark,
+      };
       this.initPlan();
+      Object.assign(this.plan, preservedPlan);
       if (this.isLinePartMoldCustomerMode) {
         if (
           this.selectedPart

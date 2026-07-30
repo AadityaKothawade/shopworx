@@ -38,7 +38,7 @@
                       ></v-autocomplete>
                     </v-col>
                     <v-col cols="12" sm="4">
-                      <v-autocomplete
+                      <v-combobox
                         clearable
                         filled
                         :label="$t('assemblyPlanning.customer')"
@@ -48,7 +48,7 @@
                         :disabled="saving || !selectedVariant"
                         v-model="selectedCustomer"
                         @change="filterLine"
-                      ></v-autocomplete>
+                      ></v-combobox>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -827,13 +827,23 @@ export default {
       }
     },
     onCustomerSelection() {
-      this.initPlan();
       if (this.selectedCustomer) {
         this.setPlanParameters();
       }
     },
     async setPlanParameters() {
+      const preservedPlan = {
+        plannedquantity: this.plan.plannedquantity,
+        scheduledstart: this.plan.scheduledstart,
+        scheduledend: this.plan.scheduledend,
+        starred: this.plan.starred,
+        trial: this.plan.trial,
+        sortindex: this.plan.sortindex,
+        status: this.plan.status,
+        remark: this.plan.remark,
+      };
       this.initPlan();
+      Object.assign(this.plan, preservedPlan);
       if (this.isLinePartMoldCustomerMode) {
         if (
           this.selectedPart
