@@ -102,8 +102,8 @@
                     </validation-provider>
                   </v-col>
                 </v-row>
-                <v-row v-if="isInjectionMolding">
-                  <v-col cols="12" sm="4" v-if="isShowColor">
+                <v-row v-if="isInjectionMolding || isShowCustomer">
+                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isInjectionMolding && isShowColor">
                     <validation-provider
                       name="color"
                       #default="{ errors }"
@@ -128,7 +128,28 @@
                       </v-autocomplete>
                     </validation-provider>
                   </v-col>
-                  <v-col cols="12" sm="4">
+                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isShowCustomer">
+                    <validation-provider
+                      name="customer"
+                      rules="required"
+                      #default="{ errors }"
+                    >
+                      <v-combobox
+                        clearable
+                        filled
+                        :label="$t('planning.customer')"
+                        :items="customers"
+                        :error-messages="errors"
+                        :disabled="saving || !selectedPart"
+                        item-text="customer"
+                        item-value="customer"
+                        v-model="selectedCustomer"
+                        :title="selectedCustomer || ''"
+                        @change="onCustomerSelection"
+                      ></v-combobox>
+                    </validation-provider>
+                  </v-col>
+                  <v-col cols="12" :sm="isShowColor && isShowCustomer ? 4 : 6" v-if="isInjectionMolding">
                     <validation-provider
                       name="remark"
                       #default="{ errors }"
@@ -556,16 +577,18 @@ export default {
       colorList: [],
       plan: null,
       selectedColor: null,
+      selectedCustomer: null,
       selectedMachine: null,
       selectedEquipment: null,
       suggestedMachine: null,
       suggestedMachines: [],
       showSuggestion: false,
       missedShots: 0,
+      customerOptions: [],
     };
   },
   computed: {
-    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines', 'partWiseEffience']),
+    ...mapState('productionPlanning', ['parts', 'partMatrix', 'machines', 'partWiseEffience', 'customerList']),
     ...mapState('webApp', ['appSchema']),
     ...mapState('user', ['me', 'licenses']),
     ...mapGetters('productionPlanning', ['selectedAsset', 'partMatrixTags']),
@@ -646,17 +669,31 @@ export default {
     },
     selectedMatrix() {
       if (!this.isCnc && this.selectedPart && this.selectedMachine && this.selectedEquipment) {
-        return this.partMatrixList.find((matrix) => (
+        const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.machinename === this.selectedMachine
           && (matrix.equipmentname === this.selectedEquipment)
         ));
+        const customerMatrix = this.selectedCustomer
+          ? partMatrix.filter((matrix) => matrix.customer === this.selectedCustomer)
+          : partMatrix;
+        const selectedMatrix = customerMatrix.length ? customerMatrix : partMatrix;
+        return selectedMatrix.length
+          ? selectedMatrix.sort((a, b) => (a.sequence || 0) - (b.sequence || 0))[0]
+          : null;
       }
       if (this.isCnc && this.selectedPart && this.selectedMachine) {
-        return this.partMatrixList.find((matrix) => (
+        const partMatrix = this.partMatrixList.filter((matrix) => (
           matrix.partname === this.selectedPart.partname
           && matrix.machinename === this.selectedMachine
         ));
+        const customerMatrix = this.selectedCustomer
+          ? partMatrix.filter((matrix) => matrix.customer === this.selectedCustomer)
+          : partMatrix;
+        const selectedMatrix = customerMatrix.length ? customerMatrix : partMatrix;
+        return selectedMatrix.length
+          ? selectedMatrix.sort((a, b) => (a.sequence || 0) - (b.sequence || 0))[0]
+          : null;
       }
       return null;
     },
@@ -674,6 +711,28 @@ export default {
       }
       return isColor;
     },
+    isShowCustomer() {
+      let showCustomer = false;
+      const found = this.appSchema.find((element) => element.assetId === this.licenses[0].assetId);
+      if (found) {
+        const composition = (found.partMatrixComposition || [])
+          .map((value) => String(value).toLowerCase());
+        showCustomer = composition.includes('customer');
+      }
+      return showCustomer;
+    },
+    customers() {
+      if (!this.isShowCustomer) {
+        return [];
+      }
+      const normalizedCustomers = [
+        ...(this.customerOptions || []),
+        ...(this.customerList || []),
+      ].map((record) => ({
+        customer: record.customer || record.customername || record.name || record,
+      })).filter((record) => record.customer);
+      return [...new Map(normalizedCustomers.map((record) => [record.customer, record])).values()];
+    },
     missedPieces() {
       if (this.missedShots > 0 && this.plan.activecavity) {
         return this.missedShots * +this.plan.activecavity;
@@ -686,6 +745,7 @@ export default {
   },
   created() {
     this.initPlan();
+    this.fetchCustomerList();
   },
 
   methods: {
@@ -695,6 +755,7 @@ export default {
       'isFamilyMold',
       'getFamilyParts',
       'getColors',
+      'fetchCustomerList',
       'getScheduledEnd',
       'fetchLastPlan',
       'createPlans',
@@ -769,6 +830,7 @@ export default {
         assetid: 0,
         partname: '',
         machinename: '',
+        customer: '',
         stdcycletime: '',
         delaytime: '',
         cavity: '',
@@ -793,15 +855,45 @@ export default {
       this.familyParts = [];
       this.selectedFamilyParts = [];
       this.selectedColor = null;
+      this.selectedCustomer = null;
       this.selectedMachine = null;
       this.selectedEquipment = null;
       this.suggestedMachine = null;
       this.suggestedMachines = [];
       this.showSuggestion = false;
       this.missedShots = 0;
+      this.customerOptions = [];
       this.$nextTick(() => {
         this.$refs.form.reset();
       });
+    },
+    getUniqueRecords(records, key) {
+      return [...new Map(
+        records
+          .filter((record) => record && record[key] !== undefined && record[key] !== null && record[key] !== '')
+          .map((record) => [record[key], record]),
+      ).values()];
+    },
+    refreshCustomerOptions() {
+      if (!this.isShowCustomer) {
+        this.customerOptions = [];
+        return;
+      }
+      if (!this.selectedPart || !this.selectedMachine || (!this.isCnc && !this.selectedEquipment)) {
+        this.customerOptions = [];
+        return;
+      }
+      const partMatrix = this.partMatrixList.filter((matrix) => (
+        matrix.partname === this.selectedPart.partname
+        && matrix.machinename === this.selectedMachine
+        && (this.isCnc || matrix.equipmentname === this.selectedEquipment)
+      ));
+      this.customerOptions = this.getUniqueRecords(partMatrix, 'customer').map((record) => ({
+        customer: record.customer || record.customername || record.name || '',
+      })).filter((record) => record.customer);
+      if (this.customerOptions.length === 1 && !this.selectedCustomer) {
+        [this.selectedCustomer] = this.customerOptions.map((record) => record.customer);
+      }
     },
     async onPartSelection() {
       this.clear();
@@ -814,7 +906,13 @@ export default {
         this.fetchingMatrix = false;
       }
     },
+    onCustomerSelection() {
+      if (this.selectedCustomer) {
+        this.setPlanParameters();
+      }
+    },
     async setPlanParameters() {
+      this.refreshCustomerOptions();
       if (this.selectedMachine) {
         this.missedShots = await this.checkUnplannedProduction(this.selectedMachine);
       } else {
@@ -833,11 +931,13 @@ export default {
           moldname,
           machinename,
           partname,
+          customer,
         } = this.selectedMatrix;
         this.plan.cell = this.machines.find((e) => e.machinename === machinename).machinecell;
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
         this.plan.machinename = machinename;
+        this.plan.customer = this.selectedCustomer || customer || '';
         this.plan.stdcycletime = +stdcycletime;
         this.plan.delaytime = +delaytime;
         this.plan.cavity = +cavity;
@@ -942,6 +1042,7 @@ export default {
       let payload = [{
         ...partMatrix,
         ...this.plan,
+        customer: this.selectedCustomer || this.plan.customer || '',
         color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         scheduledend: this.plan.scheduledend
