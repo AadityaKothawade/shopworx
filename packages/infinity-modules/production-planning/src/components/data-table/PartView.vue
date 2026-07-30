@@ -31,6 +31,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
 import PlanStatusTemplate from './PlanStatusTemplate.vue';
 import PlanIdTemplate from './PlanIdTemplate.vue';
 import PlanStartTemplate from './PlanStartTemplate.vue';
@@ -52,7 +53,28 @@ export default {
   },
   data() {
     return {
-      headers: [
+    };
+  },
+  computed: {
+    ...mapState('webApp', ['appSchema']),
+    ...mapState('user', ['licenses']),
+    isShowColor() {
+      const asset = this.licenses && this.licenses[0];
+      if (!asset) {
+        return false;
+      }
+      const found = this.appSchema.find((element) => (
+        String(element.assetId) === String(asset.assetId)
+      ));
+      return !!(found && found.isShowColor);
+    },
+    headers() {
+      const colorColumn = this.isShowColor ? [{
+        text: this.$t('planning.color'),
+        value: 'color',
+        width: '10%',
+      }] : [];
+      return [
         { text: '', value: 'status' },
         { text: this.$t('planning.plan'), value: 'planid' },
         {
@@ -60,6 +82,7 @@ export default {
           value: 'machinename',
           width: '15%',
         },
+        ...colorColumn,
         {
           text: this.$t('planning.equipment'),
           value: 'equipmentname',
@@ -73,8 +96,8 @@ export default {
           sortable: false,
           width: '15%',
         },
-      ],
-    };
+      ];
+    },
   },
 };
 </script>

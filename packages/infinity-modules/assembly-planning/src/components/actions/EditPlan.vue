@@ -64,7 +64,7 @@
                       ></v-autocomplete>
                     </v-col>
                     <v-col cols="12" sm="4">
-                      <v-autocomplete
+                      <v-combobox
                         clearable
                         filled
                         :label="$t('assemblyPlanning.customer')"
@@ -74,7 +74,9 @@
                         :disabled="saving || !selectedVariant"
                         v-model="selectedCustomer"
                         @change="filterLine"
-                      ></v-autocomplete>
+                        @keydown.native.enter.stop.prevent
+                        @keyup.native.enter.stop.prevent
+                      ></v-combobox>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -96,7 +98,6 @@
                         :label="$t('assemblyPlanning.remark')"
                         outlined
                         v-model="plan.remark"
-                        required
                       ></v-text-field>
                     </v-col>
                   </v-row>
@@ -146,8 +147,27 @@
                     </v-col>
                   </v-row>
                   <v-row>
-                    <v-col cols="12" sm="4">
+                    <v-col cols="12" sm="4" v-if="isShowColor">
                       <v-autocomplete
+                        clearable
+                        filled
+                        :label="$t('assemblyPlanning.color')"
+                        :items="filteredColorList"
+                        :disabled="saving || !selectedPart"
+                        item-text="colorname"
+                        item-value="colorname"
+                        v-model="selectedColor"
+                        :title="selectedColor || ''"
+                      >
+                        <template #item="{ item }">
+                          <v-list-item-content>
+                            <v-list-item-title v-text="item.colorname"></v-list-item-title>
+                          </v-list-item-content>
+                        </template>
+                      </v-autocomplete>
+                    </v-col>
+                    <v-col cols="12" sm="4">
+                      <v-combobox
                         clearable
                         filled
                         :label="$t('assemblyPlanning.customer')"
@@ -157,14 +177,15 @@
                         :disabled="saving || !selectedEquipment"
                         v-model="selectedCustomer"
                         @change="onCustomerSelection"
-                      ></v-autocomplete>
+                        @keydown.native.enter.stop.prevent
+                        @keyup.native.enter.stop.prevent
+                      ></v-combobox>
                     </v-col>
-                    <v-col cols="12" sm="8">
+                    <v-col cols="12" :sm="isShowColor ? 4 : 8">
                       <v-text-field
                         :label="$t('assemblyPlanning.remark')"
                         outlined
                         v-model="plan.remark"
-                        required
                       ></v-text-field>
                     </v-col>
                   </v-row>
@@ -211,18 +232,19 @@
                   <v-col cols="12" sm="3">
                     <validation-provider
                       name="cycletime"
-                      rules="required|min_value:1"
+                      rules="required|min_value:0.000001"
                       #default="{ errors }"
                     >
                       <v-text-field
                         :label="$t('assemblyPlanning.cycletime')"
                         type="number"
+                        step="any"
                         :disabled="!editParams || saving"
                         :error-messages="errors"
                         prepend-inner-icon="mdi-clock-fast"
                         outlined
                         :suffix="$t('assemblyPlanning.secs')"
-                        v-model="macdetails.stdcycletime"
+                        v-model.number="macdetails.stdcycletime"
                         hide-details="auto"
                       ></v-text-field>
                     </validation-provider>
@@ -376,10 +398,10 @@
                 <v-btn
                   color="primary"
                   class="text-none"
-                  :loading="saving
+                  :disabled="saving
                     || !hasRequiredSelection
-                    || !plan.plannedquantity
-                    || !plan.remark"
+                    || !plan.plannedquantity"
+                  :loading="saving"
                   type="submit"
                 >
                   {{ $t('assemblyPlanning.saveExit') }}
@@ -424,6 +446,7 @@ export default {
       partList: [],
       equipmentList: [],
       customerOptions: [],
+      colorList: [],
       partMatrixList: [],
       partMatrixListData: [],
       selectedModel: null,
@@ -432,6 +455,7 @@ export default {
       selectedLine: null,
       selectedEquipment: null,
       selectedPart: null,
+      selectedColor: null,
       plan: {},
     };
   },
@@ -451,6 +475,7 @@ export default {
           this.selectedLine
           && this.selectedPart
           && this.selectedEquipment
+          && (!this.isShowColor || this.selectedColor)
           && this.selectedCustomer
           && this.selectedMatrix
           && this.selectedMatrix.length
@@ -496,16 +521,18 @@ export default {
           this.selectedPart
           && this.selectedLine
           && this.selectedEquipment
-          && this.selectedCustomer
         ) {
           const partMatrix = this.partMatrixListData.filter((matrix) => (
             matrix.partname === this.selectedPart.partname
             && matrix.linename === this.selectedLine
             && matrix.equipmentname === this.selectedEquipment
-            && matrix.customer === this.selectedCustomer
           ));
-          return partMatrix.length
-            ? partMatrix.sort((a, b) => (a.sequence || 0) - (b.sequence || 0))
+          const customerMatrix = this.selectedCustomer
+            ? partMatrix.filter((matrix) => matrix.customer === this.selectedCustomer)
+            : partMatrix;
+          const selectedMatrix = customerMatrix.length ? customerMatrix : partMatrix;
+          return selectedMatrix.length
+            ? selectedMatrix.sort((a, b) => (a.sequence || 0) - (b.sequence || 0))
             : null;
         }
         return null;
@@ -521,6 +548,29 @@ export default {
       }
       return null;
     },
+    filteredColorList() {
+      if (!this.isShowColor) {
+        return [];
+      }
+
+      const normalizedColors = (this.colorList || [])
+        .map((color) => ({
+          ...color,
+          colorname: color.colorname || color.color || color.name,
+        }))
+        .filter((color) => color.colorname);
+
+      if (!this.selectedPart || !this.selectedPart.partname) {
+        return normalizedColors;
+      }
+
+      const partName = this.selectedPart.partname;
+      const partColors = normalizedColors.filter((color) => (
+        !color.partname || color.partname === partName
+      ));
+
+      return partColors.length ? partColors : normalizedColors;
+    },
     shots() {
       if (this.plan.plannedquantity && this.plan.activecavity) {
         return +this.plan.plannedquantity / +this.plan.activecavity;
@@ -534,6 +584,9 @@ export default {
     if (this.isLinePartMoldCustomerMode) {
       this.fetchingMatrix = true;
       this.partMatrixListData = await fetchPartMatrixRecords(this.$store);
+      if (this.isShowColor) {
+        this.colorList = await this.fetchColors();
+      }
       this.setAvailableLines();
       this.fetchingMatrix = false;
     }
@@ -554,6 +607,7 @@ export default {
       'deletePlanById',
       'updatePlanById',
       'fetchModel',
+      'fetchColors',
       'fetchCustomerList',
     ]),
     initPlan() {
@@ -595,28 +649,26 @@ export default {
         this.selectedEquipment = plan.moldname || plan.toolname || null;
         this.onEquipmentSelection();
         this.selectedCustomer = plan.customer;
+        this.selectedColor = plan.color || null;
         await this.setPlanParameters();
         await this.setEditParams(plan);
         return;
       }
       this.selectedModel = this.modelList
-        .find((p) => p.model === plan.model).model;
+        .find((p) => p.model === plan.model)?.model || plan.model;
       this.fetchingMatrix = true;
       this.variantList = await this.fetchModel({ model: this.selectedModel });
       this.selectedVariant = this.variantList
-        .find((p) => p.variant === plan.variant)
-        .variant;
+        .find((p) => p.variant === plan.variant)?.variant || plan.variant;
       this.filterCustomer();
       this.selectedCustomer = this.customers
-        .find((p) => p.customername === plan.customer)
-        .customername;
+        .find((p) => p.customername === plan.customer)?.customername || plan.customer;
       this.filterLine();
       this.selectedLine = this.variantList
-        .find((m) => m.linename === plan.linename)
-        .linename;
+        .find((m) => m.linename === plan.linename)?.linename || plan.linename;
       this.filterPart();
       this.selectedPart = this.variantList
-        .find((p) => p.partname === plan.partname);
+        .find((p) => p.partname === plan.partname) || null;
       this.fetchingMatrix = false;
       await this.setEditParams(plan);
     },
@@ -641,6 +693,7 @@ export default {
         sortindex: plan.sortindex,
         status: plan.status,
         remark: plan.remark,
+        color: plan.color || '',
       };
     },
     clear() {
@@ -658,6 +711,7 @@ export default {
       this.selectedLine = null;
       this.selectedEquipment = null;
       this.selectedPart = null;
+      this.selectedColor = null;
       if (this.isLinePartMoldCustomerMode) {
         this.setAvailableLines();
       }
@@ -678,6 +732,7 @@ export default {
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
+      this.selectedColor = null;
       if (this.selectedModel) {
         this.fetchingMatrix = true;
         this.variantList = await this.fetchModel({ model: this.selectedModel });
@@ -695,6 +750,7 @@ export default {
       this.selectedCustomer = null;
       this.selectedLine = null;
       this.selectedPart = null;
+      this.selectedColor = null;
       // if (this.selectedVariant) {
       //   this.customerList = this.variantList
       //     .filter((variant) => variant.variant === this.selectedVariant);
@@ -709,6 +765,7 @@ export default {
       this.partList = [];
       this.selectedLine = null;
       this.selectedPart = null;
+      this.selectedColor = null;
       if (this.selectedCustomer) {
         // this.lineList = this.variantList;
         this.lineList = this.variantList
@@ -722,6 +779,7 @@ export default {
       this.initPlan();
       this.partList = [];
       this.selectedPart = null;
+      this.selectedColor = null;
       if (this.selectedLine) {
         this.partList = this.lineList
           .filter((line) => line.linename === this.selectedLine);
@@ -738,6 +796,7 @@ export default {
       this.selectedPart = null;
       this.selectedEquipment = null;
       this.selectedCustomer = null;
+      this.selectedColor = null;
       if (this.selectedLine) {
         this.partList = this.getUniqueRecords(
           this.partMatrixListData.filter((matrix) => matrix.linename === this.selectedLine),
@@ -751,6 +810,7 @@ export default {
       this.customerOptions = [];
       this.selectedEquipment = null;
       this.selectedCustomer = null;
+      this.selectedColor = null;
       if (this.selectedLine && this.selectedPart) {
         this.equipmentList = this.getUniqueRecords(
           this.partMatrixListData.filter((matrix) => (
@@ -765,6 +825,7 @@ export default {
       this.initPlan();
       this.customerOptions = [];
       this.selectedCustomer = null;
+      this.selectedColor = null;
       if (this.selectedLine && this.selectedPart && this.selectedEquipment) {
         this.customerOptions = this.getUniqueRecords(
           this.partMatrixListData.filter((matrix) => (
@@ -777,13 +838,21 @@ export default {
       }
     },
     onCustomerSelection() {
-      this.initPlan();
-      if (this.selectedCustomer) {
-        this.setPlanParameters();
-      }
+      this.plan.customer = this.selectedCustomer || '';
     },
     async setPlanParameters() {
+      const preservedPlan = {
+        plannedquantity: this.plan.plannedquantity,
+        scheduledstart: this.plan.scheduledstart,
+        scheduledend: this.plan.scheduledend,
+        starred: this.plan.starred,
+        trial: this.plan.trial,
+        sortindex: this.plan.sortindex,
+        status: this.plan.status,
+        remark: this.plan.remark,
+      };
       this.initPlan();
+      Object.assign(this.plan, preservedPlan);
       if (this.isLinePartMoldCustomerMode) {
         if (
           this.selectedPart
@@ -804,6 +873,10 @@ export default {
           this.plan.moldname = firstMatrix.moldname || '';
           this.plan.toolname = firstMatrix.toolname || '';
           this.plan.activecavity = 1;
+          if (this.isShowColor && !this.selectedColor && this.filteredColorList.length === 1) {
+            [this.selectedColor] = this.filteredColorList.map((color) => color.colorname);
+          }
+          this.plan.color = this.selectedColor || '';
           this.plan.machinedetails = buildPlanMachineDetails({
             selectedMatrix: this.selectedMatrix,
             machines: this.machines,
@@ -917,6 +990,7 @@ export default {
       const payload = [{
         // ...partMatrix,
         ...this.plan,
+        ...(this.isShowColor ? { color: this.selectedColor } : {}),
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
         scheduledend: new Date(this.plan.scheduledend).getTime(),
         // familyName: 'family',
@@ -953,6 +1027,17 @@ export default {
     },
     setEditPayload(payload) {
       const data = {
+        model: this.selectedModel || payload.model,
+        variant: this.selectedVariant || payload.variant,
+        customer: this.selectedCustomer || payload.customer,
+        partname: this.selectedPart && this.selectedPart.partname
+          ? this.selectedPart.partname
+          : payload.partname,
+        linename: this.selectedLine || payload.linename,
+        moldname: this.selectedEquipment || payload.moldname || '',
+        toolname: payload.toolname || '',
+        color: this.isShowColor ? (this.selectedColor || payload.color || '') : payload.color,
+        remark: this.plan.remark,
         plannedquantity: +payload.plannedquantity,
         machinedetails: payload.machinedetails,
         activecavity: +payload.activecavity,
