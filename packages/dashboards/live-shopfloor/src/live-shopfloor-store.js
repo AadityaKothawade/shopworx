@@ -87,6 +87,25 @@ const hasAssemblyRoleMachines = (machines) => (
   ))
 );
 
+const withDefaultAssemblyFields = (machines) => (
+  machines.map((machine) => {
+    const hasAssemblyFields = machine.linename
+      || machine.isdowntime !== undefined
+      || machine.isproduction !== undefined
+      || machine.isrejection !== undefined;
+    if (hasAssemblyFields) {
+      return machine;
+    }
+    return {
+      ...machine,
+      linename: machine.machinename,
+      isdowntime: true,
+      isproduction: true,
+      isrejection: true,
+    };
+  })
+);
+
 const isDummyDataEnabled = () => (
   USE_DUMMY_DATA
 );
@@ -104,8 +123,11 @@ const getReportMachines = async (dispatch, payload, selectedView) => {
     { root: true },
   );
   const { machines } = data ? JSON.parse(data) : {};
-  if (machines && machines.length && hasAssemblyRoleMachines(machines)) {
-    return machines;
+  if (machines && machines.length) {
+    const reportMachines = withDefaultAssemblyFields(machines);
+    if (hasAssemblyRoleMachines(reportMachines)) {
+      return reportMachines;
+    }
   }
   return [];
 };
