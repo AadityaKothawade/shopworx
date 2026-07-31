@@ -1,0 +1,350 @@
+[
+  {
+    "machinecode": "ASM-01",
+    "machinename": "Assembly Station 1",
+    "machinecell": "Case Line1",
+    "linename": "Case Line1",
+    "isdowntime": true,
+    "isproduction": false,
+    "isrejection": false,
+    "runtime": 3600000,
+    "performance": 82,
+    "quality": 96,
+    "updatedAt": 1722252000000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 100,
+        "rejected": 0,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "Material shortage",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-02",
+    "machinename": "Assembly Station 2",
+    "machinecell": "Case Line1",
+    "linename": "Case Line1",
+    "isdowntime": false,
+    "isproduction": true,
+    "isrejection": false,
+    "runtime": 5400000,
+    "performance": 88,
+    "quality": 95,
+    "updatedAt": 1722252300000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 300,
+        "rejected": 0,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "Material shortage",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-03",
+    "machinename": "Assembly Station 3",
+    "machinecell": "Case Line1",
+    "linename": "Case Line1",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": true,
+    "runtime": 5100000,
+    "performance": 86,
+    "quality": 91,
+    "updatedAt": 1722252600000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 300,
+        "rejected": 7,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "No reason",
+    "machinestatus": "NOPLAN"
+  },
+  {
+    "machinecode": "ASM-04",
+    "machinename": "Assembly Station 4",
+    "machinecell": "Case Line1",
+    "linename": "Case Line2",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": false,
+    "runtime": 5700000,
+    "performance": 90,
+    "quality": 97,
+    "updatedAt": 1722252900000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 180,
+        "rejected": 2,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722250500000,
+    "downsince": 1722250500000,
+    "downreason": "No reason",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-05",
+    "machinename": "Assembly Station 5",
+    "machinecell": "Case Line1",
+    "linename": "Case Line2",
+    "isdowntime": true,
+    "isproduction": true,
+    "isrejection": false,
+    "runtime": 4200000,
+    "performance": 76,
+    "quality": 93,
+    "updatedAt": 1722253200000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 150,
+        "rejected": 1,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722250800000,
+    "downsince": 1722250800000,
+    "downreason": "Sensor Fault",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-06",
+    "machinename": "Assembly Station 6",
+    "machinecell": "Case Line1",
+    "linename": "Case Line2",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": true,
+    "runtime": 6000000,
+    "performance": 92,
+    "quality": 89,
+    "updatedAt": 1722253500000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 350,
+        "rejected": 12,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722251100000,
+    "downsince": 1722251100000,
+    "downreason": "No reason",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-01",
+    "machinename": "Assembly Station 1",
+    "machinecell": "Line3",
+    "linename": "Line2",
+    "isdowntime": true,
+    "isproduction": false,
+    "isrejection": false,
+    "runtime": 3600000,
+    "performance": 82,
+    "quality": 96,
+    "updatedAt": 1722252000000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 100,
+        "rejected": 0,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "Material shortage",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-02",
+    "machinename": "Assembly Station 2",
+    "machinecell": "Line3",
+    "linename": "Line2",
+    "isdowntime": false,
+    "isproduction": true,
+    "isrejection": false,
+    "runtime": 5400000,
+    "performance": 88,
+    "quality": 95,
+    "updatedAt": 1722252300000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 300,
+        "rejected": 0,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "Material shortage",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-03",
+    "machinename": "Assembly Station 3",
+    "machinecell": "Line3",
+    "linename": "Line2",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": true,
+    "runtime": 5100000,
+    "performance": 86,
+    "quality": 91,
+    "updatedAt": 1722252600000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-001",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part A",
+        "produced": 300,
+        "rejected": 7,
+        "timeTarget": 160,
+        "plannedquantity": 300,
+        "anetwt_sum": 64000
+      }
+    ],
+    "downtimestart": 1722250200000,
+    "downsince": 1722250200000,
+    "downreason": "No reason",
+    "machinestatus": "NOPLAN"
+  },
+  {
+    "machinecode": "ASM-04",
+    "machinename": "Assembly Station 4",
+    "machinecell": "Line2",
+    "linename": "Line2",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": false,
+    "runtime": 5700000,
+    "performance": 90,
+    "quality": 97,
+    "updatedAt": 1722252900000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 180,
+        "rejected": 2,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722250500000,
+    "downsince": 1722250500000,
+    "downreason": "No reason",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-05",
+    "machinename": "Assembly Station 5",
+    "machinecell": "Line2",
+    "linename": "Line2",
+    "isdowntime": true,
+    "isproduction": true,
+    "isrejection": false,
+    "runtime": 4200000,
+    "performance": 76,
+    "quality": 93,
+    "updatedAt": 1722253200000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 150,
+        "rejected": 1,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722250800000,
+    "downsince": 1722250800000,
+    "downreason": "Sensor Fault",
+    "machinestatus": "UP"
+  },
+  {
+    "machinecode": "ASM-06",
+    "machinename": "Assembly Station 6",
+    "machinecell": "Line2",
+    "linename": "Line2",
+    "isdowntime": false,
+    "isproduction": false,
+    "isrejection": true,
+    "runtime": 6000000,
+    "performance": 92,
+    "quality": 89,
+    "updatedAt": 1722253500000,
+    "production": [
+      {
+        "planid": "PLAN-ASM-002",
+        "operatorname": "Demo Operator",
+        "partname": "Assembly Part B",
+        "produced": 350,
+        "rejected": 12,
+        "timeTarget": 180,
+        "plannedquantity": 350,
+        "anetwt_sum": 70000
+      }
+    ],
+    "downtimestart": 1722251100000,
+    "downsince": 1722251100000,
+    "downreason": "No reason",
+    "machinestatus": "UP"
+  }
+]

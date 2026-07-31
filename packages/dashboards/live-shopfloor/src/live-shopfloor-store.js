@@ -1,11 +1,14 @@
 import { reactiveSetArray, set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
+import assemblyLineMachines from './dummy-data/assembly-line-machines.json';
 
 const REPORTS = {
   hour: 'hourlyliveshopfloor',
   shift: 'shiftliveshopfloor',
 };
+
+const USE_DUMMY_DATA = false;
 
 const computeMachineStats = (machine) => {
   const {
@@ -61,6 +64,122 @@ const withMachineStatus = (machines, machineStatus) => {
       machinestatus: status.status === 'noPlan' ? 'NOPLAN' : machine.machinestatus,
     };
   });
+};
+
+const getAssemblyLineName = (machine) => (
+  machine.linename
+);
+
+const getRoleMachine = (machines, roleFlag) => (
+  machines.find((machine) => (
+    machine[roleFlag] === true
+    && (roleFlag !== 'isproduction' || machine.production.length)
+  ))
+  || machines.find((machine) => machine[roleFlag] === true)
+  || machines[0]
+);
+
+const hasAssemblyRoleMachines = (machines) => (
+  machines.some((machine) => (
+    machine.isdowntime === true
+    || machine.isproduction === true
+    || machine.isrejection === true
+  ))
+);
+
+const isDummyDataEnabled = () => (
+  USE_DUMMY_DATA
+);
+
+const getReportMachines = async (dispatch, payload, selectedView) => {
+  if (isDummyDataEnabled()) {
+    return assemblyLineMachines;
+  }
+  const data = await dispatch(
+    'report/executeReport',
+    {
+      reportName: REPORTS[selectedView],
+      payload,
+    },
+    { root: true },
+  );
+  const { machines } = data ? JSON.parse(data) : {};
+  if (machines && machines.length && hasAssemblyRoleMachines(machines)) {
+    return machines;
+  }
+  return [];
+};
+
+const getLineStatusMachine = (machines) => {
+  const downtimeMachines = machines.filter((machine) => machine.isdowntime === true);
+  const statusMachines = downtimeMachines.length ? downtimeMachines : machines;
+
+  return statusMachines.find((machine) => machine.machinestatus === 'DOWN')
+    || statusMachines.find((machine) => machine.machinestatus === 'NOPLAN')
+    || statusMachines.find((machine) => machine.machinestatus === 'UP')
+    || statusMachines[0];
+};
+
+const buildAssemblyLineCard = (lineName, machines) => {
+  const statusMachine = getLineStatusMachine(machines);
+  const downtimeMachines = machines.filter((machine) => machine.isdowntime === true);
+  const productionMachine = getRoleMachine(machines, 'isproduction');
+  const rejectionMachine = machines.find((machine) => machine.isrejection === true)
+    || productionMachine;
+  const { anetwt_sum: netWeight, producedqty } = productionMachine;
+  const { rejectedqty } = rejectionMachine;
+  const acceptqty = producedqty - rejectedqty;
+  const { availability } = statusMachine;
+  const { performance } = productionMachine;
+  const quality = ((acceptqty / producedqty) * 100) || 0;
+  const oee = (availability * performance * quality) / 10000 || 0;
+  const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
+    ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
+
+  return {
+    ...productionMachine,
+    machinename: lineName,
+    linename: lineName,
+    assemblylinename: lineName,
+    machinecell: statusMachine.machinecell || productionMachine.machinecell,
+    machinestatus: statusMachine.machinestatus,
+    downsince: statusMachine.downsince,
+    downreason: statusMachine.downreason,
+    missedproductioncount: statusMachine.missedproductioncount,
+    missedproductionstarttime: statusMachine.missedproductionstarttime,
+    missedproductionlasttime: statusMachine.missedproductionlasttime,
+    updatedAt: statusMachine.updatedAt || productionMachine.updatedAt,
+    availability,
+    performance,
+    quality,
+    oee,
+    rejectedqty,
+    acceptedweightinkgs,
+    isAssemblyLineCard: true,
+    assemblyLineMachines: machines.map((machine) => machine.machinename),
+    downtimeMachineNames: downtimeMachines.map((machine) => machine.machinename),
+    statusMachineName: statusMachine.machinename,
+    productionMachineName: productionMachine.machinename,
+    rejectionMachineName: rejectionMachine.machinename,
+  };
+};
+
+const groupMachinesByAssemblyLine = (machines) => {
+  const machinesByLine = machines.reduce((result, machine) => {
+    const lineName = getAssemblyLineName(machine);
+    if (!result.has(lineName)) {
+      result.set(lineName, []);
+    }
+    result.get(lineName).push(machine);
+    return result;
+  }, new Map());
+
+  return sortArray(
+    Array.from(machinesByLine.entries()).map(([lineName, lineMachines]) => (
+      buildAssemblyLineCard(lineName, lineMachines)
+    )),
+    'machinename',
+  );
 };
 
 export default ({
@@ -221,13 +340,20 @@ export default ({
         selectedCell,
       } = state;
       const { activeSite } = rootState.user;
+      let machinecell = selectedCell;
+      if (Array.isArray(selectedCell)) {
+        [machinecell] = selectedCell;
+        if (selectedCell.length !== 1) {
+          machinecell = null;
+        }
+      }
       let payload = {};
       if (selectedView === 'shift') {
         payload = {
           siteid: activeSite,
           dateVal: currentDate,
           shiftVal: currentShift,
-          machinecell: selectedCell,
+          machinecell,
         };
       } else if (selectedView === 'hour') {
         payload = {
@@ -236,18 +362,10 @@ export default ({
           hourVal: currentHour,
         };
       }
-      const data = await dispatch(
-        'report/executeReport',
-        {
-          reportName: REPORTS[selectedView],
-          payload,
-        },
-        { root: true },
-      );
-      if (data) {
-        const { machines } = JSON.parse(data);
+      const reportMachines = await getReportMachines(dispatch, payload, selectedView);
+      if (reportMachines.length) {
         const workingTime = await dispatch('getAvailableTime');
-        const mappedMachines = machines.map((m) => {
+        const mappedMachines = reportMachines.map((m) => {
           const machinePayload = {
             planid: '',
             updatedAt: m.updatedAt || currentTime,
@@ -352,19 +470,23 @@ export default ({
   getters: {
     machinesWithStatus: ({ machines, machineStatus }) => withMachineStatus(machines, machineStatus),
 
-    filteredMachines: (_, { machinesWithStatus }, __, rootGetters) => (
-      rootGetters['webApp/filteredRecords'](machinesWithStatus)
+    assemblyLineCards: (_, { machinesWithStatus }) => (
+      groupMachinesByAssemblyLine(machinesWithStatus)
     ),
 
-    totalMachines: (_, { machinesWithStatus }) => machinesWithStatus.length,
+    filteredMachines: (_, { assemblyLineCards }, __, rootGetters) => (
+      rootGetters['webApp/filteredRecords'](assemblyLineCards)
+    ),
 
-    operatingMachines: (_, { machinesWithStatus }) => machinesWithStatus
+    totalMachines: (_, { assemblyLineCards }) => assemblyLineCards.length,
+
+    operatingMachines: (_, { assemblyLineCards }) => assemblyLineCards
       .filter((m) => m.machinestatus === 'UP').length,
 
-    stoppedMachines: (_, { machinesWithStatus }) => machinesWithStatus
+    stoppedMachines: (_, { assemblyLineCards }) => assemblyLineCards
       .filter((m) => m.machinestatus === 'DOWN').length,
 
-    idleMachines: (_, { machinesWithStatus }) => machinesWithStatus
+    idleMachines: (_, { assemblyLineCards }) => assemblyLineCards
       .filter((m) => m.machinestatus === 'NOPLAN').length,
 
     shiftStartTime: ({ shifts, currentShift, currentDate }) => {

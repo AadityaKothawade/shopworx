@@ -282,7 +282,8 @@ export default {
     color() {
       let color = '';
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -315,7 +316,8 @@ export default {
     },
     machineStat() {
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -334,6 +336,14 @@ export default {
       return machinestat;
     },
     missedProduction() {
+      if (this.machine && this.machine.isAssemblyLineCard
+        && this.machine.missedproductioncount > 0) {
+        return {
+          count: this.machine.missedproductioncount,
+          startTime: this.machine.missedproductionstarttime || null,
+          endTime: this.machine.missedproductionlasttime || null,
+        };
+      }
       if (this.machine && this.machineStatus && this.machineStatus.length) {
         const { machinename } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
