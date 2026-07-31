@@ -838,7 +838,9 @@ export default {
       }
     },
     onCustomerSelection() {
-      this.plan.customer = this.selectedCustomer || '';
+      this.plan.customer = this.selectedCustomer
+        || this.plan.customer
+        || '';
     },
     async setPlanParameters() {
       const preservedPlan = {
@@ -868,7 +870,10 @@ export default {
           this.plan.partname = firstMatrix.partname;
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
-          this.plan.customer = firstMatrix.customer || this.selectedCustomer;
+          this.plan.customer = this.selectedCustomer
+            || firstMatrix.customer
+            || this.plan.customer
+            || '';
           this.plan.linename = firstMatrix.linename || this.selectedLine;
           this.plan.moldname = firstMatrix.moldname || '';
           this.plan.toolname = firstMatrix.toolname || '';
@@ -890,7 +895,9 @@ export default {
         this.plan.partname = this.selectedPart.partname;
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
-        this.plan.customer = this.selectedCustomer;
+        this.plan.customer = this.selectedCustomer
+          || this.plan.customer
+          || '';
         this.plan.linename = this.selectedLine;
         this.plan.activecavity = 1;
         this.plan.machinedetails = [];
@@ -982,6 +989,10 @@ export default {
     },
     async save() {
       await this.fetchEstimatedEnd();
+      const editablePlan = {
+        ...this.plan,
+        customer: this.selectedCustomer || this.plan.customer || '',
+      };
       // const matrixTags = await this.partMatrixTags(this.plan.assetid);
       // const partMatrix = matrixTags.reduce((acc, cur) => {
       //   acc[cur.tagName] = this.selectedMatrix[cur.tagName];
@@ -989,10 +1000,10 @@ export default {
       // }, {});
       const payload = [{
         // ...partMatrix,
-        ...this.plan,
+        ...editablePlan,
         ...(this.isShowColor ? { color: this.selectedColor } : {}),
-        scheduledstart: new Date(this.plan.scheduledstart).getTime(),
-        scheduledend: new Date(this.plan.scheduledend).getTime(),
+        scheduledstart: new Date(editablePlan.scheduledstart).getTime(),
+        scheduledend: new Date(editablePlan.scheduledend).getTime(),
         // familyName: 'family',
       }];
       // eslint-disable-next-line
@@ -1029,7 +1040,7 @@ export default {
       const data = {
         model: this.selectedModel || payload.model,
         variant: this.selectedVariant || payload.variant,
-        customer: this.selectedCustomer || payload.customer,
+        customer: this.selectedCustomer || payload.customer || '',
         partname: this.selectedPart && this.selectedPart.partname
           ? this.selectedPart.partname
           : payload.partname,
@@ -1046,6 +1057,10 @@ export default {
       return data;
     },
     async update() {
+      const editablePlan = {
+        ...this.plan,
+        customer: this.selectedCustomer || this.plan.customer || '',
+      };
       // let updatePayload = this.familyParts.map(({ id, ...p }) => ({
       //   id,
       //   payload: this.setEditPayload(p),
@@ -1053,7 +1068,7 @@ export default {
       const updatePayload = [{
         // eslint-disable-next-line
         id: this.selectedPlan[0]._id,
-        payload: this.setEditPayload(this.plan),
+        payload: this.setEditPayload(editablePlan),
       }];
       const updated = await Promise.all(updatePayload.map((p) => this.updatePlanById(p)));
       if (updated.every((d) => d)) {
