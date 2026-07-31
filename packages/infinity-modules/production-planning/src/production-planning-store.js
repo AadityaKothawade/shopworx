@@ -74,6 +74,7 @@ export default ({
     assets: [],
     machines: [],
     parts: [],
+    customerList: [],
     molds: [],
     shifts: [],
     planningList: [],
@@ -104,6 +105,7 @@ export default ({
     setAssets: set('assets'),
     setMachines: set('machines'),
     setParts: set('parts'),
+    setCustomerList: set('customerList'),
     setMolds: set('molds'),
     setShifts: set('shifts'),
     setLoading: set('loading'),
@@ -365,6 +367,21 @@ export default ({
       );
       if (records && records.length) {
         commit('setParts', records);
+        return true;
+      }
+      return false;
+    },
+
+    fetchCustomerList: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'customers',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setCustomerList', records);
         return true;
       }
       return false;
