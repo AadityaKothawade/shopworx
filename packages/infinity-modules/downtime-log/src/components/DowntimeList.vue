@@ -65,19 +65,24 @@
 
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
-            <v-icon
-              v-if="item.isBreak"
-              v-text="'$downtime'"
-              color="accent"
-              :title="item.breakName"
-            ></v-icon>
-            <v-icon
-              v-if="item.isHoliday"
-              v-text="'$holidays'"
-              color="accent"
-              :title="item.holidayName"
-            ></v-icon>
-            <span v-if="!item.isBreak && !item.isHoliday">-</span>
+            <span v-if="useMasterPlannedStatus(item)">
+              {{ getPlannedStatus(item) }}
+            </span>
+            <template v-else>
+              <v-icon
+                v-if="item.isBreak"
+                v-text="'$downtime'"
+                color="accent"
+                :title="item.breakName"
+              ></v-icon>
+              <v-icon
+                v-if="item.isHoliday"
+                v-text="'$holidays'"
+                color="accent"
+                :title="item.holidayName"
+              ></v-icon>
+              <span v-if="!item.isBreak && !item.isHoliday">-</span>
+            </template>
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -187,6 +192,7 @@ export default {
       'loading',
       'error',
       'downtimeList',
+      'downtimeReasons',
       'selectedDowntimes',
       'toggleSelection',
     ]),
@@ -731,6 +737,97 @@ export default {
     },
     actualDisplayDowntimeStart(item) {
       return item.actualdowntimestart;
+    },
+    normalizeLookupValue(value) {
+      return String(value || '').trim().toLowerCase();
+    },
+    hasSelectedReason(item) {
+      const reasonCode = this.normalizeLookupValue(item.reasoncode);
+      const reasonName = this.normalizeLookupValue(item.reasonname);
+
+      return Boolean(reasonCode || (reasonName && reasonName !== 'select reason'));
+    },
+    findMasterReason(item) {
+      const reasons = Array.isArray(this.downtimeReasons)
+        ? this.downtimeReasons
+        : [];
+
+      if (!reasons.length || !this.hasSelectedReason(item)) {
+        return null;
+      }
+
+      const reasonCode = this.normalizeLookupValue(item.reasoncode);
+      const reasonName = this.normalizeLookupValue(item.reasonname);
+      const department = this.normalizeLookupValue(item.department);
+
+      const exactMatch = reasons.find((reason) => {
+        const masterCode = this.normalizeLookupValue(reason.reasoncode);
+        const masterName = this.normalizeLookupValue(reason.reasonname);
+        const masterDepartment = this.normalizeLookupValue(reason.department);
+
+        if (reasonCode && masterCode !== reasonCode) {
+          return false;
+        }
+
+        if (reasonName && masterName !== reasonName) {
+          return false;
+        }
+
+        if (department && masterDepartment !== department) {
+          return false;
+        }
+
+        return true;
+      });
+
+      if (exactMatch) {
+        return exactMatch;
+      }
+
+      if (reasonCode) {
+        return reasons.find(
+          (reason) => this.normalizeLookupValue(reason.reasoncode) === reasonCode,
+        ) || null;
+      }
+
+      return reasons.find((reason) => (
+        this.normalizeLookupValue(reason.reasonname) === reasonName
+        && (
+          !department
+          || this.normalizeLookupValue(reason.department) === department
+        )
+      )) || null;
+    },
+    getMasterPlannedValue(reason) {
+      if (!reason) {
+        return null;
+      }
+
+      const plannedField = [
+        'isPlanned',
+        'isplanned',
+        'isPlaned',
+        'isplaned',
+      ].find((key) => reason[key] !== undefined && reason[key] !== null);
+
+      return plannedField ? reason[plannedField] : null;
+    },
+    useMasterPlannedStatus(item) {
+      return this.getMasterPlannedValue(this.findMasterReason(item)) !== null;
+    },
+    getPlannedStatus(item) {
+      const masterReason = this.findMasterReason(item);
+      const plannedValue = this.getMasterPlannedValue(masterReason);
+
+      if (plannedValue == null) {
+        return null;
+      }
+
+      if (typeof plannedValue === 'boolean') {
+        return plannedValue;
+      }
+
+      return String(plannedValue).trim().toLowerCase() === 'true';
     },
     isBreak(item) {
       return item.isBreak === true;
