@@ -29,12 +29,14 @@
           >
             {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
           </div>
-          <span class="float-right mt-1">
-            <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
-              {{ prod.produced || 0 }}
-            </span>
-            <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
-          </span>
+          <div class="prod-count-box float-right mt-1">
+            <span
+              :class="`produced-qty ${color}--text text--lighten-4 font-weight-medium`"
+            >{{ prod.produced || 0 }}</span>
+            <span
+              :class="`title ${color}--text text--lighten-4`"
+            >/{{ prod.timeTarget }}</span>
+          </div>
           <v-progress-linear
             :color="`${color} lighten-2`"
             :value="(prod.produced/prod.timeTarget)* 100"
@@ -532,6 +534,19 @@ export default {
 
   .machine-oee-circle {
     max-width: 100%;
+  }
+
+  /* Produced quantity: clamp so large numbers shrink instead of overflowing */
+  .prod-count-box {
+    max-width: 40%;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .produced-qty {
+    font-size: clamp(0.75rem, 4cqi, 2.125rem) !important;
+    line-height: 1.1;
   }
 
   @container (max-width: 360px) {
