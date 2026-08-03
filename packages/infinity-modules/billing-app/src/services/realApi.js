@@ -586,6 +586,7 @@ export class CostCategoriesService {
     try {
       const data = {
         ...updateData,
+        assetid: 0,
         updated_at: DateUtils.now(),
       };
 
