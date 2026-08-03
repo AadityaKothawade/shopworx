@@ -1,297 +1,208 @@
 <template>
-  <v-card v-if="billData">
-    <v-card-title>
-      <v-icon left>mdi-receipt</v-icon>
-      Bill Breakdown
-    </v-card-title>
+  <div v-if="billData" class="breakdown-wrap">
 
-    <v-card-text>
-      <!-- Billing Period Information -->
-      <v-row>
-        <v-col cols="12">
-          <v-card outlined class="mb-4">
-            <v-card-title class="subtitle-1 primary--text">
-              <v-icon left>mdi-calendar-range</v-icon>
-              Billing Period Information
-            </v-card-title>
+    <!-- ── Period & Consumption ────────────────────────────────────────── -->
+    <div class="bd-section-label">Period &amp; Consumption</div>
+    <div class="bd-meta-grid">
+      <div class="bd-meta-item">
+        <span class="bd-meta-key">Period</span>
+        <span class="bd-meta-val">{{ formattedBillingPeriod }}</span>
+      </div>
+      <div v-if="showInitialReading" class="bd-meta-item">
+        <span class="bd-meta-key">Initial Reading</span>
+        <span class="bd-meta-val">{{ formattedInitialReading }} kWh</span>
+      </div>
+      <div v-if="showFinalReading" class="bd-meta-item">
+        <span class="bd-meta-key">Final Reading</span>
+        <span class="bd-meta-val">{{ formattedFinalReading }} kWh</span>
+      </div>
+      <div class="bd-meta-item">
+        <span class="bd-meta-key">Total Consumption</span>
+        <span class="bd-meta-val success--text font-weight-medium">
+          {{ formattedTotalConsumption }} kWh
+        </span>
+      </div>
+      <div v-if="formattedKvaDemand && formattedKvaDemand !== '0'" class="bd-meta-item">
+        <span class="bd-meta-key">{{ demandLabel }}</span>
+        <span class="bd-meta-val info--text font-weight-medium">
+          {{ formattedKvaDemand }} {{ demandUnit }}
+        </span>
+      </div>
+    </div>
 
-            <v-card-text>
-              <v-row>
-                <v-col cols="12" md="4"
-                  :class="{ 'col-md-6': !showInitialReading ||
-                  !showFinalReading, 'col-md-12': !showInitialReading && !showFinalReading }">
-                  <div class="text-subtitle-2">Billing Period</div>
-                  <div class="text-body-1">{{ formattedBillingPeriod }}</div>
-                </v-col>
+    <v-divider class="my-3" />
 
-                <v-col v-if="showInitialReading"
-                cols="12" md="4" :class="{ 'col-md-6': !showFinalReading }">
-                  <div class="text-subtitle-2">Initial Reading</div>
-                  <div class="text-body-1">{{ formattedInitialReading }} kWh</div>
-                </v-col>
+    <!-- ── Charge Lines ────────────────────────────────────────────────── -->
+    <div v-if="billData.calculatedCharges">
 
-                <v-col v-if="showFinalReading"
-                cols="12" md="4" :class="{ 'col-md-6': !showInitialReading }">
-                  <div class="text-subtitle-2">Final Reading</div>
-                  <div class="text-body-1">{{ formattedFinalReading }} kWh</div>
-                </v-col>
-              </v-row>
+      <!-- Base charges -->
+      <div class="bd-section-label">Base Charges</div>
+      <template v-for="(value, category) in billData.calculatedCharges">
+        <div
+          v-if="category
+            && category !== 'totalCalculated'
+            && typeof value === 'number'
+            && typeof category === 'string'
+            && !isHiddenCharge(category)
+            && !isRegulatoryCharge(category)"
+          :key="category"
+          class="bd-charge-row"
+        >
+          <div class="bd-charge-name">
+            <span class="font-weight-medium">{{ formatCostCategory(category) }}</span>
+            <span class="bd-charge-desc">{{ getChargeDescription(category) }}</span>
+          </div>
+          <div class="bd-charge-amount">
+            {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
+            {{ $currencySymbol }}
+          </div>
+        </div>
+      </template>
 
-              <v-divider class="my-4"></v-divider>
+      <!-- Subtotal -->
+      <div class="bd-subtotal-row">
+        <span>Subtotal</span>
+        <span class="primary--text font-weight-bold">
+          {{ formattedSubtotal }} {{ $currencySymbol }}
+        </span>
+      </div>
 
-              <v-row>
-                <v-col cols="12" md="6"
-                :class="{ 'col-md-12': !(formattedKvaDemand && formattedKvaDemand !== '0') }">
-                  <div class="text-subtitle-2">Total Consumption</div>
-                  <div class="text-h6 success--text">{{ formattedTotalConsumption }} kWh</div>
-                </v-col>
+      <!-- Regulatory charges -->
+      <template v-if="hasRegulatoryCharges">
+        <div class="bd-section-label mt-3">Regulatory Charges</div>
+        <template v-for="(value, category) in billData.calculatedCharges">
+          <div
+            v-if="category
+              && category !== 'totalCalculated'
+              && typeof value === 'number'
+              && typeof category === 'string'
+              && !isHiddenCharge(category)
+              && isRegulatoryCharge(category)"
+            :key="`reg-${category}`"
+            class="bd-charge-row"
+          >
+            <div class="bd-charge-name">
+              <span class="font-weight-medium">{{ formatCostCategory(category) }}</span>
+              <span class="bd-charge-desc">{{ getChargeDescription(category) }}</span>
+            </div>
+            <div class="bd-charge-amount">
+              {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
+              {{ $currencySymbol }}
+            </div>
+          </div>
+        </template>
+      </template>
 
-                <v-col v-if="formattedKvaDemand && formattedKvaDemand !== '0'" cols="12" md="6">
-                  <div class="text-subtitle-2">{{ demandLabel }}</div>
-                  <div class="text-h6 info--text">{{ formattedKvaDemand }} {{ demandUnit }}</div>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+      <!-- Unit cost (TOU only) -->
+      <div
+        v-if="shouldUseBillingUnitCost && billingUnitCostValue > 0"
+        class="bd-charge-row bd-unit-cost-row"
+      >
+        <div class="bd-charge-name">
+          <span class="font-weight-medium">Unit Cost for Billing</span>
+          <span class="bd-charge-desc">Used for final bill calculation</span>
+        </div>
+        <div class="bd-charge-amount info--text font-weight-medium">
+          {{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh
+        </div>
+      </div>
 
-      <!-- Charge Breakdown -->
-      <v-row>
-        <v-col cols="12">
-          <v-card outlined class="mb-4">
-            <v-card-title class="subtitle-1 secondary--text">
-              <v-icon left>mdi-calculator</v-icon>
-              Charge Breakdown
-            </v-card-title>
+      <!-- Total calculated -->
+      <div class="bd-total-row">
+        <div>
+          <div class="font-weight-bold">Total Calculated</div>
+          <div v-if="shouldUseBillingUnitCost" class="bd-charge-desc">
+            {{ totalCalculationNote }}
+          </div>
+        </div>
+        <div class="success--text font-weight-bold bd-total-amount">
+          {{ formattedTotalCalculated }} {{ $currencySymbol }}
+        </div>
+      </div>
 
-            <v-card-text>
-              <!-- Dynamic Charge Breakdown -->
-              <div v-if="billData.calculatedCharges">
-                <!-- Base Charges Section -->
-                <div class="text-subtitle-1 mb-3">Base Charges</div>
-                <template v-for="(value, category) in billData.calculatedCharges">
-                  <v-row
-                    v-if="category
-                      && category !== 'totalCalculated'
-                      && typeof value === 'number'
-                      && typeof category === 'string'
-                      && !isHiddenCharge(category)
-                      && !isRegulatoryCharge(category)"
-                    :key="category"
-                    class="mb-2"
+      <!-- Variance comparison -->
+      <div
+        v-if="billData.actualBillAmount > 0"
+        class="bd-variance-row"
+        :class="`bd-variance-row--${varianceColor}`"
+      >
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Calculated</div>
+          <div class="bd-variance-value">
+            {{ formattedTotalCalculated }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+        </div>
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Actual</div>
+          <div class="bd-variance-value">
+            {{ formattedActualAmount }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+        </div>
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Variance</div>
+          <div class="bd-variance-value" :class="varianceTextColor">
+            <v-icon x-small :color="varianceIconColor">{{ varianceIcon }}</v-icon>
+            {{ formattedVariance }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+          <v-chip
+            x-small
+            :color="varianceColor"
+            text-color="white"
+            class="mt-1"
+          >
+            {{ variancePercentage }}% {{ varianceDirection }}
+          </v-chip>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Rates Applied ───────────────────────────────────────────────── -->
+    <template v-if="ratesUsed && ratesUsed.length > 0">
+      <v-divider class="my-3" />
+      <div class="bd-section-label">Rates Applied</div>
+      <v-simple-table dense class="bd-rates-table">
+        <template #default>
+          <thead>
+            <tr>
+              <th class="text-left">Category</th>
+              <th class="text-left">Rate</th>
+              <th class="text-left">Type</th>
+              <th class="text-left">Effective Period</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(rate, index) in ratesUsed"
+              :key="`rate-${rate.id}-${index}`"
+            >
+              <td>
+                <v-chip
+                  :color="getCategoryColor(getRateCategoryCode(rate))"
+                  text-color="white"
+                  small
+                >
+                  <v-icon
+                    left
+                    small
                   >
-                    <v-col cols="8">
-                      <div class="text-body-2">
-                        <strong>{{ formatCostCategory(category) }}</strong>
-                        <br>
-                        <span class="text-caption grey--text">
-                          {{ getChargeDescription(category) }}
-                        </span>
-                      </div>
-                    </v-col>
-                    <v-col cols="4" class="text-right">
-                      <div class="text-h6">
-                        {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-                      </div>
-                    </v-col>
-                  </v-row>
-                </template>
+                    {{ getCategoryIcon(getRateCategoryCode(rate)) }}
+                  </v-icon>
+                  {{ formatCostCategory(getRateCategoryCode(rate)) }}
+                </v-chip>
+              </td>
+              <td>{{ formatRate(rate) }}</td>
+              <td>{{ rate.rateType }}</td>
+              <td>{{ formatEffectivePeriod(rate) }}</td>
+            </tr>
+          </tbody>
+        </template>
+      </v-simple-table>
+    </template>
 
-                <v-divider class="mb-3" />
-
-                <!-- Subtotal -->
-                <v-row class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-subtitle-1"><strong>Subtotal (Base Charges)</strong></div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <!-- eslint-disable-next-line max-len -->
-                    <div class="text-h6 primary--text"><strong>{{ formattedSubtotal }} {{ $currencySymbol }}</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-
-                <!-- Regulatory Charges Section -->
-                <template v-if="hasRegulatoryCharges">
-                  <div class="text-subtitle-1 mb-3">Regulatory Charges</div>
-                  <template v-for="(value, category) in billData.calculatedCharges">
-                    <v-row
-                      v-if="category
-                        && category !== 'totalCalculated'
-                        && typeof value === 'number'
-                        && typeof category === 'string'
-                        && !isHiddenCharge(category)
-                        && isRegulatoryCharge(category)"
-                      :key="`reg-${category}`"
-                      class="mb-2"
-                    >
-                      <v-col cols="8">
-                        <div class="text-body-2">
-                          <strong>{{ formatCostCategory(category) }}</strong>
-                          <br>
-                          <span class="text-caption grey--text">
-                            {{ getChargeDescription(category) }}
-                          </span>
-                        </div>
-                      </v-col>
-                      <v-col cols="4" class="text-right">
-                        <div class="text-h6">
-                          {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-                        </div>
-                      </v-col>
-                    </v-row>
-                  </template>
-
-                  <v-divider class="mb-3" />
-                </template>
-
-                <!-- eslint-disable-next-line max-len -->
-                <v-row v-if="shouldUseBillingUnitCost && billingUnitCostValue > 0" class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-subtitle-1"><strong>Unit Cost for Billing</strong></div>
-                    <div v-if="shouldUseBillingUnitCost" class="text-caption grey--text">
-                      Unit cost used for final bill calculation
-                    </div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <div class="text-h6 info--text">
-                      <strong>{{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-
-                <!-- Total Calculated -->
-                <v-row class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-h6"><strong>Total Calculated Amount</strong></div>
-                    <div v-if="shouldUseBillingUnitCost" class="text-caption grey--text">
-                      {{ totalCalculationNote }}
-                    </div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <div class="text-h5 success--text">
-                      <strong>{{ formattedTotalCalculated }} {{ $currencySymbol }}</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-              </div>
-
-              <!-- Actual vs Calculated Comparison -->
-              <v-row v-if="billData.actualBillAmount > 0">
-                <v-col cols="12">
-                  <v-card
-                    outlined
-                    class="mt-3 comparison-card"
-                    :class="`comparison-card--${varianceColor}`"
-                  >
-                    <v-card-title class="subtitle-2 pb-2">
-                      <v-icon left small>mdi-compare</v-icon>
-                      Actual vs Calculated Comparison
-                      <v-spacer />
-                      <v-chip
-                        small
-                        :color="varianceColor"
-                        text-color="white"
-                        class="font-weight-medium"
-                      >
-                        <v-icon left x-small>{{ varianceIcon }}</v-icon>
-                        {{ variancePercentage }}% {{ varianceDirection }}
-                      </v-chip>
-                    </v-card-title>
-
-                    <v-divider />
-
-                    <v-card-text class="pt-3">
-                      <v-row align="center">
-                        <v-col cols="12" md="4">
-                          <div class="text-caption text-uppercase
-                            grey--text font-weight-medium mb-1">
-                            Calculated Amount
-                          </div>
-                          <div class="text-h6 font-weight-bold">
-                            {{ formattedTotalCalculated }}
-                            <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
-                          </div>
-                        </v-col>
-
-                        <v-col cols="12" md="4">
-                          <div class="text-caption text-uppercase
-                            grey--text font-weight-medium mb-1">
-                            Actual Amount
-                          </div>
-                          <div class="text-h6 font-weight-bold">
-                            {{ formattedActualAmount }}
-                            <span class="text-body-2 grey--text">{{ $currencySymbol }}</span>
-                          </div>
-                        </v-col>
-
-                        <v-col cols="12" md="4">
-                          <div class="text-caption text-uppercase
-                            grey--text font-weight-medium mb-1">
-                            Variance
-                          </div>
-                          <div
-                            class="text-h6 font-weight-bold d-flex align-center"
-                            :class="varianceTextColor"
-                          >
-                            <v-icon
-                              left
-                              small
-                              :color="varianceIconColor"
-                            >
-                              {{ varianceIcon }}
-                            </v-icon>
-                            {{ formattedVariance }}
-                            <span class="text-body-2 ml-1">{{ $currencySymbol }}</span>
-                          </div>
-                        </v-col>
-                      </v-row>
-                    </v-card-text>
-                  </v-card>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Rates Used -->
-      <v-row v-if="ratesUsed && ratesUsed.length > 0">
-        <v-col cols="12">
-          <v-card outlined>
-            <v-card-title class="subtitle-1">
-              <v-icon left>mdi-table</v-icon>
-              Rates Applied
-            </v-card-title>
-
-            <v-card-text>
-              <v-simple-table dense>
-                <template #default>
-                  <thead>
-                    <tr>
-                      <th>Cost Category</th>
-                      <th>Rate</th>
-                      <th>Type</th>
-                      <th>Effective Period</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(rate, index) in ratesUsed" :key="`rate-${rate.id}-${index}`">
-                      <td>{{ formatCostCategory(rate.costCategory) }}</td>
-                      <td>{{ formatRate(rate) }}</td>
-                      <td>{{ rate.rateType }}</td>
-                      <td>{{ formatEffectivePeriod(rate) }}</td>
-                    </tr>
-                  </tbody>
-                </template>
-              </v-simple-table>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-card-text>
-  </v-card>
+  </div>
 </template>
 
 <script>
@@ -612,9 +523,17 @@ export default {
 
     getTimeOfUseUnitRateValue({
       rate = null,
+      units = 0,
+      calculatedCharge = 0,
     } = {}) {
       const currentRate = parseFloat(rate?.rate);
-      return Number.isNaN(currentRate) ? 0 : currentRate;
+      if (!Number.isNaN(currentRate) && currentRate > 0) {
+        return currentRate;
+      }
+
+      const unitValue = parseFloat(units) || 0;
+      const chargeValue = parseFloat(calculatedCharge) || 0;
+      return unitValue > 0 && chargeValue > 0 ? chargeValue / unitValue : 0;
     },
 
     getTimeOfUseDemandKwValue({
@@ -1106,29 +1025,169 @@ export default {
 </script>
 
 <style scoped>
-.v-simple-table th {
-  font-weight: 600 !important;
+/* ── Wrapper ─────────────────────────────────────────────────────────── */
+.breakdown-wrap {
+  padding: 16px;
 }
 
-.v-card--outlined {
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+/* ── Section labels ──────────────────────────────────────────────────── */
+.bd-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 8px;
 }
 
-/* Comparison card: white background with colored left border accent */
-.comparison-card {
-  border-left-width: 4px !important;
-  background-color: #ffffff !important;
+/* ── Period / consumption meta grid ─────────────────────────────────── */
+.bd-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
 
-.comparison-card--success {
-  border-left-color: #4caf50 !important;
+.bd-meta-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
 }
 
-.comparison-card--warning {
-  border-left-color: #ff9800 !important;
+.bd-meta-key {
+  font-size: 0.72rem;
+  opacity: 0.55;
+  line-height: 1.3;
 }
 
-.comparison-card--error {
-  border-left-color: #f44336 !important;
+.bd-meta-val {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
+
+/* ── Charge rows ─────────────────────────────────────────────────────── */
+.bd-charge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.bd-charge-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+  font-size: 0.875rem;
+}
+
+.bd-charge-desc {
+  font-size: 0.72rem;
+  opacity: 0.55;
+  margin-top: 1px;
+}
+
+.bd-charge-amount {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.bd-unit-cost-row {
+  background: rgba(var(--v-info-base), 0.04);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-top: 4px;
+}
+
+/* ── Subtotal row ────────────────────────────────────────────────────── */
+.bd-subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0 4px;
+  font-size: 0.875rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  margin-top: 4px;
+}
+
+/* ── Total row ───────────────────────────────────────────────────────── */
+.bd-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 0 8px;
+  margin-top: 4px;
+  border-top: 2px solid rgba(0, 0, 0, 0.12);
+}
+
+.bd-total-amount {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+/* ── Variance row ────────────────────────────────────────────────────── */
+.bd-variance-row {
+  display: flex;
+  gap: 0;
+  margin-top: 12px;
+  border-radius: 6px;
+  border-left: 4px solid transparent;
+  overflow: hidden;
+}
+
+.bd-variance-row--success { border-left-color: #4caf50; }
+.bd-variance-row--warning { border-left-color: #ff9800; }
+.bd-variance-row--error   { border-left-color: #f44336; }
+
+.bd-variance-cell {
+  flex: 1;
+  padding: 10px 12px;
+  border-right: 1px solid rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+}
+
+.bd-variance-cell:last-child {
+  border-right: none;
+}
+
+.bd-variance-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.5;
+  margin-bottom: 3px;
+}
+
+.bd-variance-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bd-variance-currency {
+  font-size: 0.72rem;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+/* ── Rates table ─────────────────────────────────────────────────────── */
+.bd-rates-table {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.bd-rates-table th {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  opacity: 0.6;
+}
+
+.bd-rates-table td {
+  font-size: 0.82rem !important;
+}
+
 </style>

@@ -9,177 +9,23 @@
       <!-- Save Confirmation -->
       <v-row v-if="!saved">
         <v-col cols="12">
+          <!-- Compact validation indicator -->
           <v-alert
-            type="info"
+            :type="isValidForSave ? 'success' : 'warning'"
             outlined
-            class="mb-4"
+            dense
           >
-            <div class="text-subtitle-2">{{ editMode ? 'Ready to Update' : 'Ready to Save' }}</div>
-            <div>Review the billing information below and click
-              "{{ editMode ? 'Update Billing Record' : 'Save Billing Record' }}"
-              to persist the data.</div>
+            <span v-if="isValidForSave">
+              <v-icon left small>mdi-check-circle</v-icon>
+              All data validated — ready to save.
+            </span>
+            <span v-else>
+              <v-icon left small>mdi-alert-circle</v-icon>
+              {{ firstInvalidMessage }}
+            </span>
           </v-alert>
-
-          <!-- Bill Summary for Confirmation -->
-          <v-card outlined class="mb-4">
-            <v-card-title class="subtitle-1">
-              <v-icon left>mdi-clipboard-check</v-icon>
-              Billing Record Summary
-            </v-card-title>
-
-            <v-card-text>
-              <v-row>
-                <v-col cols="12" md="6">
-                  <v-list dense>
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="primary">mdi-calendar-range</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Billing Period</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedBillingPeriod }}</v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="success">mdi-lightning-bolt</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Total Consumption</v-list-item-title>
-                        <v-list-item-subtitle>
-                          {{ formattedTotalConsumption }} kWh
-                        </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="info">mdi-flash</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>kVA Demand</v-list-item-title>
-                        <v-list-item-subtitle>{{ formattedKvaDemand }} kVA</v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item v-if="showsManualKvaDemandCharges">
-                      <v-list-item-icon>
-                        <v-icon color="success">mdi-currency-usd</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>kVA Demand Charges</v-list-item-title>
-                        <v-list-item-subtitle>
-                          {{ formattedKvaDemandCharges }}
-                          {{ $currencySymbol }}
-                        </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-col>
-
-                <v-col cols="12" md="6">
-                  <v-list dense>
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="primary">mdi-calculator</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Calculated Amount</v-list-item-title>
-                        <v-list-item-subtitle>
-                          {{ formattedCalculatedAmount }}
-                          {{ $currencySymbol }}
-                          </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="info">mdi-calculator-variant</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content v-if="shouldUseBillingUnitCost">
-                        <v-list-item-title>Unit Cost for Billing</v-list-item-title>
-                        <v-list-item-subtitle>
-                          {{ formattedUnitCostForBilling }}
-                          {{  $currencySymbol }}/kWh
-                        </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item v-if="!shouldUseBillingUnitCost">
-                      <v-list-item-icon>
-                        <v-icon color="info">mdi-calculator-variant</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Billing Method</v-list-item-title>
-                        <v-list-item-subtitle>Charge breakdown total</v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon color="secondary">mdi-receipt</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Actual Amount</v-list-item-title>
-                        <v-list-item-subtitle>
-                          {{ formattedActualAmount }}
-                          {{ $currencySymbol }}
-                        </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                    <v-list-item>
-                      <v-list-item-icon>
-                        <v-icon :color="varianceIconColor">{{ varianceIcon }}</v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>Variance</v-list-item-title>
-                        <v-list-item-subtitle :class="varianceTextColor">
-                          {{ formattedVariance }}
-                          {{ $currencySymbol }}
-                          ({{ variancePercentage }}%)
-                        </v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-
-          <!-- Data Validation Status -->
-          <v-row>
-            <v-col cols="12">
-              <v-card outlined :color="validationStatusColor">
-                <v-card-title class="subtitle-2">
-                  <v-icon left :color="validationStatusIconColor">
-                    {{ validationStatusIcon }}
-                  </v-icon>
-                  Data Validation Status
-                </v-card-title>
-
-                <v-card-text>
-                  <v-list dense>
-                    <v-list-item v-for="validation in validationResults" :key="validation.field">
-                      <v-list-item-icon>
-                        <v-icon :color="validation.isValid ? 'success' : 'error'">
-                          {{ validation.isValid ? 'mdi-check-circle' : 'mdi-alert-circle' }}
-                        </v-icon>
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title>{{ validation.field }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ validation.message }}</v-list-item-subtitle>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-card-text>
-              </v-card>
-            </v-col>
-          </v-row>
         </v-col>
       </v-row>
-
-      <!-- Success Message -->
       <v-row v-if="saved">
         <v-col cols="12">
           <v-alert
@@ -586,6 +432,11 @@ export default {
 
     isValidForSave() {
       return this.validationResults.every((result) => result.isValid);
+    },
+
+    firstInvalidMessage() {
+      const failed = this.validationResults.find((r) => !r.isValid);
+      return failed ? `${failed.field}: ${failed.message}` : '';
     },
 
     validationStatusColor() {

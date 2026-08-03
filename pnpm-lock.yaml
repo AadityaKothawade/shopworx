@@ -71,6 +71,9 @@ importers:
       '@shopworx/assets':
         specifier: workspace:^
         version: link:../assets
+      '@shopworx/billing-app':
+        specifier: workspace:^
+        version: link:../infinity-modules/billing-app
       '@shopworx/bottleneck-machine-tv-dashboard':
         specifier: workspace:^
         version: link:../dashboards/bottleneck-machine-tv-dashboard
@@ -144,7 +147,7 @@ importers:
         specifier: workspace:^
         version: link:../services
       '@shopworx/single-machine-dashboard':
-        specifier: ^4.6.17
+        specifier: workspace:^
         version: link:../dashboards/single-machine-dashboard
       '@shopworx/sop-dashboard':
         specifier: workspace:^
@@ -1565,9 +1568,6 @@ importers:
       '@shopworx/assets':
         specifier: workspace:^
         version: link:../assets
-      '@shopworx/billing-app':
-        specifier: ^4.6.17
-        version: link:../infinity-modules/billing-app
       '@shopworx/bottleneck-machine-dashboard':
         specifier: workspace:^
         version: link:../infinity-modules/bottleneck-machine-dashboard
