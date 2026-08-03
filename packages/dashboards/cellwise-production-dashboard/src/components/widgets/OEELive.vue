@@ -59,7 +59,6 @@ export default {
   watch: {
     '$route.query.selectedcell': {
       async handler() {
-        console.log('OEELive Cell selection changed, refetching data for cell:', this.cellname);
         if (!this.dataFromJSON) {
           await this.fetchData();
         } else if (this.dummydata) {
@@ -181,7 +180,6 @@ export default {
           this.setOptions([]);
         }
       } catch (e) {
-        console.error('OEELive Fetch Error:', e);
         this.setOptions([]);
       } finally {
         this.loading = false;

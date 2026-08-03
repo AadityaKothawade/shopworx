@@ -68,6 +68,9 @@ export default {
       options: {
         chart: {
           type: 'column',
+          style: {
+            fontFamily: 'Poppins, "Open Sans", sans-serif',
+          },
         },
         title: {
           text: '',
@@ -136,12 +139,14 @@ export default {
         style: {
           color: '#FFFFFF',
           fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         },
       };
       const ylables = {
         style: {
           color: '#FFFFFF',
           fontSize: lablesize,
+          fontFamily: 'Poppins, "Open Sans", sans-serif',
         },
       };
       this.options.xAxis.labels = xlabels;

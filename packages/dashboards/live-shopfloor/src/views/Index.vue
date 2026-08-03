@@ -123,7 +123,7 @@ export default {
   computed: {
     ...mapState('webApp', ['config', 'storageLocation']),
     ...mapState('shopfloor', [
-      'loading',
+      // 'loading',
       'selectedView',
       'selectedTheme',
       'machines',

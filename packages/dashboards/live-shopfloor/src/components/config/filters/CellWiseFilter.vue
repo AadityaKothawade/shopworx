@@ -13,39 +13,44 @@
   </div>
 </template>
 <script>
-import { mapState, mapMutations } from 'vuex';
+import { mapGetters, mapState, mapMutations } from 'vuex';
 
 const FIELD_NAME = 'machinecell';
 
 export default {
   name: 'CellWiseFilter',
-  data() {
-    return {
-      cell: '',
-    };
-  },
   computed: {
-    ...mapState('shopfloor', ['cells', 'selectedCells']),
+    ...mapState('shopfloor', ['cells']),
+    ...mapGetters('webApp', ['filters']),
+    cell: {
+      get() {
+        const cellFilter = this.filters && this.filters[FIELD_NAME];
+        return cellFilter ? cellFilter.value : null;
+      },
+      set(val) {
+        this.setCellFilter(val);
+      },
+    },
     queries() {
       return this.$route.query;
     },
   },
-  watch: {
-    cell: {
-      deep: true,
-      handler(val) {
-        this.setFilter({
-          field: FIELD_NAME,
-          value: {
-            value: val,
-            operation: 'eq',
-          },
-        });
-      },
-    },
+  created() {
+    this.setSelectedCell(this.cell);
   },
   methods: {
     ...mapMutations('webApp', ['setFilter']),
+    ...mapMutations('shopfloor', ['setSelectedCell']),
+    setCellFilter(val) {
+      this.setSelectedCell(val || null);
+      this.setFilter({
+        field: FIELD_NAME,
+        value: {
+          value: val || null,
+          operation: 'eq',
+        },
+      });
+    },
   },
 };
 </script>

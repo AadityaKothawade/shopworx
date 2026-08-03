@@ -313,6 +313,20 @@ export default ({
       return false;
     },
 
+    fetchColors: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'colors',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchParts: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -326,6 +340,23 @@ export default ({
         return true;
       }
       return false;
+    },
+
+    fetchPartMatrixData: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'partmatrix',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records.map((matrix) => ({
+          ...matrix,
+          equipmentname: matrix.moldname || matrix.toolname || '-',
+        }));
+      }
+      return [];
     },
 
     fetchShifts: async ({ commit, dispatch }) => {
@@ -784,6 +815,26 @@ export default ({
       }
       return tags;
     },
+
+    planSelectorMode: (_, { planningSchema }) => {
+      const defaultMode = 'modelVariantCustomerLine';
+      if (planningSchema && planningSchema.length) {
+        const schemaWithSelectorMode = planningSchema.find(
+          (schema) => schema.planSelectorMode || schema.planSelectionMode,
+        );
+        if (schemaWithSelectorMode) {
+          return schemaWithSelectorMode.planSelectorMode
+            || schemaWithSelectorMode.planSelectionMode;
+        }
+      }
+      return defaultMode;
+    },
+
+    isLinePartMoldCustomerMode: (_, { planSelectorMode }) => (
+      planSelectorMode === 'linePartMoldCustomer'
+    ),
+
+    isPlanImportEnabled: () => true,
 
     machineList: ({ machines }) => {
       let machineList = [];
