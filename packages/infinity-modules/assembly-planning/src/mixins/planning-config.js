@@ -86,7 +86,12 @@ export const fetchMachineRecords = async (store) => {
   return records || [];
 };
 
-export const buildPlanMachineDetails = ({ selectedMatrix, machines, lineName }) => {
+export const buildPlanMachineDetails = ({
+  selectedMatrix,
+  machines,
+  lineName,
+  assetId = null,
+}) => {
   if (!selectedMatrix || !selectedMatrix.length) {
     return [];
   }
@@ -94,22 +99,27 @@ export const buildPlanMachineDetails = ({ selectedMatrix, machines, lineName }) 
   const [defaultMatrix] = selectedMatrix;
   const selectedAssetId = getAssetId(defaultMatrix);
   const lineMachines = getUniqueRecords(
-    (machines || []).filter((machine) => {
-      if (machine.linename !== lineName) {
-        return false;
-      }
-
-      const machineAssetId = getAssetId(machine);
-      if (selectedAssetId === null || machineAssetId === null) {
-        return true;
-      }
-
-      return String(machineAssetId) === String(selectedAssetId);
-    }),
+    (machines || []).filter((machine) => machine.linename === lineName),
     'machinename',
   ).sort((left, right) => left.machinename.localeCompare(right.machinename));
 
-  if (!lineMachines.length) {
+  const machineAssetIds = [...new Set(
+    lineMachines
+      .map((machine) => getAssetId(machine))
+      .filter((value) => value !== null && value !== undefined && value !== ''),
+  )];
+  const effectiveAssetId = assetId
+    || (machineAssetIds.length === 1 ? machineAssetIds[0] : null)
+    || selectedAssetId;
+  const filteredMachines = effectiveAssetId === null
+    ? lineMachines
+    : lineMachines.filter((machine) => {
+      const machineAssetId = getAssetId(machine);
+      return machineAssetId !== null
+        && String(machineAssetId) === String(effectiveAssetId);
+    });
+
+  if (!filteredMachines.length) {
     return selectedMatrix.map((matrix) => createMachineDetail(matrix));
   }
 
@@ -119,7 +129,7 @@ export const buildPlanMachineDetails = ({ selectedMatrix, machines, lineName }) 
       .map((matrix) => [matrix.machinename, matrix]),
   );
 
-  return lineMachines.map((machine) => {
+  return filteredMachines.map((machine) => {
     const machineMatrix = matrixByMachine.get(machine.machinename) || defaultMatrix;
     return createMachineDetail({
       machinename: machine.machinename,
@@ -138,6 +148,10 @@ export default {
     },
     isLinePartMoldCustomerMode() {
       return this.planSelectorMode === LINE_PART_MOLD_CUSTOMER_MODE;
+    },
+    isShowColor() {
+      const planningSchema = getPlanningSchema(this.$store);
+      return planningSchema.some((schema) => schema.isShowColor);
     },
     isPlanImportEnabled() {
       return true;

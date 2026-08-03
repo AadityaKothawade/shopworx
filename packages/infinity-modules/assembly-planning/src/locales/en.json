@@ -149,6 +149,7 @@
     "delayTime": "Delay time",
     "activeCavity": "Active cavity",
     "strokes": "Strokes per part",
+    "color": "Color",
     "purgedShots": "Purged quantity",
     "purgedRuntime": "Purged runtime",
     "quantity": "Quantity",

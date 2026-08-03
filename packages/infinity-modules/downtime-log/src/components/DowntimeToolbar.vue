@@ -13,7 +13,7 @@
         <span class="title">
           <span v-if="filterCount">
             {{ $t('downtime.records', {
-              current: filterCount,
+              current: currentCount,
               total: downtimeCount
             }) }}
             <span v-if="$vuetify.breakpoint.smAndUp">|</span>
@@ -60,6 +60,7 @@ export default {
       'selectedDowntimes',
       'toggleSelection',
       'downtimeCount',
+      'filteredDowntimeCount',
     ]),
     ...mapGetters('webApp', ['filters', 'filteredRecords']),
     ...mapGetters('helper', ['locale']),
@@ -96,6 +97,11 @@ export default {
     filterCount() {
       const downtime = this.filteredRecords(this.downtimeList);
       return downtime.length;
+    },
+    currentCount() {
+      return this.filteredDowntimeCount === null
+        ? this.filterCount
+        : this.filteredDowntimeCount;
     },
   },
   methods: {
