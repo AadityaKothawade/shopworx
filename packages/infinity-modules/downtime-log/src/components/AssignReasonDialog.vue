@@ -165,6 +165,27 @@ export default {
   methods: {
     ...mapMutations('downtimeLog', ['setSelectedDowntimes', 'setToggleSelection']),
     ...mapActions('downtimeLog', ['updateReason']),
+    getPlannedValue(reason) {
+      if (!reason) {
+        return null;
+      }
+
+      const plannedField = [
+        'isPlanned',
+      ].find((key) => reason[key] !== undefined && reason[key] !== null);
+
+      if (!plannedField) {
+        return null;
+      }
+
+      const plannedValue = reason[plannedField];
+
+      if (typeof plannedValue === 'boolean') {
+        return plannedValue;
+      }
+
+      return String(plannedValue).trim().toLowerCase() === 'true';
+    },
     duration(value) {
       const d = value;
       const h = Math.floor(d / 3600);
@@ -189,6 +210,13 @@ export default {
         category: this.selectedReason.category,
         department: this.selectedReason.department,
       };
+
+      const isPlanned = this.getPlannedValue(this.selectedReason);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
       this.selectedDowntimes.forEach(async (item) => {
         await this.updateReason({
           // eslint-disable-next-line

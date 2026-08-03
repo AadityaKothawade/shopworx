@@ -127,6 +127,12 @@ export default {
           payload = {
             reasonname, reasoncode, category, department,
           };
+
+          const isPlanned = this.getPlannedValue(val);
+
+          if (isPlanned !== null) {
+            payload.isPlanned = isPlanned;
+          }
         }
 
         const records = Array.isArray(this.downtime.groupRecords)
@@ -152,6 +158,27 @@ export default {
 
   methods: {
     ...mapActions('downtimeLog', ['updateReason']),
+    getPlannedValue(reason) {
+      if (!reason) {
+        return null;
+      }
+
+      const plannedField = [
+        'isPlanned',
+      ].find((key) => reason[key] !== undefined && reason[key] !== null);
+
+      if (!plannedField) {
+        return null;
+      }
+
+      const plannedValue = reason[plannedField];
+
+      if (typeof plannedValue === 'boolean') {
+        return plannedValue;
+      }
+
+      return String(plannedValue).trim().toLowerCase() === 'true';
+    },
   },
 };
 </script>
