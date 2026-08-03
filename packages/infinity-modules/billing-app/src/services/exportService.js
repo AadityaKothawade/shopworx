@@ -5,7 +5,6 @@
 /* eslint-disable max-classes-per-file */
 
 import appConfig from '../config/appConfig';
-import { getChargeLabel } from '../utils/chargeMaster';
 
 export class ExportService {
   /**
@@ -461,11 +460,6 @@ export class ExportService {
    */
   static formatCostCategory(category) {
     if (!category) return 'Unknown Category';
-
-    const label = getChargeLabel(category);
-    if (label && label !== category) {
-      return label;
-    }
 
     // Convert snake_case or UPPER_CASE to Title Case
     return category

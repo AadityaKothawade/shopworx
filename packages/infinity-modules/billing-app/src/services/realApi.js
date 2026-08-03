@@ -728,6 +728,7 @@ export class RealBillingAppConfigService {
   static async saveConfig(config) {
     const data = {
       ...this.transformToAPI(config),
+      assetid: 0,
       updated_at: DateUtils.now(),
     };
 

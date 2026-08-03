@@ -5,7 +5,7 @@ import {
   BILLING_ELEMENT_NAMES,
   getTagSyncPayload,
 } from './onboarding/billingElements';
-import { BillingAppConfigService } from './services';
+import { BillingAppConfigService, CostCategoriesService } from './services';
 
 export default ({
   namespaced: true,
@@ -16,6 +16,10 @@ export default ({
     unavailableElements: [],
     onboarded: false,
     appConfigLoaded: false,
+    billingAppConfig: null,
+    costCategories: [],
+    costCategoriesLoading: false,
+    costCategoriesError: null,
     loading: false,
     error: false,
   },
@@ -26,6 +30,10 @@ export default ({
     setUnavailableElements: set('unavailableElements'),
     setOnboarded: set('onboarded'),
     setAppConfigLoaded: set('appConfigLoaded'),
+    setBillingAppConfig: set('billingAppConfig'),
+    setCostCategories: set('costCategories'),
+    setCostCategoriesLoading: set('costCategoriesLoading'),
+    setCostCategoriesError: set('costCategoriesError'),
     setLoading: set('loading'),
     setError: set('error'),
   },
@@ -106,6 +114,7 @@ export default ({
 
         if (billingConfig) {
           appConfig.setBillingAppConfig(billingConfig);
+          commit('setBillingAppConfig', billingConfig);
         }
 
         commit('setAppConfigLoaded', true);
@@ -114,6 +123,34 @@ export default ({
         console.warn('[BillingApp] Failed loading billing app config:', error);
         commit('setAppConfigLoaded', false);
         return null;
+      }
+    },
+
+    saveBillingAppConfig: async ({ commit }, config) => {
+      const savedConfig = await BillingAppConfigService.saveConfig(config);
+
+      if (savedConfig) {
+        appConfig.setBillingAppConfig(savedConfig);
+        commit('setBillingAppConfig', savedConfig);
+      }
+
+      return savedConfig;
+    },
+
+    fetchCostCategories: async ({ commit }) => {
+      commit('setCostCategoriesLoading', true);
+      commit('setCostCategoriesError', null);
+
+      try {
+        const categories = await CostCategoriesService.getAllCategories();
+        commit('setCostCategories', categories || []);
+        return categories || [];
+      } catch (error) {
+        commit('setCostCategoriesError', error.message);
+        commit('setCostCategories', []);
+        throw error;
+      } finally {
+        commit('setCostCategoriesLoading', false);
       }
     },
 
@@ -182,5 +219,14 @@ export default ({
 
       return success;
     },
+  },
+
+  getters: {
+    billingAppConfig: (moduleState) => moduleState.billingAppConfig,
+    allCostCategories: (moduleState) => moduleState.costCategories,
+    activeCostCategories: (moduleState) => moduleState.costCategories
+      .filter((category) => category.is_active),
+    costCategoriesLoading: (moduleState) => moduleState.costCategoriesLoading,
+    costCategoriesError: (moduleState) => moduleState.costCategoriesError,
   },
 });
