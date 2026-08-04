@@ -159,25 +159,33 @@ export default {
   methods: {
     ...mapActions('downtimeLog', ['updateReason']),
     getPlannedValue(reason) {
-      if (!reason) {
+      if (!reason || !reason.reasoncode || !reason.reasonname || !reason.department) {
         return null;
       }
 
-      const plannedField = [
-        'isPlanned',
-      ].find((key) => reason[key] !== undefined && reason[key] !== null);
+      const reasonCode = String(reason.reasoncode).trim().toLowerCase();
+      const reasonName = String(reason.reasonname).trim().toLowerCase();
+      const department = String(reason.department).trim().toLowerCase();
 
-      if (!plannedField) {
+      const matchedReason = this.downtimeReasons.find((item) => (
+        String(item.reasoncode || '').trim().toLowerCase() === reasonCode
+        && String(item.reasonname || '').trim().toLowerCase() === reasonName
+        && String(item.department || '').trim().toLowerCase() === department
+      ));
+
+      if (
+        !matchedReason
+        || matchedReason.isPlanned === undefined
+        || matchedReason.isPlanned === null
+      ) {
         return null;
       }
 
-      const plannedValue = reason[plannedField];
-
-      if (typeof plannedValue === 'boolean') {
-        return plannedValue;
+      if (typeof matchedReason.isPlanned === 'boolean') {
+        return matchedReason.isPlanned;
       }
 
-      return String(plannedValue).trim().toLowerCase() === 'true';
+      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
     },
   },
 };
