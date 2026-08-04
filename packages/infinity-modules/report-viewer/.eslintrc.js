@@ -16,7 +16,6 @@ module.exports = {
     'import/no-unresolved': 'off',
     'no-underscore-dangle': 'off',
     'import/extensions': 'off',
-    'import/no-extraneous-dependencies': 'off',
     'no-param-reassign': 'off',
     'vue/valid-v-slot': 'off',
     'vue/no-mutating-props': 'off',
