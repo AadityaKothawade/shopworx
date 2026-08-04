@@ -2,7 +2,7 @@
 <div>
    <!-- Fullscreen Chart Dialog -->
   <v-dialog v-model="chartFullscreen" fullscreen hide-overlay transition="dialog-bottom-transition">
-    <v-card>
+    <v-card :dark="isDark">
       <v-card-title class="primary white--text d-flex align-center">
         <span>Chart - Full Screen</span>
         <v-spacer />
@@ -448,16 +448,18 @@ export default {
         const container = document.getElementById('chart-fullscreen');
         if (container) {
           container.innerHTML = '';
+          const themeOverrides = {
+            common: {
+              background: { visible: false },
+              title: { enabled: false },
+              legend: { enabled: true },
+            },
+          };
           if (this.gridColumnApi.isPivotMode()) {
             this.gridApi.createPivotChart({
               chartType: 'groupedColumn',
               chartContainer: container,
-              chartThemeOverrides: {
-                common: {
-                  title: { enabled: false },
-                  legend: { enabled: true },
-                },
-              },
+              chartThemeOverrides: themeOverrides,
             });
           } else {
             this.gridApi.createRangeChart({
@@ -465,12 +467,7 @@ export default {
               cellRange: { columns: this.columnDefs.map((c) => c.field) },
               aggFunc: this.aggFunc,
               chartContainer: container,
-              chartThemeOverrides: {
-                common: {
-                  title: { enabled: false },
-                  legend: { enabled: true },
-                },
-              },
+              chartThemeOverrides: themeOverrides,
             });
           }
         }
@@ -500,6 +497,14 @@ export default {
                   label: {
                     color: this.onThemeChangeColor,
                   },
+                },
+              },
+              axes: {
+                category: {
+                  label: { color: this.onThemeChangeColor },
+                },
+                number: {
+                  label: { color: this.onThemeChangeColor },
                 },
               },
             },
