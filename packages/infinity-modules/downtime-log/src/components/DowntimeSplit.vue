@@ -179,6 +179,7 @@
 
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'DowntimeSplit',
@@ -640,36 +641,6 @@ export default {
       );
     },
 
-    getPlannedValue(reason) {
-      if (!reason || !reason.reasoncode || !reason.reasonname || !reason.department) {
-        return null;
-      }
-
-      const reasonCode = String(reason.reasoncode).trim().toLowerCase();
-      const reasonName = String(reason.reasonname).trim().toLowerCase();
-      const department = String(reason.department).trim().toLowerCase();
-
-      const matchedReason = this.downtimeReasons.find((item) => (
-        String(item.reasoncode || '').trim().toLowerCase() === reasonCode
-        && String(item.reasonname || '').trim().toLowerCase() === reasonName
-        && String(item.department || '').trim().toLowerCase() === department
-      ));
-
-      if (
-        !matchedReason
-        || matchedReason.isPlanned === undefined
-        || matchedReason.isPlanned === null
-      ) {
-        return null;
-      }
-
-      if (typeof matchedReason.isPlanned === 'boolean') {
-        return matchedReason.isPlanned;
-      }
-
-      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
-    },
-
     createPayload(segment, downtimeCopy) {
       if (!segment.selectedReason) {
         return null;
@@ -698,7 +669,7 @@ export default {
         timestamp: segment.start,
       };
 
-      const isPlanned = this.getPlannedValue(segment.selectedReason);
+      const isPlanned = getPlannedValue(segment.selectedReason, this.downtimeReasons);
 
       if (isPlanned !== null) {
         payload.isPlanned = isPlanned;

@@ -104,6 +104,7 @@
 </template>
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'AssignReasonDialog',
@@ -165,35 +166,6 @@ export default {
   methods: {
     ...mapMutations('downtimeLog', ['setSelectedDowntimes', 'setToggleSelection']),
     ...mapActions('downtimeLog', ['updateReason']),
-    getPlannedValue(reason) {
-      if (!reason || !reason.reasoncode || !reason.reasonname || !reason.department) {
-        return null;
-      }
-
-      const reasonCode = String(reason.reasoncode).trim().toLowerCase();
-      const reasonName = String(reason.reasonname).trim().toLowerCase();
-      const department = String(reason.department).trim().toLowerCase();
-
-      const matchedReason = this.downtimeReasons.find((item) => (
-        String(item.reasoncode || '').trim().toLowerCase() === reasonCode
-        && String(item.reasonname || '').trim().toLowerCase() === reasonName
-        && String(item.department || '').trim().toLowerCase() === department
-      ));
-
-      if (
-        !matchedReason
-        || matchedReason.isPlanned === undefined
-        || matchedReason.isPlanned === null
-      ) {
-        return null;
-      }
-
-      if (typeof matchedReason.isPlanned === 'boolean') {
-        return matchedReason.isPlanned;
-      }
-
-      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
-    },
     duration(value) {
       const d = value;
       const h = Math.floor(d / 3600);
@@ -219,7 +191,7 @@ export default {
         department: this.selectedReason.department,
       };
 
-      const isPlanned = this.getPlannedValue(this.selectedReason);
+      const isPlanned = getPlannedValue(this.selectedReason, this.downtimeReasons);
 
       if (isPlanned !== null) {
         payload.isPlanned = isPlanned;

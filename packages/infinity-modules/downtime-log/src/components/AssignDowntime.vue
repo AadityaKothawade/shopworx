@@ -65,6 +65,7 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'AssignDowntime',
@@ -128,7 +129,7 @@ export default {
             reasonname, reasoncode, category, department,
           };
 
-          const isPlanned = this.getPlannedValue(val);
+          const isPlanned = getPlannedValue(val, this.downtimeReasons);
 
           if (isPlanned !== null) {
             payload.isPlanned = isPlanned;
@@ -158,35 +159,6 @@ export default {
 
   methods: {
     ...mapActions('downtimeLog', ['updateReason']),
-    getPlannedValue(reason) {
-      if (!reason || !reason.reasoncode || !reason.reasonname || !reason.department) {
-        return null;
-      }
-
-      const reasonCode = String(reason.reasoncode).trim().toLowerCase();
-      const reasonName = String(reason.reasonname).trim().toLowerCase();
-      const department = String(reason.department).trim().toLowerCase();
-
-      const matchedReason = this.downtimeReasons.find((item) => (
-        String(item.reasoncode || '').trim().toLowerCase() === reasonCode
-        && String(item.reasonname || '').trim().toLowerCase() === reasonName
-        && String(item.department || '').trim().toLowerCase() === department
-      ));
-
-      if (
-        !matchedReason
-        || matchedReason.isPlanned === undefined
-        || matchedReason.isPlanned === null
-      ) {
-        return null;
-      }
-
-      if (typeof matchedReason.isPlanned === 'boolean') {
-        return matchedReason.isPlanned;
-      }
-
-      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
-    },
   },
 };
 </script>
