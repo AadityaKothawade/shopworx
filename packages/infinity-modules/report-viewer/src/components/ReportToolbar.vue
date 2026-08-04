@@ -12,10 +12,22 @@
     <report-date-picker />
     <report-mappings />
     <report-chart-toggle />
+     <v-btn
+      small
+      outlined
+      color="primary"
+      class="text-none ml-2"
+      @click="$emit('fullscreen-chart')"
+      v-if="showChart"
+    >
+      <v-icon small left>mdi-fullscreen</v-icon>
+      Fullscreen
+    </v-btn>
   </v-toolbar>
 </template>
 
 <script>
+import { mapState } from 'vuex';
 import ReportTitle from './toolbar/ReportTitle.vue';
 import ReportDatePicker from './toolbar/ReportDatePicker.vue';
 import ReportMappings from './toolbar/ReportMappings.vue';
@@ -28,6 +40,9 @@ export default {
     ReportDatePicker,
     ReportMappings,
     ReportChartToggle,
+  },
+  computed: {
+    ...mapState('reports', ['showChart']),
   },
 };
 </script>
