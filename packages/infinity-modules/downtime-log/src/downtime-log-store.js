@@ -1,6 +1,23 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
+const getReasonIsPlanned = (reason) => {
+  const plannedKey = Object.keys(reason || {}).find((key) => {
+    const normalizedKey = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    return normalizedKey === 'isplanned' || normalizedKey === 'isplaned';
+  });
+
+  if (!plannedKey || reason[plannedKey] === undefined || reason[plannedKey] === null) {
+    return null;
+  }
+
+  if (typeof reason[plannedKey] === 'boolean') {
+    return reason[plannedKey];
+  }
+
+  return String(reason[plannedKey]).trim().toLowerCase() === 'true';
+};
+
 export default ({
   namespaced: true,
   state: {
@@ -162,7 +179,20 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setDowntimeReasons', records);
+        const downtimeReasons = records.map((record) => {
+          const isPlanned = getReasonIsPlanned(record);
+
+          if (isPlanned === null) {
+            return record;
+          }
+
+          return {
+            ...record,
+            isPlanned,
+          };
+        });
+
+        commit('setDowntimeReasons', downtimeReasons);
         return true;
       }
       return false;

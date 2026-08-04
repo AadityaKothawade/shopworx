@@ -65,9 +65,11 @@
 
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
-            <span v-if="getPlannedValue(item) !== null">
-              {{ getPlannedValue(item) }}
-            </span>
+            <v-icon
+              v-if="getPlannedValue(item) !== null"
+              v-text="'$downtime'"
+              color="accent"
+            ></v-icon>
             <template v-else>
               <v-icon
                 v-if="item.isBreak"

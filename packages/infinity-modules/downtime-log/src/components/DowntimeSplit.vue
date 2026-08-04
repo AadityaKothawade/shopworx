@@ -625,6 +625,7 @@ export default {
         'groupRecords',
         'groupRecordIds',
         'questions',
+        'isPlanned',
       ];
 
       return Object.keys(sourceRecord).reduce(
@@ -637,6 +638,36 @@ export default {
         },
         {},
       );
+    },
+
+    getPlannedValue(reason) {
+      if (!reason || !reason.reasoncode || !reason.reasonname || !reason.department) {
+        return null;
+      }
+
+      const reasonCode = String(reason.reasoncode).trim().toLowerCase();
+      const reasonName = String(reason.reasonname).trim().toLowerCase();
+      const department = String(reason.department).trim().toLowerCase();
+
+      const matchedReason = this.downtimeReasons.find((item) => (
+        String(item.reasoncode || '').trim().toLowerCase() === reasonCode
+        && String(item.reasonname || '').trim().toLowerCase() === reasonName
+        && String(item.department || '').trim().toLowerCase() === department
+      ));
+
+      if (
+        !matchedReason
+        || matchedReason.isPlanned === undefined
+        || matchedReason.isPlanned === null
+      ) {
+        return null;
+      }
+
+      if (typeof matchedReason.isPlanned === 'boolean') {
+        return matchedReason.isPlanned;
+      }
+
+      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
     },
 
     createPayload(segment, downtimeCopy) {
@@ -654,7 +685,7 @@ export default {
       const durationInMs = segment.end - segment.start;
       const durationInSeconds = Math.floor(durationInMs / 1000);
 
-      return {
+      const payload = {
         ...downtimeCopy,
         reasonname,
         reasoncode,
@@ -666,6 +697,14 @@ export default {
         downtimeduration: durationInSeconds,
         timestamp: segment.start,
       };
+
+      const isPlanned = this.getPlannedValue(segment.selectedReason);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
+      return payload;
     },
 
     normalizeRecordRange(record) {
