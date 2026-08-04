@@ -136,6 +136,9 @@ export default {
       rootGetters,
     }) {
       const dashboardState = rootState.singleMachineDashboard || {};
+      const productionstatus = dashboardState.productionStatus?.productionstatus
+        || dashboardState.productionstatus
+        || null;
       const cycleTimeConfig = getCycleTimeConfig(dashboardState.config);
       const stations = getProductionStations(dashboardState.config);
       const cycleMachineName = getCycleMachineName({
@@ -143,16 +146,22 @@ export default {
         cycleTimeConfig,
         stations,
       });
+      const cycleMachine = (dashboardState.machineData || []).find((machine) => (
+        machine.machinename === cycleMachineName
+      )) || dashboardState.machinedata || {};
+      const planid = dashboardState.inProgressData?.planid
+        || productionstatus?.planid
+        || dashboardState.machinedata?.planid;
 
-      if (!dashboardState.inProgressData) {
+      if (!planid) {
         commit('SET_CYCLETIME_DATA_ARRAY', []);
         return false;
       }
 
-      const { planid } = dashboardState.inProgressData;
       const startdate = rootGetters['singleMachineDashboard/shiftStartTimestamp'];
       const date = Number(moment(startdate).format('YYYYMMDD'));
-      const purgeQuery = typeof cycleTimeConfig.purged === 'boolean'
+      const purgeQuery = Number(cycleMachine.assetid) === 2
+        && typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
       const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;

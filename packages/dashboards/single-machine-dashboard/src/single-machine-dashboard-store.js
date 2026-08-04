@@ -845,6 +845,7 @@ export default {
 
       commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
       await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+      await dispatch('cycleTimeShift/GET_CYCLETIME_DATA');
       await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       if (eventType === 'shift') {
         updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
