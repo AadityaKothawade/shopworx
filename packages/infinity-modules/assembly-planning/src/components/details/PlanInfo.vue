@@ -194,18 +194,7 @@ export default {
         return '';
       }
       const productionMachine = this.machines.find((machine) => {
-        const isProduction = machine?.isproduction === true
-          || machine?.isproduction === 'true'
-          || machine?.isproduction === 1
-          || machine?.isproduction === '1'
-          || machine?.isProduction === true
-          || machine?.isProduction === 'true'
-          || machine?.isProduction === 1
-          || machine?.isProduction === '1'
-          || machine?.production === true
-          || machine?.production === 'true'
-          || machine?.production === 1
-          || machine?.production === '1';
+        const isProduction = machine?.isproduction === true;
         if (!isProduction) {
           return false;
         }
