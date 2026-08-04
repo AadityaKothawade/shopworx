@@ -66,18 +66,17 @@
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
             <v-icon
-              v-if="item.isBreak"
+              v-if="hasDowntimeReason(item) && item.elementName === 'downtime' && !item.isHoliday"
               v-text="'$downtime'"
               color="accent"
-              :title="item.breakName"
             ></v-icon>
             <v-icon
-              v-if="item.isHoliday"
+              v-else-if="hasDowntimeReason(item) && item.isHoliday"
               v-text="'$holidays'"
               color="accent"
               :title="item.holidayName"
             ></v-icon>
-            <span v-if="!item.isBreak && !item.isHoliday">-</span>
+            <span v-else>-</span>
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -765,6 +764,10 @@ export default {
       return records.some(
         (record) => record.status === 'inProgress',
       );
+    },
+
+    hasDowntimeReason(item) {
+      return !!String(item.reasonname || '').trim();
     },
 
     startEdit(item) {

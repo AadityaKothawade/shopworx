@@ -104,6 +104,7 @@
 </template>
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'AssignReasonDialog',
@@ -189,6 +190,13 @@ export default {
         category: this.selectedReason.category,
         department: this.selectedReason.department,
       };
+
+      const isPlanned = getPlannedValue(this.selectedReason, this.downtimeReasons);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
       this.selectedDowntimes.forEach(async (item) => {
         await this.updateReason({
           // eslint-disable-next-line
