@@ -237,6 +237,9 @@ export default {
         return {};
       }
 
+      const filters = this.$store.getters['webApp/filters'];
+      const durationFilter = filters && filters.downtimeduration;
+
       return Object.keys(this.downtime).reduce((result, groupKey) => {
         const groupData = this.downtime[groupKey];
 
@@ -244,11 +247,32 @@ export default {
           ? groupData.values
           : [];
 
+        let processedValues = this.shouldGroupDowntime
+          ? this.groupRecords(records)
+          : this.createIndividualRecords(records);
+
+        // Apply duration filter AFTER grouping so grouped durations are used
+        if (durationFilter && typeof durationFilter.value === 'number' && durationFilter.value > 0) {
+          const thresholdSeconds = durationFilter.value;
+          processedValues = processedValues.filter((record) => {
+            const durationSec = Number(record.downtimeduration) || 0;
+            // Skip in-progress records
+            if (record.status === 'inProgress') {
+              return true;
+            }
+            if (durationFilter.operation === 'gte') {
+              return durationSec >= thresholdSeconds;
+            }
+            if (durationFilter.operation === 'lte') {
+              return durationSec <= thresholdSeconds;
+            }
+            return true;
+          });
+        }
+
         result[groupKey] = {
           ...groupData,
-          values: this.shouldGroupDowntime
-            ? this.groupRecords(records)
-            : this.createIndividualRecords(records),
+          values: processedValues,
         };
 
         return result;
@@ -309,7 +333,7 @@ export default {
           this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.totalGroupedDowntimeCount);
         } else {
-          this.setFilteredDowntimeCount(null);
+          this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.downtimeList.length);
         }
       },
