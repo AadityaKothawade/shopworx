@@ -66,25 +66,17 @@
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
             <v-icon
-              v-if="getPlannedValue(item) !== null"
+              v-if="hasDowntimeReason(item) && item.elementName === 'downtime' && !item.isHoliday"
               v-text="'$downtime'"
               color="accent"
             ></v-icon>
-            <template v-else>
-              <v-icon
-                v-if="item.isBreak"
-                v-text="'$downtime'"
-                color="accent"
-                :title="item.breakName"
-              ></v-icon>
-              <v-icon
-                v-if="item.isHoliday"
-                v-text="'$holidays'"
-                color="accent"
-                :title="item.holidayName"
-              ></v-icon>
-              <span v-if="!item.isBreak && !item.isHoliday">-</span>
-            </template>
+            <v-icon
+              v-else-if="hasDowntimeReason(item) && item.isHoliday"
+              v-text="'$holidays'"
+              color="accent"
+              :title="item.holidayName"
+            ></v-icon>
+            <span v-else>-</span>
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -193,7 +185,6 @@ export default {
     ...mapState('downtimeLog', [
       'loading',
       'error',
-      'downtimeReasons',
       'downtimeList',
       'selectedDowntimes',
       'toggleSelection',
@@ -775,34 +766,8 @@ export default {
       );
     },
 
-    getPlannedValue(item) {
-      if (!item || !item.reasoncode || !item.reasonname || !item.department) {
-        return null;
-      }
-
-      const reasonCode = String(item.reasoncode).trim().toLowerCase();
-      const reasonName = String(item.reasonname).trim().toLowerCase();
-      const department = String(item.department).trim().toLowerCase();
-
-      const matchedReason = this.downtimeReasons.find((reason) => (
-        String(reason.reasoncode || '').trim().toLowerCase() === reasonCode
-        && String(reason.reasonname || '').trim().toLowerCase() === reasonName
-        && String(reason.department || '').trim().toLowerCase() === department
-      ));
-
-      if (
-        !matchedReason
-        || matchedReason.isPlanned === undefined
-        || matchedReason.isPlanned === null
-      ) {
-        return null;
-      }
-
-      if (typeof matchedReason.isPlanned === 'boolean') {
-        return matchedReason.isPlanned;
-      }
-
-      return String(matchedReason.isPlanned).trim().toLowerCase() === 'true';
+    hasDowntimeReason(item) {
+      return !!String(item.reasonname || '').trim();
     },
 
     startEdit(item) {
