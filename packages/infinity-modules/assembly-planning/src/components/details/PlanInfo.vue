@@ -158,7 +158,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('assemblyPlanning', ['selectedPlan']),
+    ...mapState('assemblyPlanning', ['selectedPlan', 'machines']),
     ...mapGetters('assemblyPlanning', ['selectedAsset', 'planStatus']),
     ...mapGetters('helper', ['locale']),
     isPress() {
@@ -182,6 +182,42 @@ export default {
     },
     line() {
       return this.selectedPlan[0].linename;
+    },
+    productionMachineName() {
+      const planMachines = new Set(
+        (this.selectedPlan[0].machinedetails || [])
+          .flatMap((detail) => [detail.machinename, detail.machinecode])
+          .filter(Boolean)
+          .map((value) => String(value)),
+      );
+      if (!planMachines.size || !(this.machines && this.machines.length)) {
+        return '';
+      }
+      const productionMachine = this.machines.find((machine) => {
+        const isProduction = machine?.isproduction === true
+          || machine?.isproduction === 'true'
+          || machine?.isproduction === 1
+          || machine?.isproduction === '1'
+          || machine?.isProduction === true
+          || machine?.isProduction === 'true'
+          || machine?.isProduction === 1
+          || machine?.isProduction === '1'
+          || machine?.production === true
+          || machine?.production === 'true'
+          || machine?.production === 1
+          || machine?.production === '1';
+        if (!isProduction) {
+          return false;
+        }
+        return [machine?.machinename, machine?.machinecode]
+          .filter(Boolean)
+          .map((value) => String(value))
+          .some((value) => planMachines.has(value));
+      });
+      if (!productionMachine) {
+        return '';
+      }
+      return productionMachine.machinename || productionMachine.machinecode || '';
     },
     scheduledstart() {
       return this.getFormattedDate(this.selectedPlan[0].scheduledstart);
