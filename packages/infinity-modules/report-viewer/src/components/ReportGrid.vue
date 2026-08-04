@@ -114,7 +114,6 @@ export default {
       },
     };
   },
-  /* eslint-disable */
   created() {
     this.gridOptions = {
       groupDefaultExpanded: -1,
@@ -131,7 +130,7 @@ export default {
           }
         }
         return { fontWeight: '400' };
-      }    
+      },
     };
     this.defaultColDef = {
       filter: true,
