@@ -65,6 +65,7 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'AssignDowntime',
@@ -127,6 +128,12 @@ export default {
           payload = {
             reasonname, reasoncode, category, department,
           };
+
+          const isPlanned = getPlannedValue(val, this.downtimeReasons);
+
+          if (isPlanned !== null) {
+            payload.isPlanned = isPlanned;
+          }
         }
 
         const records = Array.isArray(this.downtime.groupRecords)

@@ -179,6 +179,7 @@
 
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'DowntimeSplit',
@@ -625,6 +626,7 @@ export default {
         'groupRecords',
         'groupRecordIds',
         'questions',
+        'isPlanned',
       ];
 
       return Object.keys(sourceRecord).reduce(
@@ -654,7 +656,7 @@ export default {
       const durationInMs = segment.end - segment.start;
       const durationInSeconds = Math.floor(durationInMs / 1000);
 
-      return {
+      const payload = {
         ...downtimeCopy,
         reasonname,
         reasoncode,
@@ -666,6 +668,14 @@ export default {
         downtimeduration: durationInSeconds,
         timestamp: segment.start,
       };
+
+      const isPlanned = getPlannedValue(segment.selectedReason, this.downtimeReasons);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
+      return payload;
     },
 
     normalizeRecordRange(record) {
