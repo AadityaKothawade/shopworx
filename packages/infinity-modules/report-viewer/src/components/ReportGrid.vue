@@ -530,6 +530,50 @@ export default {
   background: rgba(76, 175, 80, 0.3) !important;
 }
 
+/* Force light mode filter panel styling when using ag-theme-balham */
+.ag-theme-balham .ag-tool-panel-wrapper,
+.ag-theme-balham .ag-filter-toolpanel,
+.ag-theme-balham .ag-side-bar,
+.ag-theme-balham .ag-column-panel {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+.ag-theme-balham .ag-filter-toolpanel-header,
+.ag-theme-balham .ag-filter-toolpanel-group-level-0,
+.ag-theme-balham .ag-column-select-header,
+.ag-theme-balham .ag-column-select-list {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+.ag-theme-balham .ag-header-row-column-filter,
+.ag-theme-balham .ag-floating-filter,
+.ag-theme-balham .ag-floating-filter-input,
+.ag-theme-balham .ag-floating-filter-body {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+.ag-theme-balham .ag-popup,
+.ag-theme-balham .ag-filter,
+.ag-theme-balham .ag-menu {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+/* Prevent Vuetify dark theme from affecting ag-Grid in light mode */
+.theme--dark .ag-theme-balham .ag-header,
+.theme--dark .ag-theme-balham .ag-header-row,
+.theme--dark .ag-theme-balham .ag-header-cell,
+.theme--dark .ag-theme-balham .ag-floating-filter,
+.theme--dark .ag-theme-balham .ag-tool-panel-wrapper,
+.theme--dark .ag-theme-balham .ag-side-bar,
+.theme--dark .ag-theme-balham .ag-filter {
+  background-color: inherit !important;
+  color: inherit !important;
+}
+
 /* Row group expand/collapse arrows - bold, thicker, black */
 .ag-theme-balham .ag-group-expanded .ag-icon,
 .ag-theme-balham .ag-group-contracted .ag-icon,
