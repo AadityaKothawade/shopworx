@@ -83,27 +83,6 @@ export const CHARGE_FIELD_CONFIG = {
   },
 };
 
-export const CHARGE_LABELS = Object.freeze({
-  ...Object.fromEntries(
-    Object.entries(CHARGE_FIELD_CONFIG).map(([key, config]) => [key, config.label]),
-  ),
-  TOTAL_UNITS: 'Time-of-use Total Units',
-  BILLING_UNIT_COST: 'Time-of-use Billing Unit Cost',
-  TOTAL_UNIT_CHARGES: 'Time-of-use Total Unit Charges',
-  TOTAL_DEMAND_CHARGES: 'Time-of-use Total Demand Charges',
-  GROSS_CALCULATED: 'Time-of-use Gross Calculated',
-  totalCalculated: 'Total Calculated',
-  kwhCharges: 'kWh Charges',
-  kvaCharges: 'kVA Charges',
-  serviceCharges: 'Service Charges',
-  vatAmount: 'VAT Amount',
-  reaAmount: 'REA Amount',
-  ewuraAmount: 'EWURA Amount',
-  VAT: 'VAT',
-  REA: 'REA',
-  EWURA: 'EWURA',
-});
-
 export const TIME_OF_USE_UNIT_CODES = [
   'ON_PEAK_UNIT_CHARGE',
   'OFF_PEAK_UNIT_CHARGE',
@@ -189,15 +168,6 @@ export function hasAnyChargeCode(records = [], codes = []) {
 
 export function getChargeDefinition(code = '') {
   return CHARGE_FIELD_CONFIG[code] || null;
-}
-
-export function getChargeLabel(code = '') {
-  const normalizedCode = String(code || '').toUpperCase();
-  const matchingCode = Object.keys(CHARGE_LABELS).find((chargeCode) => (
-    normalizedCode === chargeCode || normalizedCode.endsWith(`_${chargeCode}`)
-  ));
-
-  return CHARGE_LABELS[matchingCode] || getChargeDefinition(code)?.label || code;
 }
 
 export function buildTimeOfUseUnitLines(records = []) {

@@ -119,7 +119,6 @@
                 <v-date-picker
                   v-model="form.effectiveFrom"
                   @input="effectiveFromMenu = false"
-                  :min="minEffectiveDate"
                 ></v-date-picker>
               </v-menu>
             </v-col>
@@ -149,7 +148,7 @@
                 <v-date-picker
                   v-model="form.effectiveTo"
                   @input="effectiveToMenu = false"
-                  :min="form.effectiveFrom || minEffectiveDate"
+                  :min="form.effectiveFrom"
                 ></v-date-picker>
               </v-menu>
             </v-col>
@@ -338,14 +337,6 @@ export default {
       return !!this.id;
     },
 
-    minEffectiveDate() {
-      // Don't allow dates in the past for new rates
-      if (!this.isEditMode) {
-        return new Date().toISOString().substr(0, 10);
-      }
-      return null;
-    },
-
     costCategoryHint() {
       return this.isEditMode
         ? 'Cost category cannot be changed when editing'
@@ -406,17 +397,6 @@ export default {
     effectiveFromRules() {
       return [
         (v) => !!v || 'Effective From date is required',
-        (v) => {
-          if (!this.isEditMode && v) {
-            const selectedDate = new Date(v);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate < today) {
-              return 'Effective From date cannot be in the past';
-            }
-          }
-          return true;
-        },
       ];
     },
 
@@ -479,8 +459,8 @@ export default {
         today.getDate(),
       );
 
-      this.form.effectiveFrom = today.toISOString().substr(0, 10);
-      this.form.effectiveTo = nextYear.toISOString().substr(0, 10);
+      this.form.effectiveFrom = this.formatDateForInput(today);
+      this.form.effectiveTo = this.formatDateForInput(nextYear);
     }
   },
   methods: {
@@ -497,8 +477,8 @@ export default {
           this.form = {
             ...rate,
             createdBy,
-            effectiveFrom: new Date(rate.effectiveFrom).toISOString().substr(0, 10),
-            effectiveTo: new Date(rate.effectiveTo).toISOString().substr(0, 10),
+            effectiveFrom: this.formatDateForInput(rate.effectiveFrom),
+            effectiveTo: this.formatDateForInput(rate.effectiveTo),
           };
           this.rateInput = this.formatNumberInput(rate.rate);
         } else {
@@ -586,6 +566,19 @@ export default {
         return `${formattedInteger}.${decimalPart}`;
       }
       return formattedInteger;
+    },
+
+    formatDateForInput(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return '';
+      }
+
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
     },
 
     handleRateInput(value) {

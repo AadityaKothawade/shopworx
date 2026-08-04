@@ -313,6 +313,20 @@ export default ({
       return false;
     },
 
+    fetchColors: async ({ dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'colors',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        return records;
+      }
+      return [];
+    },
+
     fetchParts: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',

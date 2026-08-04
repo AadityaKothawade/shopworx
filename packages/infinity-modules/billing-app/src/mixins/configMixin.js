@@ -20,7 +20,17 @@ export default {
      * @returns {Object} Currency configuration
      */
     $currency() {
-      return appConfig.getCurrency();
+      const config = this.$store?.getters?.['billingApp/billingAppConfig'];
+      if (!config) {
+        return appConfig.getCurrency();
+      }
+
+      return {
+        ...appConfig.getCurrency(),
+        code: config.currencyCode,
+        symbol: config.currencySymbol,
+        decimalPlaces: config.currencyDecimalPlaces,
+      };
     },
 
     /**
@@ -28,7 +38,7 @@ export default {
      * @returns {string} Currency code
      */
     $currencyCode() {
-      return appConfig.getCurrencyCode();
+      return this.$currency.code;
     },
 
     /**
@@ -36,7 +46,7 @@ export default {
      * @returns {string} Currency symbol
      */
     $currencySymbol() {
-      return appConfig.getCurrencySymbol();
+      return this.$currency.symbol;
     },
 
     /**
@@ -88,7 +98,8 @@ export default {
      * @returns {string} Formatted currency string
      */
     $formatCurrency(amount, options = {}) {
-      return appConfig.formatCurrency(amount, options);
+      const { decimalPlaces } = this.$currency;
+      return appConfig.formatCurrency(amount, { decimalPlaces, ...options });
     },
 
     /**

@@ -203,7 +203,7 @@
               <v-col cols="12" md="6">
                 <v-text-field
                   v-model.number="categoryForm.calculation_order"
-                  label="Calculation Order *"
+                  label="Order"
                   type="number"
                   :rules="orderRules"
                   outlined
@@ -441,6 +441,7 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
 import { CostCategoriesService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 
@@ -483,6 +484,12 @@ export default {
   },
 
   computed: {
+    ...mapGetters('billingApp', ['allCostCategories']),
+
+    costCategories() {
+      return this.allCostCategories;
+    },
+
     codeRules() {
       return [
         (v) => !!v || 'Category code is required',
@@ -541,18 +548,10 @@ export default {
         return;
       }
 
-      this.costCategoriesLoading = true;
-      this.costCategoriesError = null;
-
       try {
-        const categories = await CostCategoriesService.getAllCategories();
-        this.costCategories = categories || [];
+        await this.$store.dispatch('billingApp/fetchCostCategories');
       } catch (error) {
         console.error('❌ Error loading cost categories:', error);
-        this.costCategoriesError = error.message;
-        this.costCategories = [];
-      } finally {
-        this.costCategoriesLoading = false;
       }
     },
 

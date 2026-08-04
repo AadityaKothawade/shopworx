@@ -1,12 +1,12 @@
 {
   "name": "@shopworx/eol-quality-gate",
-  "version": "4.6.17",
+  "version": "4.17.1",
   "private": true,
   "scripts": {
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "@shopworx/services": "^4.6.17",
+    "@shopworx/services": "workspace:^",
     "ag-grid-community": "^29.1.0",
     "ag-grid-vue": "^29.1.0",
     "vue-property-decorator": "^8.0.0",

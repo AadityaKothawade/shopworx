@@ -85,7 +85,7 @@
           :headers="headers"
           :items="filteredRates"
           :loading="loading"
-          :sort-by="['costCategory', 'effectiveFrom']"
+          :sort-by="['costCategoryOrder', 'effectiveFrom']"
           :sort-desc="[false, true]"
           class="elevation-1"
           item-key="id"
@@ -100,6 +100,11 @@
               <v-icon left small>{{ getCategoryIcon(item.costCategory) }}</v-icon>
               {{ formatCostCategory(item.costCategory) }}
             </v-chip>
+          </template>
+
+          <!-- Category Order -->
+          <template #item.costCategoryOrder="{ item }">
+            {{ item.costCategoryOrder }}
           </template>
 
           <!-- Rate with Type -->
@@ -261,6 +266,7 @@
                       text-color="white"
                       small
                     >
+                      <v-icon left small>{{ getCategoryIcon(selectedRate.costCategory) }}</v-icon>
                       {{ formatCostCategory(selectedRate.costCategory) }}
                     </v-chip>
                   </v-list-item-subtitle>
@@ -360,6 +366,12 @@ export default {
   data() {
     return {
       headers: [
+        {
+          text: 'Order',
+          value: 'costCategoryOrder',
+          sortable: true,
+          width: '150px',
+        },
         { text: 'Cost Category', value: 'costCategory', sortable: true },
         { text: 'Rate', value: 'rate', sortable: true },
         { text: 'Rate Type', value: 'rateType', sortable: true },
@@ -385,6 +397,25 @@ export default {
   },
   computed: {
     ...mapGetters('rateMaster', ['allRates']),
+
+    costCategoryOrderMap() {
+      return [...this.costCategories]
+        .sort((a, b) => {
+          const aOrder = Number(a.calculation_order ?? a.order ?? Number.MAX_SAFE_INTEGER);
+          const bOrder = Number(b.calculation_order ?? b.order ?? Number.MAX_SAFE_INTEGER);
+          return aOrder - bOrder;
+        })
+        .reduce((orderMap, category) => {
+          const categoryCode = category.category_code || category.code;
+          if (categoryCode) {
+            orderMap[categoryCode] = Number(
+              category.calculation_order ?? category.order ?? Number.MAX_SAFE_INTEGER,
+            );
+          }
+          return orderMap;
+        }, {});
+    },
+
     rates() {
       return this.allRates;
     },
@@ -414,7 +445,10 @@ export default {
         filtered = filtered.filter((rate) => rate.isActive);
       }
 
-      return filtered;
+      return filtered.map((rate) => ({
+        ...rate,
+        costCategoryOrder: this.costCategoryOrderMap[rate.costCategory] ?? Number.MAX_SAFE_INTEGER,
+      }));
     },
   },
   async created() {

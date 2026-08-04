@@ -311,17 +311,17 @@
               <v-btn
                 icon
                 small
-                color="info"
+                color="error"
                 class="table-action-btn"
-                :aria-label="$t('billing.actions.export')"
+                aria-label="Delete"
                 v-bind="attrs"
                 v-on="on"
-                @click="exportBill(item)"
+                @click="confirmDeleteBill(item)"
               >
-                <v-icon small>mdi-download</v-icon>
+                <v-icon small>mdi-delete</v-icon>
               </v-btn>
             </template>
-            <span>{{ $t('billing.actions.export') }}</span>
+            <span>Delete</span>
           </v-tooltip>
         </div>
       </template>
@@ -398,6 +398,37 @@
         </v-row>
       </v-card-text>
     </v-card>
+
+    <v-dialog v-model="showDeleteDialog" max-width="520" persistent>
+      <v-card>
+        <v-card-title class="error--text">
+          <v-icon left color="error">mdi-alert</v-icon>
+          Delete Billing Record
+        </v-card-title>
+        <v-card-text>
+          <div v-if="selectedRecord">
+            Are you sure you want to delete billing record
+            <strong>{{ selectedRecord._id || selectedRecord.id }}</strong>?
+          </div>
+          <div class="mt-2">
+            This action will remove the record from billing history.
+          </div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn text :disabled="deletingRecord" @click="showDeleteDialog = false">
+            Cancel
+          </v-btn>
+          <v-btn
+            color="error"
+            :loading="deletingRecord"
+            @click="deleteBillConfirmed"
+          >
+            Delete
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -429,6 +460,9 @@ export default {
         minAmount: null,
         maxAmount: null,
       },
+      showDeleteDialog: false,
+      selectedRecord: null,
+      deletingRecord: false,
     };
   },
 
@@ -562,7 +596,7 @@ export default {
   },
 
   methods: {
-    ...mapActions('billing', ['fetchBillingRecords']),
+    ...mapActions('billing', ['fetchBillingRecords', 'deleteBillingRecord']),
 
     async refreshData() {
       try {
@@ -599,19 +633,33 @@ export default {
       this.$router.push(`/billing-history/${billId}/edit`);
     },
 
-    exportBill(bill) {
+    confirmDeleteBill(bill) {
+      this.selectedRecord = bill;
+      this.showDeleteDialog = true;
+    },
+
+    async deleteBillConfirmed() {
+      if (!this.selectedRecord) {
+        return;
+      }
+
+      this.deletingRecord = true;
       try {
-        ExportService.exportRecordToCSV(bill);
+        const recordId = this.selectedRecord._id || this.selectedRecord.id;
+        await this.deleteBillingRecord(recordId);
+        this.showDeleteDialog = false;
+        this.selectedRecord = null;
         this.$emit('show-message', {
           type: 'success',
-          message: this.$t('billing.messages.billExported', { id: bill.id }),
+          message: 'Billing record deleted successfully',
         });
       } catch (error) {
-        console.error('Error exporting bill:', error);
         this.$emit('show-message', {
           type: 'error',
-          message: this.$t('billing.messages.billExportFailed'),
+          message: error.message || 'Failed to delete billing record',
         });
+      } finally {
+        this.deletingRecord = false;
       }
     },
 

@@ -1,82 +1,65 @@
-<!-- eslint-disable max-len -->
 <template>
   <div>
-    <!-- Header -->
-    <v-row>
-      <v-col cols="12">
-        <v-card>
-          <v-card-title>
-            <v-icon left>mdi-pencil</v-icon>
-            Edit Billing Record
-            <v-spacer />
-            <v-chip
-              v-if="originalRecord"
-              color="info"
-              text-color="white"
-              class="mr-2"
-            >
-              <v-icon left small>mdi-identifier</v-icon>
-              ID: {{ originalRecord._id || originalRecord.id }}
-            </v-chip>
-          </v-card-title>
-          <v-card-text>
-            <div v-if="originalRecord" class="mb-2">
-              <strong>Original Record:</strong> Created on {{ formatDateTime(originalRecord.createdAt) }}
-              <span v-if="originalRecord.updatedAt">
-                | Last modified: {{ formatDateTime(originalRecord.updatedAt) }}
-              </span>
-            </div>
-            <p>Modify the billing record details below. All changes will be validated before saving.</p>
 
-            <!-- Progress Stepper -->
-            <v-stepper v-model="currentStep" class="mt-4">
-              <v-stepper-header>
-                <v-stepper-step :complete="stepNumber > 1" step="1">
-                  Update Period & Readings
-                </v-stepper-step>
-                <v-divider />
-                <v-stepper-step :complete="stepNumber > 2" step="2">
-                  Update Manual Data
-                </v-stepper-step>
-                <v-divider />
-                <v-stepper-step :complete="stepNumber > 3" step="3">
-                  Recalculate Bill
-                </v-stepper-step>
-                <v-divider />
-                <v-stepper-step :complete="stepNumber > 4" step="4">
-                  Review & Save Changes
-                </v-stepper-step>
-              </v-stepper-header>
-            </v-stepper>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+    <!-- ── Header bar ──────────────────────────────────────────────────── -->
+    <div class="d-flex align-center px-2 py-2">
+      <v-icon class="mr-2">mdi-pencil</v-icon>
+      <span class="text-subtitle-1 font-weight-medium">Edit Billing Record</span>
+      <v-chip
+        v-if="originalRecord"
+        color="info"
+        text-color="white"
+        x-small
+        class="ml-2"
+      >
+        {{ originalRecord._id || originalRecord.id }}
+      </v-chip>
+      <v-spacer />
+      <span class="text-caption grey--text mr-3">
+        Step {{ editStep }} of 2 —
+        {{ editStep === 1 ? 'Period &amp; Data' : 'Review &amp; Save' }}
+      </span>
+      <v-btn text x-small @click="cancelEdit">
+        <v-icon x-small left>mdi-close</v-icon>Cancel
+      </v-btn>
+    </div>
 
-    <!-- Loading State -->
-    <v-row v-if="loading && !originalRecord" class="mt-4">
-      <v-col cols="12">
-        <v-card>
-          <v-card-text class="text-center">
-            <v-progress-circular indeterminate color="primary" size="64" />
-            <div class="mt-4">Loading billing record...</div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+    <v-divider />
 
-    <!-- Error State -->
-    <v-row v-if="error" class="mt-4">
-      <v-col cols="12">
-        <v-alert type="error" dismissible @input="clearError">
-          {{ error }}
-        </v-alert>
-      </v-col>
-    </v-row>
+    <!-- Loading -->
+    <div v-if="loading && !originalRecord" class="text-center pa-8">
+      <v-progress-circular indeterminate color="primary" size="48" />
+      <div class="text-body-2 mt-3 grey--text">Loading billing record…</div>
+    </div>
 
-    <!-- Step 1: Billing Period Selection -->
-    <v-row class="mt-4" v-if="currentStep === '1' && originalRecord">
-      <v-col cols="12">
+    <!-- Error -->
+    <v-alert
+      v-if="error"
+      type="error"
+      dense
+      dismissible
+      class="ma-3"
+      @input="clearError"
+    >
+      {{ error }}
+    </v-alert>
+
+    <template v-if="originalRecord">
+
+      <!-- ── STEP 1: Period & Data ──────────────────────────────────── -->
+      <div v-show="editStep === 1" class="pa-4">
+
+        <!-- Record meta -->
+        <div class="d-flex align-center mb-3">
+          <span class="text-caption grey--text">
+            Created {{ formatDateTime(originalRecord.createdAt) }}
+          </span>
+          <span v-if="originalRecord.updatedAt" class="text-caption grey--text ml-3">
+            · Modified {{ formatDateTime(originalRecord.updatedAt) }}
+          </span>
+        </div>
+
+        <!-- Period selector (edit mode — pre-populated) -->
         <BillingPeriodSelector
           ref="periodSelector"
           :edit-mode="true"
@@ -85,128 +68,99 @@
           @show-message="showMessage"
         />
 
-        <v-card-actions class="justify-end mt-4">
-          <v-btn @click="cancelEdit" text>Cancel</v-btn>
+        <!-- Manual data form -->
+        <div v-if="consumptionData" class="mt-4">
+          <v-divider class="mb-4" />
+          <ManualDataEntryForm
+            ref="manualDataForm"
+            :edit-mode="true"
+            :initial-data="manualDataFormData"
+            :billing-period="consumptionData.billingPeriod"
+            :consumption-data="consumptionData"
+            :show-validation-status="false"
+            @data-updated="onManualDataUpdated"
+            @show-message="showMessage"
+          />
+        </div>
+
+        <v-divider class="mt-4" />
+        <div class="d-flex justify-end pa-3">
           <v-btn
-            @click="nextStep"
             color="primary"
-            :disabled="!consumptionData || !consumptionData.billingPeriod"
+            :disabled="!consumptionData
+              || !consumptionData.billingPeriod
+              || manualData.actualBillAmount === null
+              || manualData.actualBillAmount === undefined
+              || manualData.actualBillAmount === ''"
+            :loading="recalculateInFlight"
+            @click="goToReviewStep"
           >
-            Next: Manual Data
-            <v-icon right>mdi-arrow-right</v-icon>
+            Review &amp; Save
+            <v-icon right small>mdi-arrow-right</v-icon>
           </v-btn>
-        </v-card-actions>
-      </v-col>
-    </v-row>
+        </div>
+      </div>
 
-    <!-- Step 2: Manual Data Entry -->
-    <v-row class="mt-4" v-if="currentStep === '2'">
-      <v-col cols="12">
-        <ManualDataEntryForm
-          ref="manualDataForm"
-          :edit-mode="true"
-          :initial-data="manualDataFormData"
-          :billing-period="consumptionData?.billingPeriod"
-          :consumption-data="consumptionData"
-          @data-updated="onManualDataUpdated"
-          @show-message="showMessage"
-        />
+      <!-- ── STEP 2: Review & Save ──────────────────────────────────── -->
+      <div v-show="editStep === 2">
 
-        <v-card-actions class="justify-end mt-4">
-          <v-btn @click="cancelEdit" text>Cancel</v-btn>
-          <v-btn @click="previousStep" text>
-            <v-icon left>mdi-arrow-left</v-icon>
-            Back
-          </v-btn>
-          <v-btn
-            @click="nextStep"
-            color="primary"
-            :disabled="manualData.actualBillAmount === null || manualData.actualBillAmount === undefined || manualData.actualBillAmount === ''"
-          >
-            Next: Calculate
-            <v-icon right>mdi-arrow-right</v-icon>
-          </v-btn>
-        </v-card-actions>
-      </v-col>
-    </v-row>
+        <!-- Recalculating -->
+        <div v-if="recalculateInFlight" class="text-center pa-8">
+          <v-progress-circular indeterminate color="primary" size="48" />
+          <div class="text-body-2 mt-3 grey--text">Recalculating bill…</div>
+        </div>
 
-    <!-- Step 3: Bill Calculation -->
-    <v-row class="mt-4" v-if="currentStep === '3' && originalRecord">
-      <v-col cols="12">
-        <BillBreakdownDisplay
-          v-if="calculatedBill"
-          :bill-data="billBreakdownData"
-          use-current-rates
-        />
-        <v-card-actions class="justify-end mt-4">
-          <v-btn @click="cancelEdit" text>Cancel</v-btn>
-          <v-btn @click="previousStep" text>
-            <v-icon left>mdi-arrow-left</v-icon>
-            Back
-          </v-btn>
-          <v-btn
-            @click="nextStep"
-            color="primary"
-            :disabled="!calculatedBill"
-          >
-            Next: Review
-            <v-icon right>mdi-arrow-right</v-icon>
-          </v-btn>
-        </v-card-actions>
-      </v-col>
-    </v-row>
+        <template v-else-if="calculatedBill && billBreakdownData">
+          <BillBreakdownDisplay
+            :bill-data="billBreakdownData"
+            use-current-rates
+          />
+          <BillSaveComponent
+            ref="saveComponent"
+            :edit-mode="true"
+            :bill-data="billBreakdownData"
+            :original-record="originalRecord"
+            :updated-record="updatedRecord"
+            :calculated-bill="calculatedBill"
+            :consumption-data="consumptionData"
+            :manual-data="manualData"
+            @save-success="onSaveSuccess"
+            @save-error="onSaveError"
+            @show-message="showMessage"
+          />
+        </template>
 
-    <!-- Step 4: Review & Save -->
-    <v-row class="mt-4" v-if="currentStep === '4' && originalRecord">
-      <v-col cols="12">
-        <BillSaveComponent
-          ref="saveComponent"
-          :edit-mode="true"
-          :bill-data="billBreakdownData"
-          :original-record="originalRecord"
-          :updated-record="updatedRecord"
-          :calculated-bill="calculatedBill"
-          :consumption-data="consumptionData"
-          :manual-data="manualData"
-          @save-success="onSaveSuccess"
-          @save-error="onSaveError"
-          @show-message="showMessage"
-        />
-
-        <v-card-actions class="justify-end mt-4">
-          <v-btn @click="cancelEdit" text>Cancel</v-btn>
-          <v-btn @click="previousStep" text>
-            <v-icon left>mdi-arrow-left</v-icon>
-            Back
+        <v-divider />
+        <div class="pa-3">
+          <v-btn text small @click="editStep = 1">
+            <v-icon left small>mdi-arrow-left</v-icon>Back
           </v-btn>
-        </v-card-actions>
-      </v-col>
-    </v-row>
+        </div>
+      </div>
+
+    </template>
 
     <!-- Success Dialog -->
-    <v-dialog v-model="showSuccessDialog" max-width="500">
+    <v-dialog v-model="showSuccessDialog" max-width="480">
       <v-card>
         <v-card-title class="success--text">
           <v-icon left color="success">mdi-check-circle</v-icon>
-          Record Updated Successfully
+          Record Updated
         </v-card-title>
         <v-card-text>
-          <p>The billing record has been updated successfully.</p>
-          <div class="mt-2" v-if="originalRecord">
-            <strong>Record ID:</strong> {{ originalRecord._id || originalRecord.id }}
+          <div v-if="originalRecord">
+            Record <strong>{{ originalRecord._id || originalRecord.id }}</strong>
+            has been updated successfully.
           </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="primary" @click="goToDetail">
-            View Updated Record
-          </v-btn>
-          <v-btn text @click="goToHistory">
-            Back to History
-          </v-btn>
+          <v-btn color="primary" @click="goToDetail">View Record</v-btn>
+          <v-btn text @click="goToHistory">History</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
+
   </div>
 </template>
 
@@ -246,6 +200,7 @@ export default {
   data() {
     return {
       currentStep: '1',
+      editStep: 1,
       originalRecord: null,
       consumptionData: null,
       manualData: {
@@ -945,6 +900,16 @@ export default {
       });
     },
 
+    goToReviewStep() {
+      if (this.currentStep !== '3') {
+        this.currentStep = '3';
+      }
+      if (!this.calculatedBill || this.needsRecalculation) {
+        this.scheduleRecalculateBill(0);
+      }
+      this.editStep = 2;
+    },
+
     nextStep() {
       if (this.stepNumber >= 4) {
         return;
@@ -989,11 +954,5 @@ export default {
 </script>
 
 <style scoped>
-.v-stepper {
-  box-shadow: none;
-}
-
-.v-card-actions {
-  padding: 16px 24px;
-}
+/* no custom styles needed */
 </style>

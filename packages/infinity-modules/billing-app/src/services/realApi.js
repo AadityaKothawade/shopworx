@@ -586,6 +586,7 @@ export class CostCategoriesService {
     try {
       const data = {
         ...updateData,
+        assetid: 0,
         updated_at: DateUtils.now(),
       };
 
@@ -727,6 +728,7 @@ export class RealBillingAppConfigService {
   static async saveConfig(config) {
     const data = {
       ...this.transformToAPI(config),
+      assetid: 0,
       updated_at: DateUtils.now(),
     };
 
@@ -809,8 +811,15 @@ export class RealRateMasterService {
 
       if (rates.length === 0) return null;
 
-      // Return the first matching rate (should be only one due to business rules)
-      const rate = rates[0];
+      const toEffectiveDate = (rate) => {
+        const value = rate.effective_from || rate.effectiveFrom;
+        if (!value) return 0;
+        if (/^\d{8}$/.test(String(value))) return parseInt(value, 10);
+        return DateUtils.toYYYYMMDD(value);
+      };
+      const rate = [...rates].sort((a, b) => (
+        toEffectiveDate(b) - toEffectiveDate(a)
+      ))[0];
       return mapRateMaster(rate);
     } catch (error) {
       console.error('Error fetching effective rate:', error);
@@ -857,6 +866,7 @@ export class RealRateMasterService {
   static async updateRate(id, updateData) {
     try {
       const data = {
+        assetid: 0,
         updated_at: DateUtils.now(),
       };
 
@@ -928,6 +938,7 @@ export class RealRateMasterService {
       }
 
       const data = {
+        assetid: 0,
         is_active: false,
         updated_at: DateUtils.now(),
       };

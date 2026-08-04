@@ -101,8 +101,7 @@
 </template>
 
 <script>
-import { BillingAppConfigService } from '../../services';
-import appConfig from '../../config/appConfig';
+import { mapActions, mapGetters } from 'vuex';
 
 const DEFAULT_FORM = {
   _id: null,
@@ -142,18 +141,23 @@ export default {
     await this.loadConfig();
   },
 
+  computed: {
+    ...mapGetters('billingApp', ['billingAppConfig']),
+  },
+
   methods: {
+    ...mapActions('billingApp', ['loadBillingAppConfig', 'saveBillingAppConfig']),
+
     async loadConfig() {
       this.loading = true;
       this.error = null;
 
       try {
-        const config = await BillingAppConfigService.getActiveConfig();
+        const config = await this.loadBillingAppConfig();
         this.form = {
           ...DEFAULT_FORM,
-          ...(config || {}),
+          ...(config || this.billingAppConfig || {}),
         };
-        appConfig.setBillingAppConfig(this.form);
       } catch (error) {
         this.error = error.message || 'Failed to load app config';
       } finally {
@@ -170,12 +174,11 @@ export default {
       this.error = null;
 
       try {
-        const savedConfig = await BillingAppConfigService.saveConfig(this.form);
+        const savedConfig = await this.saveBillingAppConfig(this.form);
         this.form = {
           ...DEFAULT_FORM,
           ...(savedConfig || this.form),
         };
-        appConfig.setBillingAppConfig(this.form);
         this.$store.dispatch('showSnackbar', {
           message: 'App config saved successfully',
           color: 'success',

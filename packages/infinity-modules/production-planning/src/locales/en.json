@@ -84,6 +84,7 @@
     "plan": "Plan",
     "part": "Part",
     "color": "Color",
+    "customer": "Customer",
     "remark": "Remark",
     "machine": "Machine",
     "equipment": "Equipment",
