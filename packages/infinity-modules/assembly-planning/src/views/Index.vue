@@ -26,6 +26,8 @@ export default {
       loading: false,
       sseClient: null,
       timeout: null,
+      detailUpdateTimers: {},
+      detailUpdateState: {},
       readyState: 0,
       states: [
         { text: 'Connecting', color: 'warning' },
@@ -40,6 +42,7 @@ export default {
       'planningList',
       'reorderPlanList',
       'selectedPlan',
+      'machines',
     ]),
     ...mapState('webApp', ['config', 'storageLocation']),
   },
@@ -58,6 +61,7 @@ export default {
       await Promise.all([
         this.fetchShifts(),
         this.fetchParts(),
+        this.fetchMachines(),
         this.fetchAssets(),
       ]);
       this.sseInit();
@@ -67,6 +71,7 @@ export default {
   beforeDestroy() {
     this.sseClient.close();
     clearTimeout(this.timeout);
+    Object.values(this.detailUpdateTimers).forEach((timer) => clearTimeout(timer));
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
@@ -80,8 +85,8 @@ export default {
       'getOnboardingState',
       'fetchShifts',
       'fetchParts',
+      'fetchMachines',
       'fetchAssets',
-      'getScheduledEnd',
     ]),
     sseInit() {
       this.sseClient = new EventSource('/sse/asm');
@@ -154,24 +159,111 @@ export default {
         for (let i = 0; i < this.selectedPlan.length; i += 1) {
           if (this.selectedPlan[i].planid === data.planid
             && this.selectedPlan[i].partname === data.partname
-            && this.selectedPlan[i].status !== 'abort') {
-            this.setPlanView({
+            && this.selectedPlan[i].status !== 'abort'
+            && this.matchesPlanMachine(this.selectedPlan[i], data)) {
+            this.queuePlanDetailsUpdate({
               index: i,
-              payload: {
-                ...this.selectedPlan[i],
-                ...payload,
-                purged: data.purge_qty || 0,
-                purgedruntime: data.purge_actm_sum || 0,
-                // eslint-disable-next-line
-                scheduledend: await this.getScheduledEnd({
-                  start: new Date().getTime(),
-                  duration: data.remainingDuration,
-                }),
-              },
+              plan: this.selectedPlan[i],
+              data,
+              payload,
             });
           }
         }
       }
+    },
+    getMachineIdentifiers(machine) {
+      return [machine?.machinename, machine?.machinecode]
+        .filter(Boolean)
+        .map((value) => String(value));
+    },
+    isProductionMachine(machine) {
+      return machine?.isproduction === true;
+    },
+    getProductionMachine(plan) {
+      const planMachines = new Set(
+        (plan?.machinedetails || [])
+          .flatMap((detail) => this.getMachineIdentifiers(detail)),
+      );
+      if (!planMachines.size || !(this.machines && this.machines.length)) {
+        return null;
+      }
+      return this.machines.find((machine) => {
+        if (!this.isProductionMachine(machine)) {
+          return false;
+        }
+        const machineIdentifiers = this.getMachineIdentifiers(machine);
+        return machineIdentifiers.some((identifier) => planMachines.has(identifier));
+      }) || null;
+    },
+    matchesPlanMachine(plan, data) {
+      const productionMachine = this.getProductionMachine(plan);
+      if (!productionMachine) {
+        return true;
+      }
+      const eventMachine = data.machinename || data.machineName || data.machine || data.machinecode;
+      if (!eventMachine) {
+        return false;
+      }
+      return this.getMachineIdentifiers(productionMachine).includes(String(eventMachine));
+    },
+    queuePlanDetailsUpdate({
+      index, plan, data, payload,
+    }) {
+      const throttleMs = 3000;
+      const productionMachine = this.getProductionMachine(plan);
+      const eventMachine = productionMachine
+        ? (productionMachine.machinename || productionMachine.machinecode || 'production')
+        : (data.machinename || data.machineName || data.machine || data.machinecode || 'all');
+      const cacheKey = `${plan.planid}:${plan.partname}:${eventMachine}`;
+      const now = Date.now();
+      const cached = this.detailUpdateState[cacheKey] || {
+        lastCommitAt: 0,
+        pending: null,
+      };
+      const nextPayload = {
+        ...plan,
+        ...payload,
+        purged: data.purge_qty || 0,
+        purgedruntime: data.purge_actm_sum || 0,
+      };
+
+      if (!cached.lastCommitAt || (now - cached.lastCommitAt) >= throttleMs) {
+        this.detailUpdateState[cacheKey] = {
+          lastCommitAt: now,
+          pending: null,
+        };
+        this.setPlanView({
+          index,
+          payload: nextPayload,
+        });
+        return;
+      }
+
+      this.detailUpdateState[cacheKey] = {
+        ...cached,
+        pending: {
+          index,
+          payload: nextPayload,
+        },
+      };
+
+      if (this.detailUpdateTimers[cacheKey]) {
+        return;
+      }
+
+      const delay = throttleMs - (now - cached.lastCommitAt);
+      this.detailUpdateTimers[cacheKey] = setTimeout(() => {
+        const queued = this.detailUpdateState[cacheKey];
+        if (queued && queued.pending) {
+          this.setPlanView(queued.pending);
+          this.detailUpdateState[cacheKey] = {
+            lastCommitAt: Date.now(),
+            pending: null,
+          };
+        }
+        clearTimeout(this.detailUpdateTimers[cacheKey]);
+        delete this.detailUpdateTimers[cacheKey];
+      }, delay);
     },
   },
   watch: {
@@ -186,6 +278,7 @@ export default {
         await Promise.all([
           this.fetchShifts(),
           this.fetchParts(),
+          this.fetchMachines(),
           this.fetchAssets(),
         ]);
         this.sseInit();
