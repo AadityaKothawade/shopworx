@@ -1,7 +1,7 @@
 export const getReasonIsPlanned = (reason) => {
   const plannedKey = Object.keys(reason || {}).find((key) => {
     const normalizedKey = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
-    return normalizedKey === 'isplanned' || normalizedKey === 'isplaned';
+    return normalizedKey === 'isplanned';
   });
 
   if (!plannedKey || reason[plannedKey] === undefined || reason[plannedKey] === null) {

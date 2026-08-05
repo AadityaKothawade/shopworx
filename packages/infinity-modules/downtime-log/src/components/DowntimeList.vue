@@ -194,14 +194,16 @@ export default {
     ...mapGetters('downtimeLog', ['downtime']),
     downtimetypeIsShift() {
       let downtimetype = false;
-      const schemaDetails = this.appSchema;
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => Array.isArray(schema.downtimeDataConfig)
+          && schema.downtimeDataConfig.length)
+        : null;
       if (
         schemaDetails
-        && schemaDetails.length
-        && schemaDetails[0].downtimeDataConfig
-        && schemaDetails[0].downtimeDataConfig.length
+        && Array.isArray(schemaDetails.downtimeDataConfig)
+        && schemaDetails.downtimeDataConfig.length
       ) {
-        const dataConfig = schemaDetails[0].downtimeDataConfig.find(
+        const dataConfig = schemaDetails.downtimeDataConfig.find(
           (item) => item.value === 'downtimetypeshift',
         );
         if (dataConfig) {
