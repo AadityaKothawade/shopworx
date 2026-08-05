@@ -8,7 +8,7 @@
       <report-views-not-found v-if="!reportsFound" />
       <template v-else>
         <report-toolbar-extension @on-export="onExport" />
-        <report-toolbar />
+         <report-toolbar @fullscreen-chart="onFullscreenChart" />
         <report-container ref="reportContainer" />
       </template>
     </template>
@@ -81,6 +81,9 @@ export default {
     },
     onExport(e) {
       this.$refs.reportContainer.exportReport(e);
+    },
+    onFullscreenChart() {
+      this.$refs.reportContainer.$refs.reportGrid.openFullscreenChart();
     },
   },
 };

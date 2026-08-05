@@ -823,7 +823,10 @@ export default {
           this.plan.linename = firstMatrix.linename || this.selectedLine;
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
-          this.plan.customer = firstMatrix.customer || this.selectedCustomer;
+          this.plan.customer = this.selectedCustomer
+            || firstMatrix.customer
+            || this.plan.customer
+            || '';
           this.plan.moldname = firstMatrix.moldname || '';
           this.plan.toolname = firstMatrix.toolname || '';
           this.plan.activecavity = 1;
@@ -845,7 +848,9 @@ export default {
         this.plan.linename = this.selectedLine;
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
-        this.plan.customer = this.selectedCustomer;
+        this.plan.customer = this.selectedCustomer
+          || this.plan.customer
+          || '';
         this.plan.activecavity = 1;
         this.plan.machinedetails = [];
         this.selectedMatrix.forEach((part) => {
