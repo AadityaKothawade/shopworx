@@ -152,8 +152,10 @@
           >
             <div style="line-height: 1;
              display: flex; align-items: center; justify-content: center;">
-              <span class="display-1
-               font-weight-medium mb-0">{{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}</span>
+              <span :class="`display-1 font-weight-medium mb-0
+               ${color}--text text--lighten-4`">
+                {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
+              </span>
             </div>
           </v-progress-circular>
         </div>
@@ -442,13 +444,13 @@ export default {
         return `${this.color} lighten-4`;
       }
       const { oee } = this.machine;
-      if (oee > 100) {
-        return 'blue -3';
+      if (oee >= 100) {
+        return '#60A5FA';
       }
       if (oee >= 85) {
-        return 'green -3';
+        return '#86EFAC';
       }
-      return 'yellow';
+      return '#FDBA74';
     },
   },
   methods: {
