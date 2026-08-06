@@ -85,6 +85,14 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+            dense
+            filled
+            hide-details
+            label="Remark"
+            class="mt-4"
+            v-model="remarkText"
+          ></v-text-field>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -114,6 +122,7 @@ export default {
       saving: false,
       selectedReason: null,
       selectedDepartment: null, // ADD THIS
+      remarkText: '',
       btnDisable: false,
       toggleHide: false,
       downtimes: [],
@@ -189,12 +198,19 @@ export default {
         reasoncode: this.selectedReason.reasoncode,
         category: this.selectedReason.category,
         department: this.selectedReason.department,
+
       };
 
       const isPlanned = getPlannedValue(this.selectedReason, this.downtimeReasons);
 
       if (isPlanned !== null) {
         payload.isPlanned = isPlanned;
+      }
+
+      const remark = this.remarkText.trim();
+
+      if (remark) {
+        payload.remark = remark;
       }
 
       this.selectedDowntimes.forEach(async (item) => {
@@ -206,6 +222,7 @@ export default {
       });
       this.setSelectedDowntimes([]);
       this.setToggleSelection(this.toggleHide);
+      this.remarkText = '';
       this.saving = false;
       this.dialog = false;
     },

@@ -119,6 +119,7 @@ export default {
           reasoncode: '',
           category: '',
           department: '',
+
         };
 
         if (val) {
