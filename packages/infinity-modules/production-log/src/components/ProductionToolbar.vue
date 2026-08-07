@@ -52,14 +52,18 @@ export default {
       'productionCount',
     ]),
     ...mapGetters('webApp', ['filters', 'filteredRecords']),
+    ...mapGetters('productionLog', ['machineFilterField']),
     ...mapGetters('helper', ['locale']),
     machine() {
       let machine = '';
-      if (this.filters && this.filters.machinename) {
-        if (this.filters.machinename.value === 'All') {
-          machine = this.$t('production.allMachines');
+      const field = this.machineFilterField;
+      if (this.filters && this.filters[field]) {
+        if (this.filters[field].value === 'All') {
+          machine = field === 'linename'
+            ? 'All Lines'
+            : this.$t('production.allMachines');
         } else {
-          machine = this.filters.machinename.value;
+          machine = this.filters[field].value;
         }
       }
       return machine;

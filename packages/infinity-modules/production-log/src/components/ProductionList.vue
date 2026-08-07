@@ -25,10 +25,10 @@
           v-for="(machineData, machineKey, j) in shiftData"
         >
           <div class="title d-inline-block">
-            {{ machineKey }}
+            {{ machineData.displayName || machineKey }}
             <assign-operator
               :shift="shiftKey"
-              :machine="machineKey"
+              :machine="machineData.machinename || machineKey"
               :operator="{
                 operatorcode: machineData.operatorcode,
                 operatorname: machineData.operatorname,
