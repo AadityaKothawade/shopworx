@@ -9,9 +9,12 @@
     dark
     :color="`${color} darken-2`"
   >
-    <v-card-title class="headline font-weight-medium justify-space-between pb-0 flex-shrink-0">
-      <div class="text-truncate mr-2">{{ machine.machinename }}</div>
-      <div class="text-truncate">{{ showOperatorName }}</div>
+    <v-card-title class="headline font-weight-medium pb-0 flex-shrink-0 d-flex align-center">
+      <div class="text-truncate flex-grow-1 mr-2">{{ machine.machinename }}</div>
+      <div class="d-flex align-center flex-shrink-0">
+        <div class="text-truncate mr-2">{{ showOperatorName }}</div>
+        <mold-change-badge :value="machine.moldchange" />
+      </div>
     </v-card-title>
 
     <div class="flex-grow-1 px-4 pb-1 d-flex flex-column" style="min-height: 0;">
@@ -178,9 +181,13 @@
 <script>
 import { mapState } from 'vuex';
 import { timeDistance, distanceInWordsToNow } from '@shopworx/services/util/date.service';
+import MoldChangeBadge from './MoldChangeBadge.vue';
 
 export default {
   name: 'DetailView',
+  components: {
+    MoldChangeBadge,
+  },
   props: {
     machine: {
       type: Object,

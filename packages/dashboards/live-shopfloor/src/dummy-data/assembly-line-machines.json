@@ -102,7 +102,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 180,
         "rejected": 2,
         "timeTarget": 180,
@@ -131,7 +131,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 150,
         "rejected": 1,
         "timeTarget": 180,
@@ -160,7 +160,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 350,
         "rejected": 12,
         "timeTarget": 180,
@@ -276,7 +276,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 180,
         "rejected": 2,
         "timeTarget": 180,
@@ -305,7 +305,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 150,
         "rejected": 1,
         "timeTarget": 180,
@@ -334,7 +334,7 @@
       {
         "planid": "PLAN-ASM-002",
         "operatorname": "Demo Operator",
-        "partname": "Assembly Part B",
+        "partname": "Assembly Part A",
         "produced": 350,
         "rejected": 12,
         "timeTarget": 180,

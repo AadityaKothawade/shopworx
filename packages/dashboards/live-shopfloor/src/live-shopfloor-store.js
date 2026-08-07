@@ -2,13 +2,19 @@ import { reactiveSetArray, set } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import HourService from '@shopworx/services/api/hour.service';
 import assemblyLineMachines from './dummy-data/assembly-line-machines.json';
+import assemblyLineNextPlans from './dummy-data/assembly-line-next-plans.json';
+import {
+  resolveMoldChange,
+  shouldFetchNextPlan,
+} from './utils/mold-change';
 
 const REPORTS = {
   hour: 'hourlyliveshopfloor',
   shift: 'shiftliveshopfloor',
 };
 
-const USE_DUMMY_DATA = false;
+const USE_DUMMY_DATA = process.env.VUE_APP_LIVE_SHOPFLOOR_USE_DUMMY_DATA === 'true';
+const NEXT_PLAN_CACHE_TTL = 60000;
 
 const computeMachineStats = (machine) => {
   const {
@@ -45,16 +51,26 @@ const computeMachineStats = (machine) => {
   };
 };
 
-const withMachineStatus = (machines, machineStatus) => {
+const withMachineStatus = (machines, machineStatus, nextPlanCacheByMachine) => {
   if (!machineStatus || !machineStatus.length) {
-    return machines;
+    return machines.map((machine) => {
+      const nextPlan = nextPlanCacheByMachine?.[machine.machinename]?.nextPlan || null;
+      return {
+        ...machine,
+        moldchange: resolveMoldChange(machine, nextPlan),
+      };
+    });
   }
   const statusByMachine = new Map(machineStatus.map((status) => [status.machinename, status]));
 
   return machines.map((machine) => {
     const status = statusByMachine.get(machine.machinename);
+    const nextPlan = nextPlanCacheByMachine?.[machine.machinename]?.nextPlan || null;
     if (!status) {
-      return machine;
+      return {
+        ...machine,
+        moldchange: resolveMoldChange(machine, nextPlan),
+      };
     }
     return {
       ...machine,
@@ -62,6 +78,7 @@ const withMachineStatus = (machines, machineStatus) => {
       missedproductionstarttime: status.missedproductionstarttime,
       missedproductionlasttime: status.missedproductionlasttime,
       machinestatus: status.status === 'noPlan' ? 'NOPLAN' : machine.machinestatus,
+      moldchange: resolveMoldChange(machine, nextPlan),
     };
   });
 };
@@ -108,6 +125,9 @@ const withDefaultAssemblyFields = (machines) => (
 
 const isDummyDataEnabled = () => (
   USE_DUMMY_DATA
+  || (typeof window !== 'undefined'
+    && window.location
+    && window.location.hash.includes('useDummyData=true'))
 );
 
 const getReportMachines = async (dispatch, payload, selectedView) => {
@@ -131,6 +151,10 @@ const getReportMachines = async (dispatch, payload, selectedView) => {
   }
   return [];
 };
+
+const getDummyNextPlanForMachine = (machineName) => (
+  assemblyLineNextPlans.find((plan) => plan.machinename === machineName) || null
+);
 
 const getLineStatusMachine = (machines) => {
   const downtimeMachines = machines.filter((machine) => machine.isdowntime === true);
@@ -220,6 +244,8 @@ export default ({
     selectedFields: [],
     allFields: null,
     machineStatus: null,
+    nextPlanCacheByMachine: {},
+    nextPlanLoadingByMachine: {},
     machines: [],
     cells: [],
     devices: [],
@@ -257,6 +283,21 @@ export default ({
     setCols: set('cols'),
     setDevices: set('devices'),
     setMachineStatus: set('machineStatus'),
+    setNextPlanCache(state, { machineName, nextPlan, fetchedAt }) {
+      state.nextPlanCacheByMachine = {
+        ...state.nextPlanCacheByMachine,
+        [machineName]: {
+          nextPlan,
+          fetchedAt,
+        },
+      };
+    },
+    setNextPlanLoading(state, { machineName, loading }) {
+      state.nextPlanLoadingByMachine = {
+        ...state.nextPlanLoadingByMachine,
+        [machineName]: loading,
+      };
+    },
   },
   actions: {
     getShifts: async ({ commit, dispatch }) => {
@@ -335,6 +376,74 @@ export default ({
       }
       return false;
     },
+    getNextPlanForMachine: async ({
+      state, commit, dispatch,
+    }, machineName) => {
+      if (!machineName) {
+        return null;
+      }
+
+      if (isDummyDataEnabled()) {
+        const nextPlan = getDummyNextPlanForMachine(machineName);
+        commit('setNextPlanCache', {
+          machineName,
+          nextPlan,
+          fetchedAt: Date.now(),
+        });
+        return nextPlan;
+      }
+
+      const cacheEntry = state.nextPlanCacheByMachine[machineName];
+      if (
+        cacheEntry
+        && cacheEntry.fetchedAt
+        && (Date.now() - cacheEntry.fetchedAt) < NEXT_PLAN_CACHE_TTL
+      ) {
+        return cacheEntry.nextPlan || null;
+      }
+
+      if (state.nextPlanLoadingByMachine[machineName]) {
+        return cacheEntry ? cacheEntry.nextPlan || null : null;
+      }
+
+      commit('setNextPlanLoading', { machineName, loading: true });
+      try {
+        const records = await dispatch(
+          'element/getRecords',
+          {
+            elementName: 'planning',
+            query: `?query=machinename=="${machineName}"%26%26status=="notStarted"`
+              + '&sortquery=sortorder==1&pagenumber=1&pagesize=1',
+          },
+          { root: true },
+        );
+        const nextPlan = records && records.length ? records[0] : null;
+        commit('setNextPlanCache', {
+          machineName,
+          nextPlan,
+          fetchedAt: Date.now(),
+        });
+        return nextPlan;
+      } catch {
+        commit('setNextPlanCache', {
+          machineName,
+          nextPlan: null,
+          fetchedAt: Date.now(),
+        });
+        return null;
+      } finally {
+        commit('setNextPlanLoading', { machineName, loading: false });
+      }
+    },
+    warmUpNextPlanCache: async ({ dispatch }, machines = []) => {
+      const candidates = machines.filter((machine) => shouldFetchNextPlan(machine));
+      if (!candidates.length) {
+        return [];
+      }
+      return Promise.all(
+        candidates.map((machine) => dispatch('getNextPlanForMachine', machine.machinename)),
+      );
+    },
     getDevices: async ({ commit, dispatch }) => {
       const records = await dispatch(
         'element/getRecords',
@@ -402,13 +511,17 @@ export default ({
               produced,
               rejected,
             } = m.production[0];
-            const { plannedquantity } = m.production[0];
+            const plannedquantity = m.plannedquantity
+              || m.production[0].plannedquantity
+              || null;
             machinePayload.planid = planid;
             machinePayload.operatorname = operatorname;
             // eslint-disable-next-line camelcase
             machinePayload.anetwt_sum = anetwt_sum;
             machinePayload.plannedquantity = plannedquantity;
             machinePayload.producedqty = produced;
+            machinePayload.actualquantity = produced;
+            machinePayload.qty = produced;
             machinePayload.rejectedqty = rejected !== undefined || null ? rejected : 0;
           }
           const machineStats = computeMachineStats({ ...m, ...machinePayload, workingTime });
@@ -424,6 +537,7 @@ export default ({
         });
         commit('setMachineCell', cells);
         const allMachines = sortArray(mappedMachines, 'machinename');
+        await dispatch('warmUpNextPlanCache', allMachines);
         if (allMachines && allMachines.length > 0) {
           const customFields = [];
           const findAvailability = allMachines.findIndex((obj) => Object.keys(obj).includes('availability'));
@@ -490,7 +604,9 @@ export default ({
     },
   },
   getters: {
-    machinesWithStatus: ({ machines, machineStatus }) => withMachineStatus(machines, machineStatus),
+    machinesWithStatus: ({ machines, machineStatus, nextPlanCacheByMachine }) => (
+      withMachineStatus(machines, machineStatus, nextPlanCacheByMachine)
+    ),
 
     assemblyLineCards: (_, { machinesWithStatus }) => (
       groupMachinesByAssemblyLine(machinesWithStatus)

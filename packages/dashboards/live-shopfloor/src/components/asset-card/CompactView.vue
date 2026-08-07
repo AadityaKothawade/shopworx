@@ -19,30 +19,36 @@
             </span>
           </v-list-item-title>
           <v-list-item-subtitle class="white--text">
-            <v-window v-model="card" v-if="machineStat === 'NOPLAN' ?
-              false : machine.production.length">
-              <v-window-item v-for="(prod, n) in machine.production" :key="n">
-                <div class="d-flex justify-space-between align-center">
-                  <div
-                    :class="`d-inline-block text-truncate
-                    font-weight-regular ${color}--text text--lighten-4`"
-                    style="max-width: 56vw"
-                  >
-                    {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
-                  </div>
-                  <div>
-                    <span
-                      :class="`${color}--text text--lighten-4 font-weight-medium`"
+            <div class="d-flex align-center">
+              <v-window
+                v-model="card"
+                v-if="machineStat === 'NOPLAN' ? false : machine.production.length"
+                class="flex-grow-1 mr-2"
+              >
+                <v-window-item v-for="(prod, n) in machine.production" :key="n">
+                  <div class="d-flex justify-space-between align-center">
+                    <div
+                      :class="`d-inline-block text-truncate
+                      font-weight-regular ${color}--text text--lighten-4`"
+                      style="max-width: 56vw"
                     >
-                      {{ prod.produced || 0 }}</span
-                    >
-                    <span :class="`${color}--text text--lighten-4`"
-                      >/{{ prod.timeTarget }}
-                    </span>
+                      {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
+                    </div>
+                    <div>
+                      <span
+                        :class="`${color}--text text--lighten-4 font-weight-medium`"
+                      >
+                        {{ prod.produced || 0 }}</span
+                      >
+                      <span :class="`${color}--text text--lighten-4`"
+                        >/{{ prod.timeTarget }}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </v-window-item>
-            </v-window>
+                </v-window-item>
+              </v-window>
+              <mold-change-badge :value="machine.moldchange" />
+            </div>
           </v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
@@ -174,9 +180,13 @@
 <script>
 import { mapState } from 'vuex';
 import { timeDistance, distanceInWordsToNow } from '@shopworx/services/util/date.service';
+import MoldChangeBadge from './MoldChangeBadge.vue';
 
 export default {
   name: 'CompactView',
+  components: {
+    MoldChangeBadge,
+  },
   props: {
     machine: {
       type: Object,
