@@ -5,7 +5,7 @@
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
-        {{ now }} | {{ currentShift }}
+       {{ selectedCellKey}} | {{ now }} | {{ currentShift }}
       </span>
     </portal>
     <v-container
@@ -208,6 +208,7 @@ export default {
     ...mapState('shopfloor', [
       'currentShift',
       'selectedView',
+      'selectedCell',
       'currentTime',
       'devices',
       'machineStatus',
@@ -231,6 +232,9 @@ export default {
     },
     shopfloorTitleKey() {
       return `shopfloorDashboard.title${this.selectedView || 'shift'}`;
+    },
+    selectedCellKey() {
+      return `${this.selectedCell || 'Selected All'}`;
     },
     isPreviewLayout() {
       return this.isTV || this.isFullscreen;
