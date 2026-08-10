@@ -7,14 +7,27 @@
     >
       <v-list-item two-line>
         <v-list-item-content>
-          <v-list-item-title class="white--text d-flex justify-space-between">
-            <span>
-              {{ machine.machinename }}
-            </span>
-            <span>
+          <v-list-item-title class="white--text d-flex justify-space-between align-center">
+            <div class="d-flex align-center flex-grow-1 mr-2" style="min-width: 0;">
+              <span class="text-truncate">
+                {{ machine.machinename }}
+              </span>
+              <v-chip
+                v-if="machine.moldchange"
+                color="warning"
+                text-color="black"
+                x-small
+                class="ml-2 flex-shrink-0 font-weight-bold blink-chip mold-change-chip"
+                label
+                title="Mold change required"
+              >
+                Mold Change
+              </v-chip>
+            </div>
+            <span class="flex-shrink-0">
               {{ showOperatorName }}
             </span>
-            <span>
+            <span class="flex-shrink-0">
               {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
             </span>
           </v-list-item-title>
@@ -47,7 +60,6 @@
                   </div>
                 </v-window-item>
               </v-window>
-              <mold-change-badge :value="machine.moldchange" />
             </div>
           </v-list-item-subtitle>
         </v-list-item-content>
@@ -180,13 +192,9 @@
 <script>
 import { mapState } from 'vuex';
 import { timeDistance, distanceInWordsToNow } from '@shopworx/services/util/date.service';
-import MoldChangeBadge from './MoldChangeBadge.vue';
 
 export default {
   name: 'CompactView',
-  components: {
-    MoldChangeBadge,
-  },
   props: {
     machine: {
       type: Object,
@@ -508,6 +516,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+  .mold-change-chip {
+    font-size: 12px !important;
+  }
+
   .power-icon {
      font-size: 30px;
      border-radius: 20px 20px 20px 20px;

@@ -10,10 +10,22 @@
     :color="`${color} darken-2`"
   >
     <v-card-title class="headline font-weight-medium pb-0 flex-shrink-0 d-flex align-center">
-      <div class="text-truncate flex-grow-1 mr-2">{{ machine.machinename }}</div>
-      <div class="d-flex align-center flex-shrink-0">
-        <div class="text-truncate mr-2">{{ showOperatorName }}</div>
-        <mold-change-badge :value="machine.moldchange" />
+      <div class="d-flex align-center flex-grow-1 mr-2" style="min-width: 0;">
+        <div class="text-truncate">{{ machine.machinename }}</div>
+        <v-chip
+          v-if="machine.moldchange"
+          color="warning"
+          text-color="black"
+          x-small
+          class="ml-2 flex-shrink-0 font-weight-bold blink-chip mold-change-chip"
+          label
+          title="Mold change required"
+        >
+          Mold Change
+        </v-chip>
+      </div>
+      <div class="text-truncate flex-shrink-0">
+        {{ showOperatorName }}
       </div>
     </v-card-title>
 
@@ -181,13 +193,9 @@
 <script>
 import { mapState } from 'vuex';
 import { timeDistance, distanceInWordsToNow } from '@shopworx/services/util/date.service';
-import MoldChangeBadge from './MoldChangeBadge.vue';
 
 export default {
   name: 'DetailView',
-  components: {
-    MoldChangeBadge,
-  },
   props: {
     machine: {
       type: Object,
@@ -650,8 +658,12 @@ div[class*="text--lighten-4"]:not(.display-1):not(.title) {
   100% { opacity: 0.2; }
 }
 
-.blink-chip {
+  .blink-chip {
   animation: blink-warning 1.5s infinite;
+}
+
+.mold-change-chip {
+  font-size: 12px !important;
 }
 
 @keyframes blink-warning {
