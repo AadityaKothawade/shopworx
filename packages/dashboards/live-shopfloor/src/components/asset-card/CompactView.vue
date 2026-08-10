@@ -447,11 +447,38 @@ export default {
     },
   },
   methods: {
+    normalizeTimestamp(datetime) {
+      if (datetime === null || datetime === undefined || datetime === '') {
+        return null;
+      }
+      if (typeof datetime === 'number') {
+        return Number.isFinite(datetime) ? datetime : null;
+      }
+      if (typeof datetime === 'string') {
+        const trimmedDate = datetime.trim();
+        const numericDate = Number(trimmedDate);
+        if (Number.isFinite(numericDate)) {
+          return numericDate;
+        }
+        const parsedDate = Date.parse(trimmedDate);
+        return Number.isNaN(parsedDate) ? null : parsedDate;
+      }
+      return null;
+    },
     getStrictDistance(datetime) {
-      return timeDistance(datetime, this.currentTime);
+      const date = this.normalizeTimestamp(datetime);
+      const currentTime = this.normalizeTimestamp(this.currentTime);
+      if (!date || !currentTime) {
+        return '-';
+      }
+      return timeDistance(date, currentTime);
     },
     getDistance(datetime) {
-      return distanceInWordsToNow(datetime, { addSuffix: true });
+      const date = this.normalizeTimestamp(datetime);
+      if (!date) {
+        return '-';
+      }
+      return distanceInWordsToNow(date, { addSuffix: true });
     },
     next() {
       if (this.card + 1 === this.machine.production.length) {

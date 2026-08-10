@@ -14,7 +14,7 @@ const REPORTS = {
 };
 
 const USE_DUMMY_DATA = process.env.VUE_APP_LIVE_SHOPFLOOR_USE_DUMMY_DATA === 'true';
-const NEXT_PLAN_CACHE_TTL = 60000;
+const nextPlanCacheTtl = 60000;
 
 const computeMachineStats = (machine) => {
   const {
@@ -397,7 +397,7 @@ export default ({
       if (
         cacheEntry
         && cacheEntry.fetchedAt
-        && (Date.now() - cacheEntry.fetchedAt) < NEXT_PLAN_CACHE_TTL
+        && (Date.now() - cacheEntry.fetchedAt) < nextPlanCacheTtl
       ) {
         return cacheEntry.nextPlan || null;
       }

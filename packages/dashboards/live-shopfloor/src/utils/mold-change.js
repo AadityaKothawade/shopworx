@@ -72,26 +72,49 @@ export const shouldFetchNextPlan = (machine = {}) => {
 
 export const resolveMoldChange = (machine = {}, nextPlan = null) => {
   const completionPercentage = getCompletionPercentage(machine);
-  if (completionPercentage === null || completionPercentage <= 90) {
-    return false;
-  }
-
   const currentPlanId = getCurrentPlanId(machine);
   const nextPlanId = nextPlan?.planid || '';
 
-  if (!currentPlanId || !nextPlanId) {
+  let moldChangeFound = false;
+  if (completionPercentage === null || completionPercentage <= 90) {
+    // console.log('Mold change evaluation', {
+    //   machinename: machine.machinename || '',
+    //   currentPlanId,
+    //   nextPlanId,
+    //   completionPercentage,
+    //   moldChangeFound,
+    // });
     return false;
   }
 
-  const moldChangeFound = currentPlanId !== nextPlanId;
-  if (moldChangeFound) {
-    console.log('Mold change found', {
-      machinename: machine.machinename || '',
-      currentPlanId,
-      nextPlanId,
-      completionPercentage,
-    });
+  if (!currentPlanId || !nextPlanId) {
+    // console.log('Mold change evaluation', {
+    //   machinename: machine.machinename || '',
+    //   currentPlanId,
+    //   nextPlanId,
+    //   completionPercentage,
+    //   moldChangeFound,
+    // });
+    return false;
   }
+
+  moldChangeFound = currentPlanId !== nextPlanId;
+  // console.log('Mold change evaluation', {
+  //   machinename: machine.machinename || '',
+  //   currentPlanId,
+  //   nextPlanId,
+  //   completionPercentage,
+  //   moldChangeFound,
+  // });
+
+  // if (moldChangeFound) {
+  //   console.log('Mold change found', {
+  //     machinename: machine.machinename || '',
+  //     currentPlanId,
+  //     nextPlanId,
+  //     completionPercentage,
+  //   });
+  // }
 
   return moldChangeFound;
 };
