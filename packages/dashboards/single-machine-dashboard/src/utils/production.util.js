@@ -7,6 +7,7 @@ import {
 } from './number.util';
 
 export const getEfficiencyValue = (production = {}, fallback = 0) => {
+  console.log('efficeincy****', production, 'fallback', fallback);
   const actualQuantity = toFiniteNumber(
     production.actualquantity ?? production.produced,
   );

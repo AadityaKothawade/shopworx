@@ -4,10 +4,10 @@ import {
   isTerminalPlanStatus,
   pickLatestPlanningPlan,
 } from '../utils/planning.util';
-
-const getRecordsArray = (records) => (
-  Array.isArray(records) ? records : records?.results || []
-);
+import {
+  getDummyPlanningRecords,
+  isDummyDataEnabled,
+} from './dummy-data.service';
 
 const getPlanningRecords = async (dispatch, query) => {
   const records = await dispatch(
@@ -22,7 +22,7 @@ const getPlanningRecords = async (dispatch, query) => {
   return records;
 };
 
-const filterNonTerminalPlans = (records) => getRecordsArray(records)
+const filterNonTerminalPlans = (records) => records
   .filter((plan) => !isTerminalPlanStatus(plan?.status));
 
 const filterPlansByMachine = (records, machineName) => records
@@ -75,9 +75,7 @@ const filterTerminalPlansForWindow = ({
   shiftStart,
   shiftEnd,
 }) => {
-  const rawRecords = getRecordsArray(records);
-
-  const filteredRecords = rawRecords
+  const filteredRecords = records
     .filter((plan) => {
       const trimmedMatch = `${plan?.machinename || ''}`.trim()
         === `${machineName || ''}`.trim();
@@ -134,23 +132,27 @@ export const getScheduledPlansForWindow = async ({
   shiftStart,
   shiftEnd,
   currentDate,
+  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return [];
   }
 
-  const records = await getPlanningRecords(
-    dispatch,
-    buildWindowedScheduledPlansQuery({
-      machineName,
-      shiftStart,
-      shiftEnd,
-      currentDate,
-    }),
-  );
+  const records = isDummyDataEnabled(config)
+    ? getDummyPlanningRecords({ machineName, shiftStart })
+    : await getPlanningRecords(
+      dispatch,
+      buildWindowedScheduledPlansQuery({
+        machineName,
+        shiftStart,
+        shiftEnd,
+        currentDate,
+      }),
+    );
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
 
   return filterScheduledPlansForWindow({
-    records,
+    records: rawRecords,
     machineName,
     shiftStart,
     shiftEnd,
@@ -163,6 +165,7 @@ export const getPlanningPlansForWindow = async ({
   shiftStart,
   shiftEnd,
   inProgressPlanId = null,
+  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return {
@@ -170,16 +173,18 @@ export const getPlanningPlansForWindow = async ({
       scheduledPlans: [],
     };
   }
-  const records = await getPlanningRecords(
-    dispatch,
-    buildPlanningWindowQuery({
-      machineName,
-      shiftStart,
-      shiftEnd,
-      inProgressPlanId,
-    }),
-  );
-  const rawRecords = getRecordsArray(records);
+  const records = isDummyDataEnabled(config)
+    ? getDummyPlanningRecords({ machineName, shiftStart })
+    : await getPlanningRecords(
+      dispatch,
+      buildPlanningWindowQuery({
+        machineName,
+        shiftStart,
+        shiftEnd,
+        inProgressPlanId,
+      }),
+    );
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
   const terminalPlans = filterTerminalPlansForWindow({
     records: rawRecords,
     machineName,
@@ -204,24 +209,30 @@ export const getLatestTerminalPlan = async ({
   machineName,
   shiftStart,
   shiftEnd,
+  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return null;
   }
 
-  const terminalRecords = await getPlanningRecords(
-    dispatch,
-    buildTerminalPlansQuery({
-      machineName,
-      shiftStart,
-      shiftEnd,
-      sortquery: 'actualend==-1',
-      pagesize: 5,
-    }),
-  );
+  const terminalRecords = isDummyDataEnabled(config)
+    ? getDummyPlanningRecords({ machineName, shiftStart })
+    : await getPlanningRecords(
+      dispatch,
+      buildTerminalPlansQuery({
+        machineName,
+        shiftStart,
+        shiftEnd,
+        sortquery: 'actualend==-1',
+        pagesize: 5,
+      }),
+    );
+  const rawRecords = Array.isArray(terminalRecords)
+    ? terminalRecords
+    : terminalRecords?.results || [];
 
   const filteredRecords = filterTerminalPlansForWindow({
-    records: terminalRecords,
+    records: rawRecords,
     machineName,
     shiftStart,
     shiftEnd,
@@ -237,21 +248,26 @@ export const getTerminalPlans = async ({
   machineName,
   shiftStart,
   shiftEnd,
+  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return [];
   }
 
-  const terminalRecords = await getPlanningRecords(
-    dispatch,
-    buildTerminalPlansQuery({
-      machineName,
-      shiftStart,
-      shiftEnd,
-    }),
-  );
+  const terminalRecords = isDummyDataEnabled(config)
+    ? getDummyPlanningRecords({ machineName, shiftStart })
+    : await getPlanningRecords(
+      dispatch,
+      buildTerminalPlansQuery({
+        machineName,
+        shiftStart,
+        shiftEnd,
+      }),
+    );
 
-  const rawRecords = getRecordsArray(terminalRecords);
+  const rawRecords = Array.isArray(terminalRecords)
+    ? terminalRecords
+    : terminalRecords?.results || [];
 
   const filteredRecords = filterTerminalPlansForWindow({
     records: rawRecords,
@@ -266,19 +282,47 @@ export const getTerminalPlans = async ({
 export const getInProgressPlan = async ({
   dispatch,
   machineName,
+  lineName,
   planid,
+  isLineDashboard = false,
+  config,
 }) => {
-  if (!machineName || !planid) {
+  const queryMachineName = isLineDashboard ? lineName : machineName;
+
+  if (!queryMachineName || !planid) {
     return [];
   }
 
-  const encodedMachineName = encodeURIComponent(machineName);
-  const encodedPlanId = encodeURIComponent(planid);
+  if (isDummyDataEnabled(config)) {
+    return getDummyPlanningRecords({ machineName, planid });
+  }
 
-  const query = `?query=planid==%22${encodedPlanId}%22%26%26machinename==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
+  const encodedMachineName = encodeURIComponent(queryMachineName);
+  const encodedPlanId = encodeURIComponent(planid);
+  const machineQueryKey = isLineDashboard ? 'linename' : 'machinename';
+
+  const query = `?query=planid==%22${encodedPlanId}%22%26%26${machineQueryKey}==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
 
   const records = await getPlanningRecords(dispatch, query);
-  const rawRecords = getRecordsArray(records);
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
 
-  return rawRecords;
+  if (!isLineDashboard) {
+    return rawRecords;
+  }
+
+  return rawRecords.map((record) => {
+    const machineDetails = Array.isArray(record.machinedetails)
+      ? record.machinedetails
+      : [];
+    const machineDetail = machineDetails.find((detail) => (
+      `${detail?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
+    )) || machineDetails.find((detail) => (
+      `${detail?.linename || ''}`.trim() === `${lineName || ''}`.trim()
+    ));
+
+    return {
+      ...record,
+      stdcycletime: machineDetail?.stdcycletime,
+    };
+  });
 };

@@ -1,5 +1,9 @@
 import moment from 'moment';
 import {
+  getDummyDowntimeRecords,
+  isDummyDataEnabled,
+} from '../service/dummy-data.service';
+import {
   getLatestTerminalPlan,
   getPlanningPlansForWindow,
   getScheduledPlansForWindow,
@@ -8,6 +12,9 @@ import {
 import {
   getFirstFiniteTimestamp,
 } from '../utils/number.util';
+import {
+  getSelectedDashboardMachines,
+} from '../utils/machine.util';
 import {
   getPlanEndTimestamp,
   getPlanScheduledEndTimestamp,
@@ -339,15 +346,32 @@ export default {
   },
 
   actions: {
-    async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, rootState }) {
+    async GET_TODAY_DOWNTIME_DATA({
+      commit,
+      dispatch,
+      rootGetters,
+      rootState,
+    }) {
       const dashboardState = rootState.singleMachineDashboard || {};
       const today = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
-      const machineName = dashboardState.machinedata?.machinename
+      const { statusMachine } = getSelectedDashboardMachines(
+        dashboardState.machines,
+        dashboardState,
+      );
+      const machineName = statusMachine?.machinename
+        || dashboardState.machinedata?.machinename
         || dashboardState.machineName;
 
       if (!today || !machineName) {
         commit('SET_TODAY_DOWNTIME_DATA', []);
         return false;
+      }
+
+      if (isDummyDataEnabled(dashboardState.config)) {
+        commit('SET_TODAY_DOWNTIME_DATA', getDummyDowntimeRecords(
+          rootGetters['singleMachineDashboard/businessDayStartTimestamp'],
+        ));
+        return true;
       }
 
       const records = await dispatch(
@@ -393,6 +417,7 @@ export default {
           shiftStart,
           shiftEnd,
           inProgressPlanId,
+          config: dashboardState.config,
         });
 
         terminalPlans = planningWindow.terminalPlans;
@@ -472,6 +497,7 @@ export default {
         machineName,
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
+        config: dashboardState.config,
       });
     },
 
@@ -501,6 +527,7 @@ export default {
         machineName,
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
+        config: dashboardState.config,
       });
     },
 
@@ -523,6 +550,7 @@ export default {
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
         currentDate,
+        config: rootState.singleMachineDashboard?.config,
       });
     },
   },

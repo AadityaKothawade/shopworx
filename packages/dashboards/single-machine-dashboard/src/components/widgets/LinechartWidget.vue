@@ -43,6 +43,7 @@ export default {
   computed: {
     ...mapState('singleMachineDashboard', [
       'currentTime',
+      'isLineDashboard',
       'inProgressData',
       'label',
       'config',
@@ -91,21 +92,33 @@ export default {
       const tagName = this.widgetData.colsToDisplay.primary;
       const minOffset = this.cycleTimeConfig.minOffset || 0;
       const maxOffset = this.cycleTimeConfig.maxOffset || 0;
-      const standardCycleTimeRaw = Number(
-        this.inProgressData?.stdcycletime
-        ?? this.productionstatus?.stdcycletime
-        ?? this.productionstatus?.cycletime
-        ?? 0,
-      ) || 0;
+      const planningStdCycleTime = Number(this.inProgressData?.stdcycletime) || 0;
+      let standardCycleTimeRaw = 0;
+      if (this.isLineDashboard) {
+        standardCycleTimeRaw = planningStdCycleTime > 0
+          ? 3600 / planningStdCycleTime
+          : 0;
+      } else {
+        standardCycleTimeRaw = Number(
+          this.inProgressData?.stdcycletime
+          ?? this.productionstatus?.stdcycletime
+          ?? this.productionstatus?.cycletime
+          ?? 0,
+        ) || 0;
+      }
+      console.log('standardCycleTimeRaw', standardCycleTimeRaw);
       if (standardCycleTimeRaw > 0) {
         this.lastValidPlotLineData = standardCycleTimeRaw;
       }
       this.plotLineData = standardCycleTimeRaw > 0
         ? standardCycleTimeRaw
         : this.lastValidPlotLineData || 1;
-      const sourceData = Array.isArray(newData) && newData.length
-        ? newData
-        : this.buildFallbackCycleTimeData(tagName.seriesname, this.plotLineData);
+      let sourceData = [];
+      if (Array.isArray(newData) && newData.length) {
+        sourceData = newData;
+      } else if (!this.isLineDashboard) {
+        sourceData = this.buildFallbackCycleTimeData(tagName.seriesname, this.plotLineData);
+      }
 
       for (let index = 0; index < sourceData.length; index += 1) {
         this.seriesData.push(Number(sourceData[index][tagName.seriesname]) || 0);

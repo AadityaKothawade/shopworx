@@ -1,19 +1,38 @@
-export const getMachineMasterRecords = (dispatch) => dispatch(
-  'element/getRecords',
-  {
-    elementName: 'machine',
-    query: '?sortquery=sequence==1',
-  },
-  { root: true },
-);
+import {
+  getDummyMachineMasterRecords,
+  getDummyMachineStatusRecords,
+  getDummyShiftLiveShopfloorMachines,
+  isDummyDataEnabled,
+} from './dummy-data.service';
 
-export const getMachineStatusRecords = (dispatch) => dispatch(
-  'element/getRecords',
-  {
-    elementName: 'machinestatus',
-  },
-  { root: true },
-);
+export const getMachineMasterRecords = (dispatch, config) => {
+  if (isDummyDataEnabled(config)) {
+    return getDummyMachineMasterRecords();
+  }
+
+  return dispatch(
+    'element/getRecords',
+    {
+      elementName: 'machine',
+      query: '?sortquery=sequence==1',
+    },
+    { root: true },
+  );
+};
+
+export const getMachineStatusRecords = (dispatch, config) => {
+  if (isDummyDataEnabled(config)) {
+    return getDummyMachineStatusRecords();
+  }
+
+  return dispatch(
+    'element/getRecords',
+    {
+      elementName: 'machinestatus',
+    },
+    { root: true },
+  );
+};
 
 const parseShiftLiveShopfloorReport = (reportData) => {
   try {
@@ -23,7 +42,11 @@ const parseShiftLiveShopfloorReport = (reportData) => {
   }
 };
 
-export const getShiftLiveShopfloorMachines = async (dispatch, payload) => {
+export const getShiftLiveShopfloorMachines = async (dispatch, payload, config) => {
+  if (isDummyDataEnabled(config)) {
+    return getDummyShiftLiveShopfloorMachines();
+  }
+
   const reportData = await dispatch(
     'report/executeReport',
     {

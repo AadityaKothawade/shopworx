@@ -1,5 +1,13 @@
 import moment from 'moment';
-import { getActiveSiteId } from '../utils/machine.util';
+import {
+  getDummyDowntimeParetoRecords,
+  getDummyScrapRecords,
+  isDummyDataEnabled,
+} from '../service/dummy-data.service';
+import {
+  getActiveSiteId,
+  getSelectedDashboardMachines,
+} from '../utils/machine.util';
 
 const getYYYYMMDD = (date) => Number(moment(date).format('YYYYMMDD'));
 
@@ -24,6 +32,20 @@ const getMtdReportRange = (currentDate) => ({
   end: getYesterdayYYYYMMDD(currentDate),
 });
 
+const filterRecordsByMachine = (records = [], machineName) => {
+  const recordList = records || [];
+
+  if (!machineName || !recordList.some((record) => record?.machinename)) {
+    return recordList;
+  }
+
+  const filteredRecords = recordList.filter((record) => (
+    `${record?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
+  ));
+
+  return filteredRecords.length ? filteredRecords : recordList;
+};
+
 export default {
   namespaced: true,
 
@@ -42,7 +64,7 @@ export default {
   },
 
   actions: {
-    async GET_DOWNTIME_DATA({
+    async GET_DOWNTIME_PARETO_DATA({
       commit,
       dispatch,
       rootState,
@@ -51,6 +73,11 @@ export default {
       const dashboardState = rootState.singleMachineDashboard || {};
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
+
+      if (isDummyDataEnabled(dashboardState.config)) {
+        commit('SET_DOWNTIME_DATA', getDummyDowntimeParetoRecords());
+        return true;
+      }
 
       const reportData = await dispatch(
         'report/executeReport',
@@ -69,9 +96,10 @@ export default {
       }
 
       commit('SET_DOWNTIME_DATA', getReportData(reportData));
+      return true;
     },
 
-    async GET_SCRAP_DATA({
+    async GET_SCRAP_PARETO_DATA({
       commit,
       dispatch,
       rootState,
@@ -80,6 +108,19 @@ export default {
       const dashboardState = rootState.singleMachineDashboard || {};
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
+      const { rejectionMachine } = getSelectedDashboardMachines(
+        dashboardState.machines,
+        dashboardState,
+      );
+      const machineName = rejectionMachine?.machinename || dashboardState.machineName;
+
+      if (isDummyDataEnabled(dashboardState.config)) {
+        commit('SET_SCRAP_DATA', filterRecordsByMachine(
+          getDummyScrapRecords(currentDate),
+          machineName,
+        ));
+        return true;
+      }
 
       const reportData = await dispatch(
         'report/executeReport',
@@ -97,7 +138,8 @@ export default {
         throw new Error('scrap');
       }
 
-      commit('SET_SCRAP_DATA', getReportData(reportData));
+      commit('SET_SCRAP_DATA', filterRecordsByMachine(getReportData(reportData), machineName));
+      return true;
     },
   },
 };

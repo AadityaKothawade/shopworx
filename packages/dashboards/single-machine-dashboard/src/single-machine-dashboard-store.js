@@ -11,6 +11,14 @@ import {
   getInProgressPlan,
 } from './service/planning.service';
 import {
+  getDummyAvailableTime,
+  getDummyBusinessTime,
+  getDummyCurrentTime,
+  getDummyScrapRecords,
+  getDummyShifts,
+  isDummyDataEnabled,
+} from './service/dummy-data.service';
+import {
   getMachineMasterRecords,
   getMachineStatusRecords,
   getShiftLiveShopfloorMachines,
@@ -26,12 +34,13 @@ import {
   getActiveSiteId,
   getCurrentMachine,
   getCurrentProduction,
+  getMachineLineName,
+  getSelectedDashboardMachines,
   getShopfloorProduction,
   isEventForSelectedMachine,
   isSameDate,
   isSameMachineName,
   isSameShift,
-  stripLineStationSuffix,
   updateMachineInList,
 } from './utils/machine.util';
 import {
@@ -97,6 +106,16 @@ const getFirstNonEmptyValue = (...values) => {
   ));
 
   return found === undefined ? '' : found;
+};
+
+const getLineSelectionName = (machines = [], selection) => {
+  const selectedName = `${selection || ''}`.trim();
+  const selectedMachine = machines.find((machine) => (
+    machine.linename === selectedName
+    || machine.machinename === selectedName
+  ));
+
+  return getMachineLineName(selectedMachine) || selectedName;
 };
 
 const getAsmProducedQuantity = (data = {}, fallback = 0) => toNumberOrZero(getFirstDefinedValue(
@@ -234,7 +253,9 @@ const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
     machine.actm_sum,
     machine.runtime,
   ));
+
   const standardCycleTime = toFiniteNumber(plan.stdcycletime);
+  console.log('std cycle time', standardCycleTime);
   const activeCavity = toFiniteNumber(getFirstDefinedValue(
     plan.activecavity,
     plan.cavity,
@@ -250,6 +271,7 @@ const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
 
 const mapShopfloorMachine = (machine, workingTime, options = {}) => {
   const production = getShopfloorProduction(machine);
+  const displayMachineName = getMachineLineName(machine);
 
   const actualQuantity = toNumberOrZero(getFirstDefinedValue(
     production.produced,
@@ -282,10 +304,12 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
     machine.stdproduction,
     0,
   ));
-  const timeTarget = toNumberOrZero(getShiftTimeTarget({
-    ...machine,
-    ...production,
-  }, fallbackTimeTarget));
+  const timeTarget = options.useProvidedTimeTarget
+    ? fallbackTimeTarget
+    : toNumberOrZero(getShiftTimeTarget({
+      ...machine,
+      ...production,
+    }, fallbackTimeTarget));
   const eta = toNumberOrZero(getFirstDefinedValue(
     production.eta,
     machine.eta,
@@ -356,7 +380,6 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
   };
 
   const efficiency = getEfficiencyValue(machineProduction, machineStats.performance);
-
   return {
     machine: {
       ...machine,
@@ -380,7 +403,7 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
       workingTime: resolvedWorkingTime,
     },
     summary: {
-      machinename: machine.machinename,
+      machinename: displayMachineName,
       machinestatus: machine.machinestatus,
       color: machine.color || production.color || '',
       colorcode: machine.colorcode || machine.colorCode || production.colorcode || production.colorCode || '',
@@ -417,6 +440,7 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
     },
     inProgressPlan: {
       planid,
+      machinename: machine.machinename,
       partname,
       plannedquantity: production.plannedquantity ?? 0,
       stdcycletime: production.stdcycletime ?? 0,
@@ -426,6 +450,58 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
     },
   };
 };
+
+const getSummaryOee = (summary = {}) => Number(((
+  toNumberOrZero(summary.utilisationPercent)
+  * toNumberOrZero(summary.efficiency)
+  * toNumberOrZero(summary.qualityPercent)
+) / 10000).toFixed(2));
+
+const mergeAsmSummaryByFlags = (
+  currentSummary = {},
+  nextSummary = {},
+  data = {},
+  isLineDashboard,
+) => {
+  if (!isLineDashboard) {
+    return nextSummary;
+  }
+
+  const summary = {
+    ...currentSummary,
+    machinename: nextSummary.machinename,
+  };
+
+  if (data.isdowntime === true) {
+    summary.machinestatus = nextSummary.machinestatus;
+    summary.color = nextSummary.color;
+    summary.colorcode = nextSummary.colorcode;
+    summary.statusColor = nextSummary.statusColor;
+    summary.utilisationPercent = nextSummary.utilisationPercent;
+  }
+
+  if (data.isproduction === true) {
+    summary.efficiency = nextSummary.efficiency;
+  }
+
+  if (data.isrejection === true) {
+    summary.qualityPercent = nextSummary.qualityPercent;
+  }
+
+  summary.oee = getSummaryOee(summary);
+
+  return summary;
+};
+
+const hasAsmStationFlags = (data = {}) => (
+  data.isdowntime !== undefined
+  || data.isproduction !== undefined
+  || data.isrejection !== undefined
+);
+
+const shouldApplyAsmStation = (data, flag, isLineDashboard) => (
+  !isLineDashboard || !hasAsmStationFlags(data) || data[flag] === true
+);
 
 const mergeInProgressPlanWithStdCycleTime = (plan, state) => ({
   ...plan,
@@ -699,8 +775,11 @@ export default {
       state.machineData = payload;
     },
     SET_SELECTED_MACHINE(state, payload) {
-      state.machineName = payload;
-      setStoredSelectedMachine(payload);
+      const selection = state.isLineDashboard
+        ? getLineSelectionName(state.machineData, payload)
+        : payload;
+      state.machineName = selection;
+      setStoredSelectedMachine(selection);
       // Clear machine-specific timeline data immediately so the previous
       // machine's plan/event cards do not stay visible during a reload.
       state.machinedata = null;
@@ -786,6 +865,12 @@ export default {
 
     async HANDLE_ASM_PRODUCTION({ commit, dispatch, state }, data) {
       const eventType = getAsmEventType(data);
+      const shouldUpdateStatus = shouldApplyAsmStation(data, 'isdowntime', state.isLineDashboard);
+      const shouldUpdateProduction = shouldApplyAsmStation(
+        data,
+        'isproduction',
+        state.isLineDashboard,
+      );
       const currentMachine = getCurrentMachine(state, data.machinename);
       const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       const eventPartname = getFirstDefinedValue(
@@ -830,7 +915,9 @@ export default {
         production: [updatedProduction],
       };
 
-      const mappedMachine = mapShopfloorMachine(machinePayload, workingTime);
+      const mappedMachine = mapShopfloorMachine(machinePayload, workingTime, {
+        useProvidedTimeTarget: isDummyDataEnabled(state.config),
+      });
       const nextProductionStatus = markAsmProductionStatus(
         mergeProductionStatusWithPlan(
           mappedMachine.production,
@@ -839,23 +926,35 @@ export default {
         state,
       );
       if (eventType === 'shift') {
-        commit('SET_MACHINE_DATA', mappedMachine.machine);
-        commit('SET_SUMMARY_DATA', mappedMachine.summary);
+        if (shouldUpdateStatus) {
+          commit('SET_MACHINE_DATA', mappedMachine.machine);
+        }
+        commit('SET_SUMMARY_DATA', mergeAsmSummaryByFlags(
+          state.summaryData,
+          mappedMachine.summary,
+          data,
+          state.isLineDashboard,
+        ));
       }
 
-      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
-      await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
-      await dispatch('cycleTimeShift/GET_CYCLETIME_DATA');
-      await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
+      if (shouldUpdateProduction) {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
+        await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+        await dispatch('cycleTimeShift/GET_CYCLETIME_DATA');
+        await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
+      }
       if (eventType === 'shift') {
         updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
       }
-      await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
+      if (shouldUpdateProduction) {
+        await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
+      }
 
       return true;
     },
 
     async HANDLE_ASM_DOWNTIME({ commit, dispatch, state }, data) {
+      const shouldUpdateStatus = shouldApplyAsmStation(data, 'isdowntime', state.isLineDashboard);
       const currentMachine = getCurrentMachine(state, data.machinename);
       const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       let machinestatus = currentMachine.machinestatus
@@ -881,23 +980,32 @@ export default {
         production: [currentProduction],
       };
 
-      commit('SET_MACHINE_DATA', machinePayload);
-      commit('SET_SUMMARY_DATA', {
-        ...(state.summaryData || {}),
-        machinename: machinePayload.machinename,
-        machinestatus,
-      });
-      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
-        machinename: machinePayload.machinename,
-        machinestatus,
-      }));
+      if (shouldUpdateStatus) {
+        commit('SET_MACHINE_DATA', machinePayload);
+        commit('SET_SUMMARY_DATA', {
+          ...(state.summaryData || {}),
+          machinename: getMachineLineName(machinePayload),
+          machinestatus,
+        });
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
+          machinename: machinePayload.machinename,
+          machinestatus,
+        }));
+      }
       updateMachineInList(commit, state, machinePayload, data.machinename);
-      await dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA');
+      if (shouldUpdateStatus) {
+        await dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA');
+      }
 
       return true;
     },
 
     async HANDLE_ASM_REJECTION({ commit, dispatch, state }, data) {
+      const shouldUpdateRejection = shouldApplyAsmStation(
+        data,
+        'isrejection',
+        state.isLineDashboard,
+      );
       const currentMachine = getCurrentMachine(state, data.machinename);
       const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
       const updatedProduction = getUpdatedProductionFromAsm(
@@ -921,7 +1029,9 @@ export default {
         production: [updatedProduction],
       };
 
-      const mappedMachine = mapShopfloorMachine(machinePayload, workingTime);
+      const mappedMachine = mapShopfloorMachine(machinePayload, workingTime, {
+        useProvidedTimeTarget: isDummyDataEnabled(state.config),
+      });
       const nextProductionStatus = markAsmProductionStatus(
         mergeProductionStatusWithPlan(
           mappedMachine.production,
@@ -930,21 +1040,37 @@ export default {
         state,
       );
 
-      commit('SET_MACHINE_DATA', mappedMachine.machine);
-      commit('SET_SUMMARY_DATA', mappedMachine.summary);
+      if (shouldUpdateRejection) {
+        if (!state.isLineDashboard) {
+          commit('SET_MACHINE_DATA', mappedMachine.machine);
+        }
+        commit('SET_SUMMARY_DATA', mergeAsmSummaryByFlags(
+          state.summaryData,
+          mappedMachine.summary,
+          data,
+          state.isLineDashboard,
+        ));
+      }
 
-      commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
-      await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
+      if (!state.isLineDashboard) {
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
+      }
+      if (shouldUpdateRejection) {
+        await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
+      }
       updateMachineInList(commit, state, mappedMachine.machine, data.machinename);
 
       return true;
     },
 
-    async GET_MACHINE_MASTER_DATA({ commit, dispatch }) {
-      const records = await getMachineMasterRecords(dispatch);
+    async GET_MACHINE_MASTER_DATA({ commit, dispatch, state }) {
+      const records = await getMachineMasterRecords(dispatch, state.config);
 
       if (records && records.length) {
         commit('SET_MACHINE_MASTER_DATA', records);
+        if (records.some((machine) => machine.linename)) {
+          commit('SET_DASHBOARD_TYPE', true);
+        }
         return;
       }
 
@@ -953,17 +1079,15 @@ export default {
 
     SET_DEFAULT_SELECTION({ commit, state }, machine) {
       const firstMachine = state.machineData && state.machineData.length
-        ? state.machineData[0].machinename
+        ? state.machineData[0]
         : null;
+      const firstMachineName = state.isLineDashboard
+        ? firstMachine?.linename || firstMachine?.machinename
+        : firstMachine?.machinename;
       const storedMachine = getStoredSelectedMachine();
-      const selection = machine || storedMachine || firstMachine;
+      const selection = machine || storedMachine || firstMachineName;
 
       if (!selection) {
-        return;
-      }
-
-      if (state.isLineDashboard) {
-        commit('SET_SELECTED_MACHINE', stripLineStationSuffix(selection));
         return;
       }
 
@@ -999,8 +1123,8 @@ export default {
 
         await Promise.all([
           dispatch('cycleTimeShift/GET_CYCLETIME_DATA'),
-          dispatch('paretoMtd/GET_DOWNTIME_DATA'),
-          dispatch('paretoMtd/GET_SCRAP_DATA'),
+          dispatch('paretoMtd/GET_DOWNTIME_PARETO_DATA'),
+          dispatch('paretoMtd/GET_SCRAP_PARETO_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
           dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
@@ -1041,7 +1165,12 @@ export default {
       commit('SET_LABEL', dashboardLabels.singleMachineDashboard);
     },
 
-    async GET_SHIFTS({ commit, dispatch }) {
+    async GET_SHIFTS({ commit, dispatch, state }) {
+      if (isDummyDataEnabled(state.config)) {
+        commit('SET_SHIFTS', getDummyShifts());
+        return true;
+      }
+
       const records = await dispatch(
         'element/getRecords',
         {
@@ -1059,7 +1188,13 @@ export default {
       return false;
     },
 
-    async GET_SERVER_TIME({ commit }) {
+    async GET_SERVER_TIME({ commit, state }) {
+      if (isDummyDataEnabled(state.config)) {
+        const currentTime = getDummyCurrentTime();
+        commit('SET_CURRENT_TIME', currentTime);
+        return currentTime;
+      }
+
       const { data } = await HourService.getCurrentTime();
 
       if (data && data.results) {
@@ -1070,10 +1205,19 @@ export default {
       return null;
     },
 
-    async GET_BUSINESS_TIME({ commit, dispatch }) {
+    async GET_BUSINESS_TIME({ commit, dispatch, state }) {
       const serverTime = await dispatch('GET_SERVER_TIME');
 
       if (serverTime) {
+        if (isDummyDataEnabled(state.config)) {
+          const data = getDummyBusinessTime(serverTime);
+          commit('SET_CURRENT_SHIFT', data.shiftName);
+          commit('SET_CURRENT_DATE', `${data.date}`);
+          commit('SET_TIME_DIFFERENCE', Date.now() - serverTime);
+          dispatch('updateServerTime');
+          return true;
+        }
+
         const data = await dispatch(
           'calendar/getBusinessTime',
           serverTime,
@@ -1103,11 +1247,13 @@ export default {
         return false;
       }
 
-      const data = await dispatch(
-        'calendar/getBusinessTime',
-        serverTime,
-        { root: true },
-      );
+      const data = isDummyDataEnabled(state.config)
+        ? getDummyBusinessTime(serverTime)
+        : await dispatch(
+          'calendar/getBusinessTime',
+          serverTime,
+          { root: true },
+        );
 
       if (!data) {
         return false;
@@ -1141,6 +1287,10 @@ export default {
       const now = state.currentTime;
       const { shiftStartTimestamp } = getters;
 
+      if (isDummyDataEnabled(state.config)) {
+        return getDummyAvailableTime(shiftStartTimestamp, now);
+      }
+
       const { data } = await HourService.getNonWorkingTime(shiftStartTimestamp, now);
 
       if (data) {
@@ -1155,9 +1305,13 @@ export default {
     }) {
       let activeSite = getActiveSiteId(rootState);
 
-      if (!activeSite) {
+      if (!activeSite && !isDummyDataEnabled(state.config)) {
         await dispatch('user/getMe', null, { root: true });
         activeSite = getActiveSiteId(rootState);
+      }
+
+      if (!activeSite && isDummyDataEnabled(state.config)) {
+        activeSite = 'dummy-site';
       }
 
       if (!activeSite) {
@@ -1170,7 +1324,11 @@ export default {
         shiftVal: state.currentShift,
       };
 
-      const machines = await getShiftLiveShopfloorMachines(dispatch, payload);
+      const machines = await getShiftLiveShopfloorMachines(
+        dispatch,
+        payload,
+        state.config,
+      );
 
       const machinesWithStatus = machines.map((machine) => applyNoPlanStatus(
         machine,
@@ -1180,13 +1338,15 @@ export default {
       commit('SET_MACHINES', machinesWithStatus);
       commit('SET_MACHINE_MASTER_DATA', machinesWithStatus);
 
-      const selectedMachine = machines.find((machine) => (
-        machine.machinename === state.machineName
-        || stripLineStationSuffix(machine.machinename) === state.machineName
-      )) || machines[0];
+      const {
+        statusMachine,
+        productionMachine,
+        rejectionMachine,
+      } = getSelectedDashboardMachines(machinesWithStatus, state);
+      const selectedMachine = state.isLineDashboard ? statusMachine : productionMachine;
 
       const selectedMachineName = state.isLineDashboard
-        ? stripLineStationSuffix(selectedMachine.machinename)
+        ? getMachineLineName(selectedMachine)
         : selectedMachine.machinename;
 
       if (selectedMachineName !== state.machineName) {
@@ -1197,32 +1357,68 @@ export default {
         selectedMachine,
         state.machineStatus,
       );
+      const productionMachineWithStatus = applyNoPlanStatus(
+        productionMachine,
+        state.machineStatus,
+      );
+      const rejectionMachineWithStatus = applyNoPlanStatus(
+        rejectionMachine || productionMachine,
+        state.machineStatus,
+      );
       const workingTime = await dispatch('GET_AVAILABLE_TIME');
-      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime);
+      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime, {
+        useProvidedTimeTarget: isDummyDataEnabled(state.config),
+      });
+      const mappedProductionMachine = mapShopfloorMachine(
+        productionMachineWithStatus,
+        workingTime,
+        { useProvidedTimeTarget: isDummyDataEnabled(state.config) },
+      );
+      const mappedRejectionMachine = mapShopfloorMachine(
+        rejectionMachineWithStatus,
+        workingTime,
+        { useProvidedTimeTarget: isDummyDataEnabled(state.config) },
+      );
       const planningState = {
         ...state,
         inProgressData: null,
       };
       const mergedProductionStatus = mergeProductionStatusWithPlan(
-        mappedMachine.production,
+        mappedProductionMachine.production,
         planningState,
       );
       commit('SET_MACHINE_DATA', mappedMachine.machine);
-      commit('SET_SUMMARY_DATA', mappedMachine.summary);
-      if (!isManagedProductionStatusCurrent(state, mappedMachine.production.machinename)) {
+      commit('SET_SUMMARY_DATA', {
+        ...mappedMachine.summary,
+        utilisationPercent: mappedMachine.summary.utilisationPercent,
+        efficiency: mappedProductionMachine.summary.efficiency,
+        qualityPercent: mappedRejectionMachine.summary.qualityPercent,
+        oee: Number((
+          (
+            mappedMachine.summary.utilisationPercent
+            * mappedProductionMachine.summary.efficiency
+            * mappedRejectionMachine.summary.qualityPercent
+          ) / 10000
+        ).toFixed(2)),
+      });
+      if (!isManagedProductionStatusCurrent(
+        state,
+        mappedProductionMachine.production.machinename,
+      )) {
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', mergedProductionStatus);
       }
 
-      await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+      await dispatch('GET_INPROGRESS_PLAN_DATA', mappedProductionMachine.inProgressPlan);
     },
 
     async GET_PRODUCTIONSTATUS_DATA({
       commit, dispatch, state,
     }) {
-      const selectedMachine = (state.machines || []).find((machine) => (
-        machine.machinename === state.machineName
-        || stripLineStationSuffix(machine.machinename) === state.machineName
-      ));
+      const { statusMachine, productionMachine } = getSelectedDashboardMachines(
+        state.machines,
+        state,
+      );
+      const selectedMachine = productionMachine;
 
       if (!selectedMachine) {
         return false;
@@ -1233,10 +1429,12 @@ export default {
         state.machineStatus,
       );
       const workingTime = await dispatch('GET_AVAILABLE_TIME');
-      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime);
+      const mappedMachine = mapShopfloorMachine(selectedMachineWithStatus, workingTime, {
+        useProvidedTimeTarget: isDummyDataEnabled(state.config),
+      });
       commit('SET_SUMMARY_DATA', {
         ...(state.summaryData || {}),
-        machinestatus: mappedMachine.production.machinestatus || state.summaryData?.machinestatus,
+        machinestatus: statusMachine?.machinestatus || state.summaryData?.machinestatus,
       });
       if (isManagedProductionStatusCurrent(state, mappedMachine.production.machinename)) {
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
@@ -1262,7 +1460,7 @@ export default {
       },
       inProgressPlan,
     ) {
-      const { machineName } = state;
+      const machineName = inProgressPlan?.machinename || state.machineName;
       const planid = inProgressPlan?.planid;
 
       if (!machineName || !planid) {
@@ -1281,10 +1479,14 @@ export default {
       const inProgressPlanRecords = await getInProgressPlan({
         dispatch,
         machineName,
+        lineName: state.machineName,
         planid,
+        isLineDashboard: state.isLineDashboard,
+        config: state.config,
       });
+      console.log('inProgressPlanRecords', inProgressPlanRecords);
       const planRecord = inProgressPlanRecords[0];
-
+      console.log(planRecord);
       if (!planRecord) {
         commit('SET_INPROGRESS_PLAN_DATA', null);
         commit('SET_NEXTPLAN_DATA', null);
@@ -1297,7 +1499,6 @@ export default {
         ));
         return false;
       }
-
       const standardCycleTime = Number(
         planRecord.stdcycletime
         ?? 0,
@@ -1396,10 +1597,26 @@ export default {
       const activeSite = getActiveSiteId(rootState);
       const currentDate = Number(state.currentDate || moment().format('YYYYMMDD'));
       const currentProductionStatus = getProductionStatus(state);
-      const machineName = currentProductionStatus?.machinename
+      const { rejectionMachine } = getSelectedDashboardMachines(state.machines, state);
+      const machineName = rejectionMachine?.machinename
+        || currentProductionStatus?.machinename
         || state.machinedata?.machinename
         || state.machineName;
       const partname = currentProductionStatus?.partname || state.inProgressData?.partname;
+
+      if (isDummyDataEnabled(state.config)) {
+        const scrapRecords = getDummyScrapRecords(currentDate);
+        const scrapTotal = getCurrentDateScrapTotal(
+          scrapRecords,
+          currentDate,
+          machineName,
+          partname,
+        );
+        commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
+          scrap: scrapTotal,
+        }));
+        return true;
+      }
 
       if (!activeSite || !currentDate || !machineName || !partname || partname === '-') {
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', patchProductionStatus(getProductionStatus(state), {
@@ -1441,8 +1658,8 @@ export default {
       }));
       return true;
     },
-    async GET_MACHINE_STATUS({ commit, dispatch }) {
-      const records = await getMachineStatusRecords(dispatch);
+    async GET_MACHINE_STATUS({ commit, dispatch, state }) {
+      const records = await getMachineStatusRecords(dispatch, state.config);
 
       if (records && records.length) {
         commit('SET_MACHINE_STATUS', records);

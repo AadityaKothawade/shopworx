@@ -91,11 +91,11 @@ export default {
         const rawLineName = cleanText(machine.linename);
 
         const value = this.isLineDashboard
-          ? stripSuffix(rawMachineName || rawLineName)
+          ? rawLineName || stripSuffix(rawMachineName)
           : rawMachineName;
 
         const name = this.isLineDashboard
-          ? stripSuffix(rawLineName || rawMachineName)
+          ? rawLineName || stripSuffix(rawMachineName)
           : rawMachineName;
 
         if (!value || !name) return;

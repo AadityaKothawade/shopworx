@@ -32,9 +32,11 @@ const filterByMachineName = (records = [], machineName = '') => {
 
   const normalizedMachineName = normalizeValue(machineName);
 
-  return records.filter((record) => (
+  const filteredRecords = records.filter((record) => (
     normalizeValue(record?.machinename) === normalizedMachineName
   ));
+
+  return filteredRecords.length ? filteredRecords : records;
 };
 
 export const buildParetoData = (records = [], options = {}) => {
