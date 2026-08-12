@@ -18,10 +18,6 @@
 <script>
 import { mapActions, mapMutations, mapState } from 'vuex';
 import ConfigDrawer from '../components/ConfigDrawer.vue';
-import {
-  getDummyAsmEvent,
-  isDummyDataEnabled,
-} from '../service/dummy-data.service';
 
 const getRouteMachine = (machine) => {
   if (Array.isArray(machine)) {
@@ -40,7 +36,6 @@ export default {
     return {
       sseClient: null,
       sseReconnectTimer: null,
-      asmDummyTimer: null,
       readyState: 0,
     };
   },
@@ -64,16 +59,8 @@ export default {
   computed: {
     ...mapState('singleMachineDashboard', [
       'loading',
-      'config',
       'machineName',
-      'machinedata',
-      'currentShift',
-      'currentDate',
     ]),
-    ...mapState('singleMachineDashboard/productionStatus', ['productionstatus']),
-    dummyDataEnabled() {
-      return isDummyDataEnabled(this.config);
-    },
   },
   watch: {
     machineName(machineName) {
@@ -88,9 +75,6 @@ export default {
 
       this.SET_SELECTED_MACHINE(machineName);
       await this.REFRESH_SELECTED_MACHINE_DATA();
-    },
-    dummyDataEnabled() {
-      this.initAsmSse();
     },
   },
 
@@ -147,11 +131,6 @@ export default {
     initAsmSse() {
       this.closeAsmSse(false);
 
-      if (this.dummyDataEnabled) {
-        this.initDummyAsm();
-        return;
-      }
-
       this.sseClient = new EventSource('/sse/asm');
       this.readyState = this.sseClient.readyState;
 
@@ -174,20 +153,6 @@ export default {
           await this.handleAsmSseEvent(event);
         });
       });
-    },
-
-    initDummyAsm() {
-      this.asmDummyTimer = setInterval(async () => {
-        await this.HANDLE_ASM_EVENT(getDummyAsmEvent({
-          machinedata: this.machinedata,
-          machineName: this.machineName,
-          currentShift: this.currentShift,
-          currentDate: this.currentDate,
-          productionStatus: {
-            productionstatus: this.productionstatus,
-          },
-        }));
-      }, 15000);
     },
 
     async handleAsmSseEvent(event) {
@@ -223,11 +188,6 @@ export default {
       if (this.sseClient) {
         this.sseClient.close();
         this.sseClient = null;
-      }
-
-      if (this.asmDummyTimer) {
-        clearInterval(this.asmDummyTimer);
-        this.asmDummyTimer = null;
       }
     },
   },

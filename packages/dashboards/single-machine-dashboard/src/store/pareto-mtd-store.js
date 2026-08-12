@@ -1,10 +1,5 @@
 import moment from 'moment';
 import {
-  getDummyDowntimeParetoRecords,
-  getDummyScrapRecords,
-  isDummyDataEnabled,
-} from '../service/dummy-data.service';
-import {
   getActiveSiteId,
   getSelectedDashboardMachines,
 } from '../utils/machine.util';
@@ -74,11 +69,6 @@ export default {
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
 
-      if (isDummyDataEnabled(dashboardState.config)) {
-        commit('SET_DOWNTIME_DATA', getDummyDowntimeParetoRecords());
-        return true;
-      }
-
       const reportData = await dispatch(
         'report/executeReport',
         {
@@ -113,14 +103,6 @@ export default {
         dashboardState,
       );
       const machineName = rejectionMachine?.machinename || dashboardState.machineName;
-
-      if (isDummyDataEnabled(dashboardState.config)) {
-        commit('SET_SCRAP_DATA', filterRecordsByMachine(
-          getDummyScrapRecords(currentDate),
-          machineName,
-        ));
-        return true;
-      }
 
       const reportData = await dispatch(
         'report/executeReport',

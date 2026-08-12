@@ -74,7 +74,6 @@ export default {
       const paretoConfig = this.isDowntime
         ? getDowntimeParetoConfig()
         : getScrapParetoConfig();
-
       return buildParetoData(rawData, {
         ...paretoConfig,
         machineName: this.paretoMachineName,

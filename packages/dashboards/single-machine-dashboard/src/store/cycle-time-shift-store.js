@@ -1,9 +1,5 @@
 import moment from 'moment';
 import {
-  getDummyCycleTimeRecords,
-  isDummyDataEnabled,
-} from '../service/dummy-data.service';
-import {
   getSelectedDashboardMachines,
   getStationMachineName,
 } from '../utils/machine.util';
@@ -29,6 +25,7 @@ const FALLBACK_CYCLE_TIME = {
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
 
 const getProductionStations = (config) => {
+  console.log('getProductionStations config:', config);
   const dashboard = getDashboard(config);
   const layoutGrid = dashboard.layoutGrid || [];
   const widgets = layoutGrid.reduce((allWidgets, layout) => (
@@ -40,7 +37,7 @@ const getProductionStations = (config) => {
     || widget.widgetName === 'PRODUCTION STATUS'
     || widget.widgetName === 'PRODUCTION STATUS - Shift'
   ));
-
+  console.log('getProductionStations productionWidget:', productionWidget);
   const widgetStations = productionWidget && productionWidget.productionStations
     ? productionWidget.productionStations
     : {};
@@ -184,21 +181,19 @@ export default {
         : '';
       const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;
 
-      const data = isDummyDataEnabled(dashboardState.config)
-        ? getDummyCycleTimeRecords(cycleTimeConfig.tag)
-        : await dispatch(
-          'element/getRecordsByTags',
-          {
-            elementName: 'cycletime',
-            queryParam,
-            payload: {
-              tags: dashboardState.isLineDashboard
-                ? [cycleTimeConfig.tag, 'speed']
-                : [cycleTimeConfig.tag],
-            },
+      const data = await dispatch(
+        'element/getRecordsByTags',
+        {
+          elementName: 'cycletime',
+          queryParam,
+          payload: {
+            tags: dashboardState.isLineDashboard
+              ? [cycleTimeConfig.tag, 'speed']
+              : [cycleTimeConfig.tag],
           },
-          { root: true },
-        );
+        },
+        { root: true },
+      );
 
       const cycleTimeRecords = Array.isArray(data) ? data : data?.results || [];
       const recordsToSample = dashboardState.isLineDashboard

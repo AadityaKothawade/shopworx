@@ -97,7 +97,7 @@ export default {
           actualvsplan: `${numeral(data.planWiseActual || 0).format('0,0')}/${
             numeral(data.plannedquantity || 0).format('0,0')}`,
           actualvstarget: `${numeral(data.actualquantity || 0).format('0,0')}/${
-            numeral(data.stdproduction || 0).format('0,0')}`,
+            numeral(data.stdproduction ?? data.timeTarget ?? 0).format('0,0')}`,
           eff: this.getShiftEfficiency(data),
         };
       }

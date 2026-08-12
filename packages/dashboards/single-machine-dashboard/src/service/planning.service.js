@@ -4,10 +4,6 @@ import {
   isTerminalPlanStatus,
   pickLatestPlanningPlan,
 } from '../utils/planning.util';
-import {
-  getDummyPlanningRecords,
-  isDummyDataEnabled,
-} from './dummy-data.service';
 
 const getPlanningRecords = async (dispatch, query) => {
   const records = await dispatch(
@@ -132,23 +128,20 @@ export const getScheduledPlansForWindow = async ({
   shiftStart,
   shiftEnd,
   currentDate,
-  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return [];
   }
 
-  const records = isDummyDataEnabled(config)
-    ? getDummyPlanningRecords({ machineName, shiftStart })
-    : await getPlanningRecords(
-      dispatch,
-      buildWindowedScheduledPlansQuery({
-        machineName,
-        shiftStart,
-        shiftEnd,
-        currentDate,
-      }),
-    );
+  const records = await getPlanningRecords(
+    dispatch,
+    buildWindowedScheduledPlansQuery({
+      machineName,
+      shiftStart,
+      shiftEnd,
+      currentDate,
+    }),
+  );
   const rawRecords = Array.isArray(records) ? records : records?.results || [];
 
   return filterScheduledPlansForWindow({
@@ -165,7 +158,6 @@ export const getPlanningPlansForWindow = async ({
   shiftStart,
   shiftEnd,
   inProgressPlanId = null,
-  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return {
@@ -173,17 +165,15 @@ export const getPlanningPlansForWindow = async ({
       scheduledPlans: [],
     };
   }
-  const records = isDummyDataEnabled(config)
-    ? getDummyPlanningRecords({ machineName, shiftStart })
-    : await getPlanningRecords(
-      dispatch,
-      buildPlanningWindowQuery({
-        machineName,
-        shiftStart,
-        shiftEnd,
-        inProgressPlanId,
-      }),
-    );
+  const records = await getPlanningRecords(
+    dispatch,
+    buildPlanningWindowQuery({
+      machineName,
+      shiftStart,
+      shiftEnd,
+      inProgressPlanId,
+    }),
+  );
   const rawRecords = Array.isArray(records) ? records : records?.results || [];
   const terminalPlans = filterTerminalPlansForWindow({
     records: rawRecords,
@@ -209,24 +199,21 @@ export const getLatestTerminalPlan = async ({
   machineName,
   shiftStart,
   shiftEnd,
-  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return null;
   }
 
-  const terminalRecords = isDummyDataEnabled(config)
-    ? getDummyPlanningRecords({ machineName, shiftStart })
-    : await getPlanningRecords(
-      dispatch,
-      buildTerminalPlansQuery({
-        machineName,
-        shiftStart,
-        shiftEnd,
-        sortquery: 'actualend==-1',
-        pagesize: 5,
-      }),
-    );
+  const terminalRecords = await getPlanningRecords(
+    dispatch,
+    buildTerminalPlansQuery({
+      machineName,
+      shiftStart,
+      shiftEnd,
+      sortquery: 'actualend==-1',
+      pagesize: 5,
+    }),
+  );
   const rawRecords = Array.isArray(terminalRecords)
     ? terminalRecords
     : terminalRecords?.results || [];
@@ -248,22 +235,19 @@ export const getTerminalPlans = async ({
   machineName,
   shiftStart,
   shiftEnd,
-  config,
 }) => {
   if (!machineName || shiftStart == null || shiftEnd == null) {
     return [];
   }
 
-  const terminalRecords = isDummyDataEnabled(config)
-    ? getDummyPlanningRecords({ machineName, shiftStart })
-    : await getPlanningRecords(
-      dispatch,
-      buildTerminalPlansQuery({
-        machineName,
-        shiftStart,
-        shiftEnd,
-      }),
-    );
+  const terminalRecords = await getPlanningRecords(
+    dispatch,
+    buildTerminalPlansQuery({
+      machineName,
+      shiftStart,
+      shiftEnd,
+    }),
+  );
 
   const rawRecords = Array.isArray(terminalRecords)
     ? terminalRecords
@@ -285,16 +269,11 @@ export const getInProgressPlan = async ({
   lineName,
   planid,
   isLineDashboard = false,
-  config,
 }) => {
   const queryMachineName = isLineDashboard ? lineName : machineName;
 
   if (!queryMachineName || !planid) {
     return [];
-  }
-
-  if (isDummyDataEnabled(config)) {
-    return getDummyPlanningRecords({ machineName, planid });
   }
 
   const encodedMachineName = encodeURIComponent(queryMachineName);

@@ -69,42 +69,10 @@ export const getObjectOrEmpty = (value) => (
 
 export const normalizeMachineName = (machineName) => `${machineName || ''}`.trim();
 
-export const normalizeAsmValue = (value) => `${value ?? ''}`
-  .trim()
-  .toLowerCase()
-  .replace(/[\s_-]/g, '');
-
 export const isSameMachineName = (left, right, isLineDashboard) => (
   normalizeMachineName(left, isLineDashboard).toLowerCase()
   === normalizeMachineName(right, isLineDashboard).toLowerCase()
 );
-
-export const isSameShift = (eventData, state) => {
-  const currentShift = normalizeAsmValue(state.currentShift);
-  const eventShift = normalizeAsmValue(eventData.shift);
-  const eventShiftName = normalizeAsmValue(eventData.shiftName);
-
-  if (!eventShift && !eventShiftName) {
-    return true;
-  }
-
-  return !!currentShift && (currentShift === eventShift || currentShift === eventShiftName);
-};
-
-export const isSameDate = (eventData, state) => {
-  if (eventData.type === 'plan') {
-    return true;
-  }
-
-  const currentDate = normalizeAsmValue(state.currentDate);
-  const eventDate = normalizeAsmValue(eventData.date);
-
-  if (!eventDate) {
-    return true;
-  }
-
-  return !!currentDate && !!eventDate && Number(currentDate) === Number(eventDate);
-};
 
 export const findMachineIndex = (machines, machinename, isLineDashboard) => {
   const exactIndex = (machines || []).findIndex((machine) => (
@@ -118,19 +86,6 @@ export const findMachineIndex = (machines, machinename, isLineDashboard) => {
   return (machines || []).findIndex((machine) => (
     isSameMachineName(machine.machinename, machinename, isLineDashboard)
   ));
-};
-
-export const isEventForSelectedMachine = (data, state) => {
-  if (!data || !data.machinename) {
-    return false;
-  }
-
-  if (!state.isLineDashboard) {
-    return isSameMachineName(data.machinename, state.machineName);
-  }
-
-  return isSameMachineName(data.machinename, state.machineName)
-    || isSameMachineName(data.linename, state.machineName);
 };
 
 export const getCurrentMachine = (state, eventMachineName) => {
@@ -177,6 +132,7 @@ export const applyNoPlanStatus = (machine, machineStatus = []) => {
   const status = (machineStatus || []).find((item) => (
     item.machinename === machine.machinename
   ));
+  console.log('applyNoPlanStatus machine:', machine, 'status:', status);
   if (!status) {
     return machine;
   }

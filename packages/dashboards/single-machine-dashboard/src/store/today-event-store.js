@@ -1,9 +1,5 @@
 import moment from 'moment';
 import {
-  getDummyDowntimeRecords,
-  isDummyDataEnabled,
-} from '../service/dummy-data.service';
-import {
   getLatestTerminalPlan,
   getPlanningPlansForWindow,
   getScheduledPlansForWindow,
@@ -349,7 +345,6 @@ export default {
     async GET_TODAY_DOWNTIME_DATA({
       commit,
       dispatch,
-      rootGetters,
       rootState,
     }) {
       const dashboardState = rootState.singleMachineDashboard || {};
@@ -365,13 +360,6 @@ export default {
       if (!today || !machineName) {
         commit('SET_TODAY_DOWNTIME_DATA', []);
         return false;
-      }
-
-      if (isDummyDataEnabled(dashboardState.config)) {
-        commit('SET_TODAY_DOWNTIME_DATA', getDummyDowntimeRecords(
-          rootGetters['singleMachineDashboard/businessDayStartTimestamp'],
-        ));
-        return true;
       }
 
       const records = await dispatch(
