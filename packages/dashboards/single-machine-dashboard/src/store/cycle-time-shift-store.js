@@ -176,7 +176,7 @@ export default {
         && typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
-      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;
+      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}%26%26shiftval==%22${dashboardState.currentShift}%22&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;
 
       const data = await dispatch(
         'element/getRecordsByTags',

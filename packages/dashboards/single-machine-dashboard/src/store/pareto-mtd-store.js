@@ -29,7 +29,7 @@ const getMtdReportRange = (currentDate) => ({
 
 const filterRecordsByMachine = (records = [], machineName) => {
   const recordList = records || [];
-
+  console.log('filterRecordsByMachine', machineName, recordList);
   if (!machineName || !recordList.some((record) => record?.machinename)) {
     return recordList;
   }
@@ -38,7 +38,7 @@ const filterRecordsByMachine = (records = [], machineName) => {
     `${record?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
   ));
 
-  return filteredRecords.length ? filteredRecords : recordList;
+  return filteredRecords;
 };
 
 export default {

@@ -17,7 +17,7 @@
       "minOffset": 5,
       "maxOffset": 5,
       "yAxisLabel": "Cycle Time (sec)",
-      "plotLineLabel": "Std Speed",
+      "plotLineLabel": "Std Cycle Time",
       "seriesName": "Cycle Time",
       "purged": false,
       "pageNumber": 1,

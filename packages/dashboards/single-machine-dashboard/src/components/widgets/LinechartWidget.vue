@@ -114,7 +114,7 @@ export default {
       if (Array.isArray(newData) && newData.length) {
         sourceData = newData;
       } else if (!this.isLineDashboard) {
-        sourceData = this.buildFallbackCycleTimeData(tagName.seriesname, this.plotLineData);
+        sourceData = this.buildFallbackCycleTimeData(tagName.seriesname, 0);
       }
 
       for (let index = 0; index < sourceData.length; index += 1) {
@@ -131,6 +131,7 @@ export default {
         seriesName: this.cycleTimeConfig.seriesName || this.widgetData.widgetName,
         maxOffset,
       };
+      console.log('this.axisLabel', this.axisLabel);
       this.min = Math.max(0, Number(this.plotLineData) - minOffset);
     },
     buildFallbackCycleTimeData(seriesName, cycleTime) {
