@@ -18,7 +18,7 @@ const FALLBACK_CYCLE_TIME = {
   purged: false,
   sampling: {
     mode: 'byCycleTime',
-    skipRecords: 20,
+    skipRecords: 10,
   },
 };
 
@@ -32,10 +32,7 @@ const getProductionStations = (config) => {
     allWidgets.concat(layout.widgets || [])
   ), []);
 
-  const productionWidget = widgets.find((widget) => (
-    widget.widgetType === 'production'
-    || widget.widgetName === 'PRODUCTION STATUS'
-    || widget.widgetName === 'PRODUCTION STATUS - Shift'
+  const productionWidget = widgets.find((widget) => (widget.widgetName === 'PRODUCTION STATUS - Shift'
   ));
   console.log('getProductionStations productionWidget:', productionWidget);
   const widgetStations = productionWidget && productionWidget.productionStations

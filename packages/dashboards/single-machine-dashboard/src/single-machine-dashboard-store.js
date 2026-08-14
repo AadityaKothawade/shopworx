@@ -9,6 +9,7 @@ import productionStatusStore from './store/production-status-store';
 import todayEventStore from './store/today-event-store';
 import {
   getInProgressPlan,
+  getPlanningPlansForWindow,
 } from './service/planning.service';
 import {
   getMachineMasterRecords,
@@ -209,18 +210,17 @@ const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
 };
 
 const mapShopfloorMachine = (machine, workingTime, options = {}) => {
+  console.log('first time call..');
   const production = getShopfloorProduction(machine);
   const displayMachineName = getMachineLineName(machine);
 
-  const actualQuantity = toNumberOrZero(production.produced);
-  const planWiseActual = toNumberOrZero(
-    production.planWiseActual ?? production.produced,
-  );
+  const actualQuantity = production.produced || 0;
+  const planWiseActual = production.planWiseActual ?? (production.produced || 0);
 
-  const rejected = toNumberOrZero(production.rejected);
+  const rejected = production.rejected || 0;
 
-  const plannedquantity = toNumberOrZero(production.plannedquantity);
-  const timeTarget = toNumberOrZero(production.timeTarget);
+  const plannedquantity = production.plannedquantity || 0;
+  const timeTarget = production.timeTarget || 0;
   const eta = 0;
   const { planid, partname, remainingDuration } = production;
   const netWeight = 0;
@@ -347,12 +347,6 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
   };
 };
 
-const getSummaryOee = (summary = {}) => Number(((
-  toNumberOrZero(summary.utilisationPercent)
-  * toNumberOrZero(summary.efficiency)
-  * toNumberOrZero(summary.qualityPercent)
-) / 10000).toFixed(2));
-
 const mergeAsmSummaryByFlags = (
   currentSummary = {},
   nextSummary = {},
@@ -384,8 +378,12 @@ const mergeAsmSummaryByFlags = (
     summary.qualityPercent = nextSummary.qualityPercent;
   }
 
-  summary.oee = getSummaryOee(summary);
-
+  summary.oee = Number(((
+    toNumberOrZero(summary.utilisationPercent)
+  * toNumberOrZero(summary.efficiency)
+  * toNumberOrZero(summary.qualityPercent)
+  ) / 10000).toFixed(2));
+  console.log('summary.oee', summary.oee);
   return summary;
 };
 
@@ -508,11 +506,13 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, op
   const currentShiftActual = toNumberOrZero(currentMachineProduction.produced);
   const currentPlanActual = toNumberOrZero(currentProduction.planWiseActual);
   const asmProducedQuantity = getAsmProducedQuantity(data);
+  const isMatchingPlan = data.planid
+    && (!currentProduction.planid || data.planid === currentProduction.planid);
 
   const actualquantity = eventType === 'shift'
     ? asmProducedQuantity
     : currentShiftActual;
-  const planWiseActual = eventType === 'plan'
+  const planWiseActual = eventType === 'plan' || isMatchingPlan
     ? asmProducedQuantity
     : currentPlanActual;
 
@@ -1303,17 +1303,36 @@ export default {
       {
         commit,
         dispatch,
+        rootGetters,
+        rootState,
         state,
       },
       inProgressPlan,
     ) {
       const machineName = inProgressPlan?.machinename || state.machineName;
-      const planid = inProgressPlan?.planid;
+      let planid = inProgressPlan?.planid;
+      let planRecord = null;
       console.log('INPROGRESS_ENTRY_DEBUG', {
         machineName,
         planid,
         sourcePlan: inProgressPlan?.planid,
       });
+
+      if (!planid && machineName) {
+        const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
+          || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
+        const shiftEnd = shiftStart ? shiftStart + 86400000 : null;
+        const planningWindow = await getPlanningPlansForWindow({
+          dispatch,
+          machineName,
+          shiftStart,
+          shiftEnd,
+        });
+        planRecord = planningWindow.scheduledPlans.find((plan) => (
+          `${plan?.status || ''}`.trim().toLowerCase() === 'inprogress'
+        )) || null;
+        planid = planRecord?.planid;
+      }
 
       if (!machineName || !planid) {
         console.log('INPROGRESS_TARGET_DEBUG', {
@@ -1333,15 +1352,17 @@ export default {
         return false;
       }
 
-      const inProgressPlanRecords = await getInProgressPlan({
-        dispatch,
-        machineName,
-        lineName: state.machineName,
-        planid,
-        isLineDashboard: state.isLineDashboard,
-        config: state.config,
-      });
-      const planRecord = inProgressPlanRecords[0];
+      if (!planRecord) {
+        const inProgressPlanRecords = await getInProgressPlan({
+          dispatch,
+          machineName,
+          lineName: state.machineName,
+          planid,
+          isLineDashboard: state.isLineDashboard,
+          config: state.config,
+        });
+        [planRecord] = inProgressPlanRecords;
+      }
       if (!planRecord) {
         console.log('INPROGRESS_TARGET_DEBUG', {
           reason: 'no-plan-record',
@@ -1359,22 +1380,53 @@ export default {
         ));
         return false;
       }
+      const activeSite = getActiveSiteId(rootState);
+      let planSummary = null;
+
+      if (activeSite) {
+        const planSummaryData = await dispatch(
+          'report/executeReport',
+          {
+            reportName: 'plansummary',
+            payload: {
+              siteid: activeSite,
+              planFilter: `{${planRecord.planid}}`,
+            },
+          },
+          { root: true },
+        );
+
+        console.log('planSummaryData:', planSummaryData);
+        console.log('planSummaryData type:', typeof planSummaryData);
+
+        let planSummaryRecords = [];
+        planSummaryRecords = JSON.parse(planSummaryData);
+        console.log('planSummaryRecords type:', typeof planSummaryRecords);
+
+        console.log('planSummaryRecords:', planSummaryRecords);
+
+        if (planSummaryRecords.length > 0) {
+          planSummary = planSummaryRecords.find((record) => (
+            record.partname === planRecord.partname
+          )) || planSummaryRecords[0];
+        }
+      }
       const standardCycleTime = Number(
         planRecord.stdcycletime
         ?? 0,
       );
       const currentProductionStatus = getProductionStatus(state);
       const netWeight = getPlanningNetWeight(planRecord, currentProductionStatus?.netweight);
-      const actualQuantity = toNumberOrZero(currentProductionStatus?.actualquantity);
-      const planWiseActual = toNumberOrZero(currentProductionStatus?.planWiseActual);
+      const actualQuantity = currentProductionStatus?.actualquantity || 0;
+      const planWiseActual = planSummary?.actualquantity || 0;
       const isCurrentAsmStatus = isAsmProductionStatusCurrent(state);
-      const planActiveCavity = toNumberOrZero(planRecord.activecavity);
-      const planCavityTotal = toNumberOrZero(planRecord.cavity);
+      const planActiveCavity = planRecord?.activecavity || 0;
+      const planCavityTotal = planRecord?.cavity || 0;
       const activeCavity = planActiveCavity;
       const cavityTotal = planCavityTotal;
-      const currentTimeTarget = toNumberOrZero(
-        currentProductionStatus?.stdproduction ?? currentProductionStatus?.timeTarget,
-      );
+      const currentTimeTarget = currentProductionStatus?.stdproduction
+        || currentProductionStatus?.timeTarget
+        || 0;
       const calculatedShiftTimeTarget = toNumberOrZero(getPlanningShiftTimeTarget(
         state.machinedata,
         {
@@ -1411,6 +1463,7 @@ export default {
       const updatedProductionStatus = patchProductionStatus(currentProductionStatus, {
         netweight: netWeight,
         resinweight: getTotalResinWeight(planWiseActual, netWeight),
+        planWiseActual,
         plannedquantity: Number(planRecord.plannedquantity ?? 0),
         activecavity: activeCavity,
         cavityTotal,

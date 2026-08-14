@@ -100,10 +100,7 @@ export default {
           : 0;
       } else {
         standardCycleTimeRaw = Number(
-          this.inProgressData?.stdcycletime
-          ?? this.productionstatus?.stdcycletime
-          ?? this.productionstatus?.cycletime
-          ?? 0,
+          this.inProgressData?.stdcycletime ?? 0,
         ) || 0;
       }
       console.log('standardCycleTimeRaw', standardCycleTimeRaw);
@@ -112,7 +109,7 @@ export default {
       }
       this.plotLineData = standardCycleTimeRaw > 0
         ? standardCycleTimeRaw
-        : this.lastValidPlotLineData || 1;
+        : this.lastValidPlotLineData || 0;
       let sourceData = [];
       if (Array.isArray(newData) && newData.length) {
         sourceData = newData;
@@ -122,7 +119,7 @@ export default {
 
       for (let index = 0; index < sourceData.length; index += 1) {
         this.seriesData.push(Number(sourceData[index][tagName.seriesname]) || 0);
-        this.categories.push(moment(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').format('HH:mm'));
+        this.categories.push(moment.utc(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').local().format('HH:mm'));
       }
       const plotLineDisplayValue = Number(this.plotLineData).toFixed(2);
       this.axisLabel = {
@@ -138,7 +135,7 @@ export default {
     },
     buildFallbackCycleTimeData(seriesName, cycleTime) {
       const now = Number(this.currentTime) || Date.now();
-      const fallbackCycleTime = Number(cycleTime) || 1;
+      const fallbackCycleTime = Number(cycleTime) || 0;
 
       return Array.from({ length: 6 }, (_, index) => ({
         [seriesName]: fallbackCycleTime,

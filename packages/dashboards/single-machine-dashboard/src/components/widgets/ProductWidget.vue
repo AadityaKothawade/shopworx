@@ -107,6 +107,7 @@ export default {
       return this.nextplandata;
     },
     showEmptyState() {
+      console.log(this.isProductionStatusWidget);
       return (
         (this.isProductionStatusWidget || this.widgetData.widgetName === 'NEXT PLAN')
         && !this.productData

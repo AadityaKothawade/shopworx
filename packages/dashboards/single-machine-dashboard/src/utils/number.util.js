@@ -1,20 +1,7 @@
-import moment from 'moment';
-
 export const toFiniteNumber = (value) => {
   const parsedValue = Number.parseFloat(value);
 
   return Number.isFinite(parsedValue) ? parsedValue : null;
-};
-
-export const toTimestamp = (value) => {
-  const numericValue = toFiniteNumber(value);
-
-  if (numericValue !== null) {
-    return numericValue;
-  }
-
-  const parsedMoment = moment(value);
-  return parsedMoment.isValid() ? parsedMoment.valueOf() : null;
 };
 
 export const getFirstDefinedValue = (...values) => {
@@ -34,12 +21,4 @@ export const getFirstPositiveNumber = (...values) => {
     .find((value) => value !== null && value > 0);
 
   return found === undefined ? 0 : found;
-};
-
-export const getFirstFiniteTimestamp = (...values) => {
-  const found = values
-    .map((value) => toTimestamp(value))
-    .find((value) => value !== null && value > 0);
-
-  return found === undefined ? null : found;
 };

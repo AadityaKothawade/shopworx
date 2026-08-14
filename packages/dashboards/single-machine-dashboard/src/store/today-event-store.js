@@ -6,14 +6,10 @@ import {
   getTerminalPlans,
 } from '../service/planning.service';
 import {
-  getFirstFiniteTimestamp,
-} from '../utils/number.util';
-import {
   getSelectedDashboardMachines,
 } from '../utils/machine.util';
 import {
   getPlanEndTimestamp,
-  getPlanScheduledEndTimestamp,
   getPlanScheduledStartTimestamp,
   getPlanStartTimestamp,
   hasPlanTimelineStart,
@@ -104,10 +100,7 @@ const getCurrentPlanEnd = ({
     return currentTime + (etaSeconds * 1000);
   }
 
-  return getFirstFiniteTimestamp(
-    dashboardState.productionstatus?.eta,
-    getPlanEndTimestamp(currentPlan),
-  );
+  return dashboardState.productionstatus?.eta || getPlanEndTimestamp(currentPlan);
 };
 
 const getTerminalPlanSegments = ({
@@ -173,27 +166,15 @@ const getNextPlanSegments = ({
 
   return scheduledPlans
     .map((plan, index) => {
-      const scheduledStart = getFirstFiniteTimestamp(
-        plan.scheduledstart,
-        getPlanScheduledStartTimestamp(plan),
-      );
-      const scheduledEnd = getFirstFiniteTimestamp(
-        plan.scheduledend,
-        getPlanScheduledEndTimestamp(plan),
-      );
-      const followingStart = getFirstFiniteTimestamp(
-        getPlanScheduledStartTimestamp(scheduledPlans[index + 1]),
-      );
+      const scheduledStart = plan.scheduledstart || getPlanScheduledStartTimestamp(plan);
+      const scheduledEnd = plan.scheduledend || plan.actualend;
+      const followingStart = getPlanScheduledStartTimestamp(scheduledPlans[index + 1]);
 
       const start = hasCurrentPlan
         ? Math.max(currentPlanEnd, scheduledStart || currentPlanEnd)
         : scheduledStart;
 
-      const end = getFirstFiniteTimestamp(
-        scheduledEnd,
-        followingStart,
-        shiftEnd,
-      );
+      const end = scheduledEnd || followingStart || shiftEnd;
 
       return getPlanSegment({
         plan,

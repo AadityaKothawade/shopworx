@@ -1,5 +1,4 @@
 import {
-  getPlanScheduledEndTimestamp,
   getPlanScheduledStartTimestamp,
   isTerminalPlanStatus,
   pickLatestPlanningPlan,
@@ -38,7 +37,7 @@ const filterScheduledPlansForWindow = ({
   const filteredPlans = nonTerminalPlans
     .filter((plan) => {
       const scheduledStart = getPlanScheduledStartTimestamp(plan);
-      const scheduledEnd = getPlanScheduledEndTimestamp(plan) || scheduledStart;
+      const scheduledEnd = plan?.scheduledend || plan?.actualend || scheduledStart;
       const result = Number.isFinite(scheduledStart)
         && scheduledStart < shiftEnd
         && scheduledEnd >= shiftStart;
@@ -271,6 +270,13 @@ export const getInProgressPlan = async ({
   isLineDashboard = false,
 }) => {
   const queryMachineName = isLineDashboard ? lineName : machineName;
+
+  console.log('INPROGRESS_PLAN_REQUEST_DEBUG', {
+    machineName,
+    lineName,
+    queryMachineName,
+    planid,
+  });
 
   if (!queryMachineName || !planid) {
     return [];

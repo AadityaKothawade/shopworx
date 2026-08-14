@@ -1,6 +1,4 @@
 import {
-  getFirstDefinedValue,
-  getFirstFiniteTimestamp,
   toNumberOrZero,
 } from './number.util';
 
@@ -9,10 +7,7 @@ export const normalizePlanData = (plan) => {
     return null;
   }
 
-  const plannedquantity = toNumberOrZero(getFirstDefinedValue(
-    plan.plannedquantity,
-    0,
-  ));
+  const plannedquantity = toNumberOrZero(plan.plannedquantity ?? 0);
 
   return {
     ...plan,
@@ -43,37 +38,19 @@ export const normalizeNextPlanData = (plan) => {
 export const getPlanStartTimestamp = (plan = {}) => {
   const safePlan = plan || {};
 
-  return getFirstFiniteTimestamp(
-    safePlan.actualstart,
-    safePlan.scheduledstart,
-  );
+  return safePlan.actualstart || safePlan.scheduledstart || null;
 };
 
 export const getPlanEndTimestamp = (plan = {}) => {
   const safePlan = plan || {};
 
-  return getFirstFiniteTimestamp(
-    safePlan.actualend,
-    safePlan.scheduledend,
-  );
+  return safePlan.actualend || safePlan.scheduledend || null;
 };
 
 export const getPlanScheduledStartTimestamp = (plan = {}) => {
   const safePlan = plan || {};
 
-  return getFirstFiniteTimestamp(
-    safePlan.scheduledstart,
-    safePlan.actualstart,
-  );
-};
-
-export const getPlanScheduledEndTimestamp = (plan = {}) => {
-  const safePlan = plan || {};
-
-  return getFirstFiniteTimestamp(
-    safePlan.scheduledend,
-    safePlan.actualend,
-  );
+  return safePlan.scheduledstart || safePlan.actualstart || null;
 };
 
 export const pickNextScheduledPlan = (plans = [], currentTime = Date.now()) => {
@@ -118,18 +95,16 @@ export const pickLatestPlanningPlan = (plans = []) => {
   }
 
   return normalizedPlans.reduce((latest, plan) => {
-    const latestTime = getFirstFiniteTimestamp(
-      latest?.actualend,
-      latest?.actualstart,
-      latest?.scheduledend,
-      latest?.scheduledstart,
-    ) || 0;
-    const planTime = getFirstFiniteTimestamp(
-      plan?.actualend,
-      plan?.actualstart,
-      plan?.scheduledend,
-      plan?.scheduledstart,
-    ) || 0;
+    const latestTime = latest?.actualend
+      || latest?.actualstart
+      || latest?.scheduledend
+      || latest?.scheduledstart
+      || 0;
+    const planTime = plan?.actualend
+      || plan?.actualstart
+      || plan?.scheduledend
+      || plan?.scheduledstart
+      || 0;
 
     return planTime >= latestTime ? plan : latest;
   }, normalizedPlans[0]);
