@@ -6082,6 +6082,9 @@ importers:
       '@mdi/font':
         specifier: ^5.9.55
         version: 5.9.55
+      '@shopworx/app-usage':
+        specifier: workspace:^
+        version: link:../origin-modules/app-usage
       '@shopworx/assets':
         specifier: workspace:^
         version: link:../assets
@@ -6112,9 +6115,18 @@ importers:
       '@shopworx/customer-webhooks':
         specifier: workspace:^
         version: link:../origin-modules/customer-webhooks
+      '@shopworx/dashboards':
+        specifier: workspace:^
+        version: link:../origin-modules/dashboards
       '@shopworx/log-management':
         specifier: workspace:^
         version: link:../origin-modules/log-management
+      '@shopworx/origin-report-generation':
+        specifier: workspace:^
+        version: link:../origin-modules/report-generation
+      '@shopworx/pulse':
+        specifier: workspace:^
+        version: link:../origin-modules/pulse
       '@shopworx/services':
         specifier: workspace:^
         version: link:../services
@@ -6130,6 +6142,12 @@ importers:
       core-js:
         specifier: ^3.6.5
         version: 3.49.0
+      highcharts:
+        specifier: ^8.2.2
+        version: 8.2.2
+      highcharts-vue:
+        specifier: ^1.3.5
+        version: 1.4.3(highcharts@8.2.2)(vue@2.7.16)
       lodash.camelcase:
         specifier: ^4.3.0
         version: 4.3.0
@@ -6469,6 +6487,37 @@ importers:
         specifier: ^1.6.0
         version: 1.9.2(vue@2.7.16)(vuetify@2.7.2(vue@2.7.16))(webpack@4.47.0)
 
+  packages/origin-modules/app-usage:
+    dependencies:
+      '@shopworx/services':
+        specifier: ^4.6.17
+        version: link:../../services
+      vuex:
+        specifier: ^3.5.1
+        version: 3.6.2(vue@2.7.16)
+    devDependencies:
+      '@vue/cli-plugin-babel':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
+      '@vue/cli-plugin-eslint':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
+      '@vue/cli-service':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
+      '@vue/eslint-config-airbnb':
+        specifier: 5.3.0
+        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      babel-eslint:
+        specifier: 10.1.0
+        version: 10.1.0(eslint@7.32.0)
+      eslint:
+        specifier: 7.32.0
+        version: 7.32.0
+      eslint-plugin-vue:
+        specifier: 7.20.0
+        version: 7.20.0(eslint@7.32.0)
+
   packages/origin-modules/customer-add-new:
     dependencies:
       '@shopworx/services':
@@ -6748,10 +6797,103 @@ importers:
         specifier: 7.20.0
         version: 7.20.0(eslint@7.32.0)
 
+  packages/origin-modules/dashboards:
+    dependencies:
+      '@shopworx/services':
+        specifier: ^4.6.17
+        version: link:../../services
+      vuex:
+        specifier: ^3.5.1
+        version: 3.6.2(vue@2.7.16)
+    devDependencies:
+      '@vue/cli-plugin-babel':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
+      '@vue/cli-plugin-eslint':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
+      '@vue/cli-service':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
+      '@vue/eslint-config-airbnb':
+        specifier: 5.3.0
+        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      babel-eslint:
+        specifier: 10.1.0
+        version: 10.1.0(eslint@7.32.0)
+      eslint:
+        specifier: 7.32.0
+        version: 7.32.0
+      eslint-plugin-vue:
+        specifier: 7.20.0
+        version: 7.20.0(eslint@7.32.0)
+
   packages/origin-modules/log-management:
     dependencies:
       '@shopworx/services':
         specifier: workspace:^
+        version: link:../../services
+      vuex:
+        specifier: ^3.5.1
+        version: 3.6.2(vue@2.7.16)
+    devDependencies:
+      '@vue/cli-plugin-babel':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
+      '@vue/cli-plugin-eslint':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
+      '@vue/cli-service':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
+      '@vue/eslint-config-airbnb':
+        specifier: 5.3.0
+        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      babel-eslint:
+        specifier: 10.1.0
+        version: 10.1.0(eslint@7.32.0)
+      eslint:
+        specifier: 7.32.0
+        version: 7.32.0
+      eslint-plugin-vue:
+        specifier: 7.20.0
+        version: 7.20.0(eslint@7.32.0)
+
+  packages/origin-modules/pulse:
+    dependencies:
+      '@shopworx/services':
+        specifier: ^4.6.17
+        version: link:../../services
+      vuex:
+        specifier: ^3.5.1
+        version: 3.6.2(vue@2.7.16)
+    devDependencies:
+      '@vue/cli-plugin-babel':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(core-js@3.49.0)(vue@2.7.16)
+      '@vue/cli-plugin-eslint':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint@7.32.0)
+      '@vue/cli-service':
+        specifier: 4.5.19
+        version: 4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)
+      '@vue/eslint-config-airbnb':
+        specifier: 5.3.0
+        version: 5.3.0(@vue/cli-service@4.5.19(@vue/compiler-sfc@3.5.35)(handlebars@4.7.9)(lodash@4.18.1)(typescript@6.0.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16))(eslint-plugin-import@2.32.0(eslint@7.32.0))(eslint@7.32.0)(webpack@4.47.0)
+      babel-eslint:
+        specifier: 10.1.0
+        version: 10.1.0(eslint@7.32.0)
+      eslint:
+        specifier: 7.32.0
+        version: 7.32.0
+      eslint-plugin-vue:
+        specifier: 7.20.0
+        version: 7.20.0(eslint@7.32.0)
+
+  packages/origin-modules/report-generation:
+    dependencies:
+      '@shopworx/services':
+        specifier: ^4.6.17
         version: link:../../services
       vuex:
         specifier: ^3.5.1

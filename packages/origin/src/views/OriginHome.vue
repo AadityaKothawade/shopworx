@@ -54,11 +54,11 @@ export default {
         }, {
           icon: 'mdi-message-text-outline',
           title: 'customerSms',
-          comingSoon: true,
+          comingSoon: false,
         }, {
           icon: 'mdi-webhook',
           title: 'customerWebhooks',
-          comingSoon: true,
+          comingSoon: false,
         }, {
           icon: 'mdi-shield-key-outline',
           title: 'customerSolutions',
@@ -66,7 +66,7 @@ export default {
         }, {
           icon: 'mdi-account-multiple-outline',
           title: 'customerUsers',
-          comingSoon: true,
+          comingSoon: false,
         }, {
           icon: 'mdi-rocket-launch-outline',
           title: 'customerDeployment',
@@ -82,6 +82,14 @@ export default {
         }, {
           icon: 'mdi-rocket-launch-outline',
           title: 'customerLogoUpload',
+          comingSoon: false,
+        }, {
+          icon: 'mdi-view-dashboard-outline',
+          title: 'dashboards',
+          comingSoon: false,
+        }, {
+          icon: 'mdi-chart-line',
+          title: 'customerAppUsage',
           comingSoon: false,
         }],
       }, {
@@ -106,10 +114,6 @@ export default {
         title: 'insights',
         comingSoon: true,
         icon: 'mdi-atom-variant',
-      }, {
-        title: 'dashboards',
-        comingSoon: true,
-        icon: 'mdi-view-dashboard-outline',
       }, {
         title: 'models',
         comingSoon: true,

@@ -1,7 +1,8 @@
 module.exports = {
   root: true,
   env: {
-    es6: true
+    es6: true,
+    browser: true
   },
   extends: "eslint:recommended",
   rules: {
@@ -9,7 +10,7 @@ module.exports = {
     "no-debugger": process.env.NODE_ENV === "production" ? "error" : "off"
   },
   parserOptions: {
-    ecmaVersion: 2017,
+    ecmaVersion: 2020,
     sourceType: "module"
   }
 };

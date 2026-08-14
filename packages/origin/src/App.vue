@@ -39,13 +39,13 @@ export default {
     this.$root.$confirm = this.$refs.confirm;
     const instance = ApiService.getAxiosInstance();
     instance.interceptors.response.use((res) => {
-      if (res.status === 202 && res.data.errors.errorCode === 'INVALID_SESSION') {
+      if (res.status === 202 && res.data.errors?.errorCode === 'INVALID_SESSION') {
         this.setIsSessionValid(false);
       }
       return res;
     }, (error) => {
-      throw new Error(error);
-      // this.$router.push({ name: '500' });
+      this.$router.push({ name: '500' });
+      return Promise.reject(error);
     });
   },
   watch: {

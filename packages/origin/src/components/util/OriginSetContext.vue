@@ -24,7 +24,7 @@
         <v-btn
           small
           color="secondary"
-          @click="goToAddNew"
+          @click="goToAddNewCustomer"
           class="text-none mb-1 ml-4"
         >
           ...or add new customer
@@ -40,6 +40,15 @@
           :disabled="saving"
           item-text="description"
         ></v-combobox>
+        <v-btn
+          small
+          color="secondary"
+          @click="goToAddNewSite"
+          :disabled="loading || saving || !customer"
+          class="text-none mt-0 mb-6"
+        >
+          Add new site
+        </v-btn>
         <v-combobox
           :items="customerSites"
           v-model="customerSite"
@@ -93,6 +102,7 @@ export default {
   },
   computed: {
     ...mapState('user', ['me', 'activeSite']),
+    ...mapState('newCustomer', ['isNew']),
     ...mapState('customer', [
       'customers',
       'customerSites',
@@ -146,14 +156,22 @@ export default {
       'setSelectedCustomerSite',
     ]),
     ...mapActions('user', ['getMe']),
+    ...mapMutations('newCustomer', ['setIsNew']),
     ...mapActions('customer', [
       'getContextDetails',
       'getCustomerSites',
       'setActiveCustomer',
       'setActiveSite',
     ]),
-    goToAddNew() {
+    goToAddNewCustomer() {
       this.dialog = false;
+      this.setIsNew(true);
+      this.$router.replace({ name: 'customerAddNew' });
+    },
+    async goToAddNewSite() {
+      this.dialog = false;
+      this.setIsNew(false);
+      await this.setActiveCustomer(this.customer);
       this.$router.replace({ name: 'customerAddNew' });
     },
     async save() {

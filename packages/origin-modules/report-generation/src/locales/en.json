@@ -1,0 +1,26 @@
+{
+  "reportGeneration": {
+    "title": "AI Report Generator",
+    "subtitle": "Generate reports from natural language descriptions using AI",
+    "formTitle": "Describe Your Report",
+    "reportName": "Report Name",
+    "reportNameHint": "A unique identifier for this report",
+    "description": "Report Description",
+    "descriptionHint": "Describe what data you want to see",
+    "descriptionPlaceholder": "e.g., Show total machine downtime per machine per shift for the last 7 days",
+    "renderType": "Output Format",
+    "collections": "Collections (Optional)",
+    "collectionsHint": "MongoDB collections to query. Leave empty for auto-detection",
+    "generate": "Generate Report",
+    "generating": "Generating...",
+    "save": "Save Report",
+    "saving": "Saving...",
+    "saved": "Report Saved Successfully!",
+    "reset": "Start Over",
+    "tips": "Tips for better results",
+    "tip1": "Be specific about the time range and grouping",
+    "tip2": "Mention which fields to include in the output",
+    "tip3": "Specify sorting preferences",
+    "tip4": "Include filter conditions if needed"
+  }
+}
