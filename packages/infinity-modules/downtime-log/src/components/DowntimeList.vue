@@ -66,18 +66,17 @@
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
             <v-icon
-              v-if="item.isBreak"
+              v-if="hasDowntimeReason(item) && item.elementName === 'downtime' && !item.isHoliday"
               v-text="'$downtime'"
               color="accent"
-              :title="item.breakName"
             ></v-icon>
             <v-icon
-              v-if="item.isHoliday"
+              v-else-if="hasDowntimeReason(item) && item.isHoliday"
               v-text="'$holidays'"
               color="accent"
               :title="item.holidayName"
             ></v-icon>
-            <span v-if="!item.isBreak && !item.isHoliday">-</span>
+            <span v-else>-</span>
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -195,14 +194,16 @@ export default {
     ...mapGetters('downtimeLog', ['downtime']),
     downtimetypeIsShift() {
       let downtimetype = false;
-      const schemaDetails = this.appSchema;
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => Array.isArray(schema.downtimeDataConfig)
+          && schema.downtimeDataConfig.length)
+        : null;
       if (
         schemaDetails
-        && schemaDetails.length
-        && schemaDetails[0].downtimeDataConfig
-        && schemaDetails[0].downtimeDataConfig.length
+        && Array.isArray(schemaDetails.downtimeDataConfig)
+        && schemaDetails.downtimeDataConfig.length
       ) {
-        const dataConfig = schemaDetails[0].downtimeDataConfig.find(
+        const dataConfig = schemaDetails.downtimeDataConfig.find(
           (item) => item.value === 'downtimetypeshift',
         );
         if (dataConfig) {
@@ -237,6 +238,9 @@ export default {
         return {};
       }
 
+      const filters = this.$store.getters['webApp/filters'];
+      const durationFilter = filters && filters.downtimeduration;
+
       return Object.keys(this.downtime).reduce((result, groupKey) => {
         const groupData = this.downtime[groupKey];
 
@@ -244,11 +248,32 @@ export default {
           ? groupData.values
           : [];
 
+        let processedValues = this.shouldGroupDowntime
+          ? this.groupRecords(records)
+          : this.createIndividualRecords(records);
+
+        // Apply duration filter AFTER grouping so grouped durations are used
+        if (durationFilter && typeof durationFilter.value === 'number' && durationFilter.value > 0) {
+          const thresholdSeconds = durationFilter.value;
+          processedValues = processedValues.filter((record) => {
+            const durationSec = Number(record.downtimeduration) || 0;
+            // Skip in-progress records
+            if (record.status === 'inProgress') {
+              return true;
+            }
+            if (durationFilter.operation === 'gte') {
+              return durationSec >= thresholdSeconds;
+            }
+            if (durationFilter.operation === 'lte') {
+              return durationSec <= thresholdSeconds;
+            }
+            return true;
+          });
+        }
+
         result[groupKey] = {
           ...groupData,
-          values: this.shouldGroupDowntime
-            ? this.groupRecords(records)
-            : this.createIndividualRecords(records),
+          values: processedValues,
         };
 
         return result;
@@ -309,7 +334,7 @@ export default {
           this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.totalGroupedDowntimeCount);
         } else {
-          this.setFilteredDowntimeCount(null);
+          this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.downtimeList.length);
         }
       },
@@ -765,6 +790,10 @@ export default {
       return records.some(
         (record) => record.status === 'inProgress',
       );
+    },
+
+    hasDowntimeReason(item) {
+      return !!String(item.reasonname || '').trim();
     },
 
     startEdit(item) {

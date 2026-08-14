@@ -53,10 +53,14 @@ export default {
     ]),
     productionColumns() {
       let columns = [];
-      const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
-      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionHeaders
-        && schemaDetails[0].productionHeaders.length) {
-        columns = [...schemaDetails[0].productionHeaders];
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => schema.assetId === this.assetId
+          && Array.isArray(schema.productionHeaders)
+          && schema.productionHeaders.length)
+        : null;
+      if (schemaDetails && Array.isArray(schemaDetails.productionHeaders)
+        && schemaDetails.productionHeaders.length) {
+        columns = [...schemaDetails.productionHeaders];
       }
       return columns;
     },
@@ -65,18 +69,22 @@ export default {
     ...mapMutations('productionLog', ['setLoading']),
     ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
     async ignoreColumn(item, index) {
-      const updatedSchema = [...this.appSchema];
-      const schemaLength = updatedSchema.length;
-      // eslint-disable-next-line
-      for (let i = 0; i < schemaLength; i++) {
-        if (updatedSchema[i].assetId === this.assetId) {
-          updatedSchema[i].productionHeaders[index] = item;
-        }
+      const updatedSchema = Array.isArray(this.appSchema)
+        ? JSON.parse(JSON.stringify(this.appSchema))
+        : [];
+      const schemaIndex = updatedSchema.findIndex((schema) => schema.assetId === this.assetId
+        && Array.isArray(schema.productionHeaders)
+        && schema.productionHeaders.length);
+      if (schemaIndex !== -1) {
+        updatedSchema[schemaIndex].productionHeaders[index] = item;
       }
       this.setLoading(true);
-      await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
-      await this.getAppSchema();
-      this.setLoading(false);
+      try {
+        await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
+        await this.getAppSchema();
+      } finally {
+        this.setLoading(false);
+      }
     },
   },
 };
