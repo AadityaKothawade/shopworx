@@ -1,7 +1,11 @@
 <template>
   <div class="report-generation" style="height:100%;overflow-y:auto">
     <portal to="app-header">
-      <v-icon left color="primary">mdi-robot-outline</v-icon>
+      <img
+        :src="require('../assets/aiIcon.svg')"
+        alt="AI"
+        class="ai-header-icon"
+      />
       <span class="font-weight-bold">
         {{ $t('reportGeneration.title') }}
       </span>
@@ -26,14 +30,6 @@
         </template>
         <span>Toggle Demo Mode</span>
       </v-tooltip>
-      <v-btn
-        v-if="generatedReport"
-        small text color="primary"
-        @click="resetForm"
-      >
-        <v-icon left small>mdi-refresh</v-icon>
-        {{ $t('reportGeneration.reset') }}
-      </v-btn>
     </portal>
 
     <v-container fluid class="pa-4 pa-md-6">
@@ -146,5 +142,16 @@ export default {
     135deg, #f5f7fa 0%, #e8edf5 100%
   );
   min-height: 100%;
+}
+.ai-header-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  vertical-align: middle;
+  animation: spin 3s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 </style>

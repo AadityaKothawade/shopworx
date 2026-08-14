@@ -1,5 +1,5 @@
 {
-  "name": "@shopworx/origin-report-generation",
+  "name": "@shopworx/report-generation",
   "version": "1.0.0",
   "private": true,
   "description": "AI-powered Report Generation - Generate reports from natural language descriptions",

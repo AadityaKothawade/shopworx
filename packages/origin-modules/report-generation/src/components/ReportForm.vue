@@ -89,6 +89,16 @@
           ? $t('reportGeneration.generating')
           : $t('reportGeneration.generate') }}
       </v-btn>
+      <v-btn
+        v-if="generatedReport"
+        icon
+        color="primary"
+        class="ml-2"
+        title="Start Over"
+        @click="$store.dispatch('reportGeneration/resetForm')"
+      >
+        <v-icon>mdi-refresh</v-icon>
+      </v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -125,6 +135,7 @@ export default {
       'reportRenderType',
       'collections',
       'isGenerating',
+      'generatedReport',
     ]),
     ...mapGetters('reportGeneration', ['canGenerate']),
   },

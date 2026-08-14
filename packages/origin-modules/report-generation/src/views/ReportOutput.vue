@@ -92,6 +92,13 @@
           </v-icon>
           <span class="text-subtitle-1">Result</span>
           <v-spacer />
+          <!-- Report metadata -->
+          <v-chip
+            v-if="reportMeta && reportMeta.records"
+            small outlined color="primary" class="mr-2"
+          >
+            {{ reportMeta.records }} records
+          </v-chip>
           <v-btn-toggle
             v-model="viewMode"
             mandatory dense
@@ -115,6 +122,22 @@
             <v-icon small>mdi-content-copy</v-icon>
           </v-btn>
         </v-card-title>
+        <!-- Report description bar -->
+        <div
+          v-if="reportMeta && reportMeta.name"
+          class="px-4 pb-2"
+        >
+          <v-chip small color="indigo lighten-5" text-color="indigo" class="mr-2">
+            <v-icon left x-small>mdi-file-document</v-icon>
+            {{ reportMeta.name }}
+          </v-chip>
+          <v-chip
+            v-if="reportMeta.aggFunc"
+            x-small outlined class="mr-2"
+          >
+            Agg: {{ reportMeta.aggFunc }}
+          </v-chip>
+        </div>
         <v-divider />
 
         <!-- Table View -->
@@ -127,7 +150,7 @@
                     v-for="col in tableColumns"
                     :key="col"
                     class="text-left"
-                  >{{ col }}</th>
+                  >{{ tableColumnDescriptions[col] || col }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -244,13 +267,26 @@ export default {
       }
       // If data has a reportData key that is a string, parse it again
       if (data && typeof data.reportData === 'string') {
-        try { data = JSON.parse(data.reportData); } catch (e) { /* keep as is */ }
+        try {
+          const inner = JSON.parse(data.reportData);
+          return inner;
+        } catch (e) { /* keep as is */ }
       }
       // If the result itself is a string after first parse (double-encoded)
       if (typeof data === 'string') {
         try { data = JSON.parse(data); } catch (e) { return null; }
       }
       return data;
+    },
+    reportMeta() {
+      const parsed = this.parsedResult;
+      if (!parsed) return null;
+      return {
+        name: parsed.name || '',
+        aggFunc: parsed.aggFunc || '',
+        records: parsed.records || 0,
+        cols: parsed.cols || [],
+      };
     },
     tableData() {
       const parsed = this.parsedResult;
@@ -279,18 +315,32 @@ export default {
     },
     tableColumns() {
       if (!this.tableData.length) return [];
-      // Collect all unique keys from all rows
+      // Use cols metadata if available for friendly descriptions
+      const meta = this.reportMeta;
+      if (meta && meta.cols && meta.cols.length) {
+        return meta.cols.map((c) => c.name);
+      }
+      // Fallback: collect all unique keys from all rows
       const cols = new Set();
       this.tableData.forEach((row) => {
         Object.keys(row).forEach((k) => cols.add(k));
       });
       return [...cols];
     },
+    tableColumnDescriptions() {
+      const meta = this.reportMeta;
+      if (!meta || !meta.cols) return {};
+      const map = {};
+      meta.cols.forEach((c) => { map[c.name] = c.description || c.name; });
+      return map;
+    },
     csvResult() {
       if (!this.tableData.length || !this.tableColumns.length) {
         return 'No data available';
       }
-      const header = this.tableColumns.join(',');
+      const header = this.tableColumns
+        .map((col) => this.tableColumnDescriptions[col] || col)
+        .join(',');
       const rows = this.tableData.map((row) => this.tableColumns.map((col) => {
         const val = row[col];
         if (val == null) return '';
@@ -308,8 +358,27 @@ export default {
       this.$router.push({ name: 'reportGeneration' });
       return;
     }
+    // Set default param values
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 86400000);
+    const formatDate = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${y}${m}${dd}`;
+    };
+    const activeSite = this.$store.state.user.activeSite || '';
     this.allParams.forEach((p) => {
-      this.$set(this.localParams, p, '');
+      const key = p.toLowerCase();
+      if (key === 'siteid' || key === 'site_id') {
+        this.$set(this.localParams, p, String(activeSite));
+      } else if (key === 'start' || key === 'startdate' || key === 'start_date') {
+        this.$set(this.localParams, p, formatDate(yesterday));
+      } else if (key === 'end' || key === 'enddate' || key === 'end_date') {
+        this.$set(this.localParams, p, formatDate(now));
+      } else {
+        this.$set(this.localParams, p, '');
+      }
     });
   },
   methods: {

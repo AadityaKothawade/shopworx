@@ -420,6 +420,27 @@ export default {
     },
     handlePreview() {
       if (this.designParamsList && this.designParamsList.length) {
+        // Pre-fill default values
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 86400000);
+        const formatDate = (d) => {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          return `${y}${m}${dd}`;
+        };
+        const activeSite = this.$store.state.user.activeSite || '';
+        this.designParamsList.forEach((p) => {
+          if (this.previewParams[p]) return; // don't overwrite existing
+          const key = p.toLowerCase();
+          if (key === 'siteid' || key === 'site_id') {
+            this.$set(this.previewParams, p, String(activeSite));
+          } else if (key === 'start' || key === 'startdate' || key === 'start_date') {
+            this.$set(this.previewParams, p, formatDate(yesterday));
+          } else if (key === 'end' || key === 'enddate' || key === 'end_date') {
+            this.$set(this.previewParams, p, formatDate(now));
+          }
+        });
         this.showPreviewParams = true;
       } else {
         this.runPreview();
