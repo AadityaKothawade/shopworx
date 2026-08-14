@@ -597,6 +597,8 @@ export default {
     inProgressData: null,
     machines: [],
     machineStatus: [],
+    downtimeDepartments: [],
+    downtimeReasons: [],
     timeDifference: 0,
     isLineDashboard: false,
   },
@@ -648,6 +650,8 @@ export default {
     SET_INPROGRESS_PLAN_DATA: set('inProgressData'),
     SET_MACHINES: set('machines'),
     SET_MACHINE_STATUS: set('machineStatus'),
+    SET_DOWNTIME_DEPARTMENTS: set('downtimeDepartments'),
+    SET_DOWNTIME_REASONS: set('downtimeReasons'),
     SET_MACHINE_IN_LIST(state, { index, payload }) {
       if (Array.isArray(state.machines) && index > -1) {
         state.machines.splice(index, 1, payload);
@@ -992,6 +996,7 @@ export default {
         await Promise.all([
           dispatch('GET_SHIFTS'),
           dispatch('GET_BUSINESS_TIME'),
+          dispatch('GET_DOWNTIME_DEPARTMENTS'),
         ]);
 
         if (!getters.shiftStartTimestamp) {
@@ -1027,6 +1032,7 @@ export default {
         await dispatch('GET_MACHINE_DATA');
 
         await Promise.all([
+          dispatch('GET_DOWNTIME_DEPARTMENTS'),
           dispatch('cycleTimeShift/GET_CYCLETIME_DATA'),
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
@@ -1045,6 +1051,37 @@ export default {
 
     async GET_LABEL({ commit }) {
       commit('SET_LABEL', dashboardLabels.singleMachineDashboard);
+    },
+
+    async GET_DOWNTIME_DEPARTMENTS({ commit, dispatch }) {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'downtimereasons',
+          query: '?sortquery=department==1',
+        },
+        { root: true },
+      );
+      const departments = (records || []).reduce((list, item) => {
+        const rawDepartment = `${item?.department || ''}`.trim();
+        const department = rawDepartment.toLowerCase() === 'no plan'
+          ? 'No Plan'
+          : rawDepartment;
+
+        if (
+          department
+          && department !== '-'
+          && !list.some((name) => name.toLowerCase() === department.toLowerCase())
+        ) {
+          list.push(department);
+        }
+
+        return list;
+      }, []);
+
+      commit('SET_DOWNTIME_REASONS', records || []);
+      commit('SET_DOWNTIME_DEPARTMENTS', departments);
+      return true;
     },
 
     async GET_SHIFTS({ commit, dispatch }) {
