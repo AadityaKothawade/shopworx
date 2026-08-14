@@ -468,8 +468,8 @@ export default {
     },
 
     getDuration(reason) {
-      const duration = (this.eventData || [])
-        .filter((item) => item.reason === reason)
+      const duration = (this.renderEventData || [])
+        .filter((item) => !item.empty && item.reason === reason)
         .reduce((sum, item) => sum + item.duration, 0);
 
       return (duration / 3600000).toFixed(2);

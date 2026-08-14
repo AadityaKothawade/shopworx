@@ -118,8 +118,14 @@ export default {
       }
 
       for (let index = 0; index < sourceData.length; index += 1) {
-        this.seriesData.push(Number(sourceData[index][tagName.seriesname]) || 0);
-        this.categories.push(moment.utc(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').local().format('HH:mm'));
+        const rawValue = sourceData[index][tagName.seriesname];
+        if (rawValue !== undefined && rawValue !== null && `${rawValue}`.trim() !== '') {
+          this.seriesData.push(Number(rawValue) || 0);
+          this.categories.push(moment.utc(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').local().format('HH:mm'));
+        }
+      }
+      if (this.seriesData.length && this.seriesData.every((value) => value === 0)) {
+        this.seriesData = [];
       }
       const plotLineDisplayValue = Number(this.plotLineData).toFixed(2);
       this.axisLabel = {
