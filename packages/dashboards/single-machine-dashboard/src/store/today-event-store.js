@@ -21,10 +21,10 @@ import {
 import { getPlanningEtaTimestamp } from '../utils/production.util';
 
 const DAY_IN_MS = 86400000;
-const COMPLETED_PLAN_COLOR = '#007bff';
-const ABORTED_PLAN_COLOR = '#bf0025';
+const COMPLETED_PLAN_COLOR = '#2900bf';
+const ABORTED_PLAN_COLOR = '#2900bf';
 const CURRENT_PLAN_COLOR = '#038F33';
-const NEXT_PLAN_COLOR = '#ffc107';
+const NEXT_PLAN_COLOR = '#565656';
 
 const asArray = (value) => {
   if (Array.isArray(value)) {
@@ -271,7 +271,12 @@ const buildPlanningEventTimeline = (terminalPlans = null, state = {}, getters = 
     currentTime,
     dashboardState: safeState,
   });
-  const hasCurrentPlan = Boolean(currentPlan && currentPlanStart && currentPlanEnd);
+  const hasCurrentPlan = Boolean(
+    currentPlan
+    && currentPlanStart
+    && currentPlanEnd
+    && !isTerminalPlanStatus(currentPlan?.status),
+  );
   const terminalSegments = getTerminalPlanSegments({
     terminalPlans: asArray(terminalPlans),
     shiftStart: timelineStart,
@@ -433,6 +438,7 @@ export default {
             rootGetters['singleMachineDashboard/shiftStartTimestamp'],
         },
       );
+      console.table(timeline);
 
       commit('SET_PLANNED_EVENT', timeline);
       commit('singleMachineDashboard/SET_NEXTPLAN_DATA', nextScheduledPlan, { root: true });

@@ -186,15 +186,15 @@ export default {
         });
       }
 
-      console.table(
-        segments.map((s) => ({
-          reason: s.reason,
-          start: this.formatSegmentTime(s.start),
-          end: this.formatSegmentTime(s.end),
-          mins: ((s.end - s.start) / 60000).toFixed(2),
-          widthPct: ((s.duration / this.max) * 100).toFixed(2),
-        })),
-      );
+      // console.table(
+      //   segments.map((s) => ({
+      //     reason: s.reason,
+      //     start: this.formatSegmentTime(s.start),
+      //     end: this.formatSegmentTime(s.end),
+      //     mins: ((s.end - s.start) / 60000).toFixed(2),
+      //     widthPct: ((s.duration / this.max) * 100).toFixed(2),
+      //   })),
+      // );
 
       return segments;
     },
