@@ -59,7 +59,7 @@ import
 {
   mapMutations, mapActions, mapState,
 }
-  from 'vuex';
+from 'vuex';
 
 import TableView from '../components/TableView';
 

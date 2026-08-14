@@ -83,6 +83,7 @@
     "turbo": "^2.5.6"
   },
   "dependencies": {
+    "highcharts": "^8.2.2",
     "yorkie": "^2.0.0"
   }
 }
