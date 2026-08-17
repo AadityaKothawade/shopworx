@@ -577,7 +577,7 @@ export default {
   overflow: hidden;
   gap: 2px;
   flex-shrink: 0;
-  min-height: 15px;
+  min-height: 18px;
 }
 
 .event-chip {
@@ -587,7 +587,7 @@ export default {
   padding: 0 4px;
   border-radius: 3px;
   white-space: nowrap;
-  font-size: 9px;
-  line-height: 15px;
+  font-size: 12px;
+  line-height: 18px;
 }
 </style>

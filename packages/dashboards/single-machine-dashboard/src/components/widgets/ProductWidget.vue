@@ -107,7 +107,6 @@ export default {
       return this.nextplandata;
     },
     showEmptyState() {
-      console.log(this.isProductionStatusWidget);
       return (
         (this.isProductionStatusWidget || this.widgetData.widgetName === 'NEXT PLAN')
         && !this.productData
@@ -275,6 +274,13 @@ export default {
 .pw-metrics--sm {
   flex: 0 0 22%;
   gap: 8px;
+}
+
+.pw-metrics--sm .mw-metric-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
 }
 
 .pw-metric-item {

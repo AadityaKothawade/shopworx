@@ -271,13 +271,6 @@ export const getInProgressPlan = async ({
 }) => {
   const queryMachineName = isLineDashboard ? lineName : machineName;
 
-  console.log('INPROGRESS_PLAN_REQUEST_DEBUG', {
-    machineName,
-    lineName,
-    queryMachineName,
-    planid,
-  });
-
   if (!queryMachineName || !planid) {
     return [];
   }

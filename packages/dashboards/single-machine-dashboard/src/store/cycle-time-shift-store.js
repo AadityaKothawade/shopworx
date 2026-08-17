@@ -25,7 +25,6 @@ const FALLBACK_CYCLE_TIME = {
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
 
 const getProductionStations = (config) => {
-  console.log('getProductionStations config:', config);
   const dashboard = getDashboard(config);
   const layoutGrid = dashboard.layoutGrid || [];
   const widgets = layoutGrid.reduce((allWidgets, layout) => (
@@ -34,7 +33,6 @@ const getProductionStations = (config) => {
 
   const productionWidget = widgets.find((widget) => (widget.widgetName === 'PRODUCTION STATUS - Shift'
   ));
-  console.log('getProductionStations productionWidget:', productionWidget);
   const widgetStations = productionWidget && productionWidget.productionStations
     ? productionWidget.productionStations
     : {};

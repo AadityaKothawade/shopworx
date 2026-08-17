@@ -132,7 +132,6 @@ export const applyNoPlanStatus = (machine, machineStatus = []) => {
   const status = (machineStatus || []).find((item) => (
     item.machinename === machine.machinename
   ));
-  console.log('applyNoPlanStatus machine:', machine, 'status:', status);
   if (!status) {
     return machine;
   }

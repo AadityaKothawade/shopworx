@@ -438,7 +438,6 @@ export default {
             rootGetters['singleMachineDashboard/shiftStartTimestamp'],
         },
       );
-      console.table(timeline);
 
       commit('SET_PLANNED_EVENT', timeline);
       commit('singleMachineDashboard/SET_NEXTPLAN_DATA', nextScheduledPlan, { root: true });

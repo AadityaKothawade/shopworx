@@ -103,7 +103,6 @@ export default {
           this.inProgressData?.stdcycletime ?? 0,
         ) || 0;
       }
-      console.log('standardCycleTimeRaw', standardCycleTimeRaw);
       if (standardCycleTimeRaw > 0) {
         this.lastValidPlotLineData = standardCycleTimeRaw;
       }
@@ -137,7 +136,6 @@ export default {
         seriesName: this.cycleTimeConfig.seriesName || this.widgetData.widgetName,
         maxOffset,
       };
-      console.log('this.axisLabel', this.axisLabel);
       this.min = Math.max(0, Number(this.plotLineData) - minOffset);
     },
     buildFallbackCycleTimeData(seriesName, cycleTime) {

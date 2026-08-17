@@ -210,7 +210,6 @@ const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
 };
 
 const mapShopfloorMachine = (machine, workingTime, options = {}) => {
-  console.log('first time call..');
   const production = getShopfloorProduction(machine);
   const displayMachineName = getMachineLineName(machine);
 
@@ -383,7 +382,7 @@ const mergeAsmSummaryByFlags = (
   * toNumberOrZero(summary.efficiency)
   * toNumberOrZero(summary.qualityPercent)
   ) / 10000).toFixed(2));
-  console.log('summary.oee', summary.oee);
+  // console.log('summary.oee', summary.oee);
   return summary;
 };
 
@@ -674,31 +673,31 @@ export default {
         && state.currentShift !== data.shift
         && state.currentShift !== data.shiftName
       ) {
-        if (elementName === 'cycletime') {
-          console.log('ASM_SHIFT_FILTER_DEBUG', {
-            reason: 'shift',
-            currentShift: state.currentShift,
-            eventShift: data.shift,
-            eventShiftName: data.shiftName,
-            type: eventType,
-            machinename: data.machinename,
-            qty: data.qty,
-          });
-        }
+        // if (elementName === 'cycletime') {
+        //   console.log('ASM_SHIFT_FILTER_DEBUG', {
+        //     reason: 'shift',
+        //     currentShift: state.currentShift,
+        //     eventShift: data.shift,
+        //     eventShiftName: data.shiftName,
+        //     type: eventType,
+        //     machinename: data.machinename,
+        //     qty: data.qty,
+        //   });
+        // }
         return false;
       }
 
       if (data.type !== 'plan' && data.date && state.currentDate !== data.date) {
-        if (elementName === 'cycletime') {
-          console.log('ASM_SHIFT_FILTER_DEBUG', {
-            reason: 'date',
-            currentDate: state.currentDate,
-            eventDate: data.date,
-            type: eventType,
-            machinename: data.machinename,
-            qty: data.qty,
-          });
-        }
+        // if (elementName === 'cycletime') {
+        //   console.log('ASM_SHIFT_FILTER_DEBUG', {
+        //     reason: 'date',
+        //     currentDate: state.currentDate,
+        //     eventDate: data.date,
+        //     type: eventType,
+        //     machinename: data.machinename,
+        //     qty: data.qty,
+        //   });
+        // }
         return false;
       }
 
@@ -712,16 +711,16 @@ export default {
           )
         )
       ) {
-        if (elementName === 'cycletime') {
-          console.log('ASM_SHIFT_FILTER_DEBUG', {
-            reason: 'machine',
-            selectedMachine: state.machineName,
-            eventMachine: data.machinename,
-            eventLine: data.linename,
-            type: eventType,
-            qty: data.qty,
-          });
-        }
+        // if (elementName === 'cycletime') {
+        //   console.log('ASM_SHIFT_FILTER_DEBUG', {
+        //     reason: 'machine',
+        //     selectedMachine: state.machineName,
+        //     eventMachine: data.machinename,
+        //     eventLine: data.linename,
+        //     type: eventType,
+        //     qty: data.qty,
+        //   });
+        // }
         return false;
       }
 
@@ -810,23 +809,8 @@ export default {
       }
 
       if (shouldUpdateProduction) {
-        console.log('ASM_PRODUCTION_STATUS_DEBUG', {
-          type: eventType,
-          machinename: data.machinename,
-          qty: data.qty,
-          actualquantity: nextProductionStatus.actualquantity,
-          planWiseActual: nextProductionStatus.planWiseActual,
-          targetQty: data.targetQty,
-          stdproduction: nextProductionStatus.stdproduction,
-          timeTarget: nextProductionStatus.timeTarget,
-        });
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
-        console.log('INPROGRESS_DISPATCH_DEBUG', {
-          planid: mappedMachine.inProgressPlan?.planid,
-          machinename: mappedMachine.inProgressPlan?.machinename,
-        });
         await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
-        console.log('INPROGRESS_DISPATCH_DONE_DEBUG');
         await dispatch('cycleTimeShift/GET_CYCLETIME_DATA');
         await dispatch('GET_CURRENT_DATE_SCRAP_TOTAL');
       }
@@ -1347,12 +1331,6 @@ export default {
       const machineName = inProgressPlan?.machinename || state.machineName;
       let planid = inProgressPlan?.planid;
       let planRecord = null;
-      console.log('INPROGRESS_ENTRY_DEBUG', {
-        machineName,
-        planid,
-        sourcePlan: inProgressPlan?.planid,
-      });
-
       if (!planid && machineName) {
         const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
           || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
@@ -1370,11 +1348,6 @@ export default {
       }
 
       if (!machineName || !planid) {
-        console.log('INPROGRESS_TARGET_DEBUG', {
-          reason: 'missing-plan',
-          machineName,
-          planid,
-        });
         commit('SET_INPROGRESS_PLAN_DATA', null);
         commit('SET_NEXTPLAN_DATA', null);
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
@@ -1399,11 +1372,6 @@ export default {
         [planRecord] = inProgressPlanRecords;
       }
       if (!planRecord) {
-        console.log('INPROGRESS_TARGET_DEBUG', {
-          reason: 'no-plan-record',
-          machineName,
-          planid,
-        });
         commit('SET_INPROGRESS_PLAN_DATA', null);
         commit('SET_NEXTPLAN_DATA', null);
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', markPlanningProductionStatus(
@@ -1430,15 +1398,8 @@ export default {
           },
           { root: true },
         );
-
-        console.log('planSummaryData:', planSummaryData);
-        console.log('planSummaryData type:', typeof planSummaryData);
-
         let planSummaryRecords = [];
         planSummaryRecords = JSON.parse(planSummaryData);
-        console.log('planSummaryRecords type:', typeof planSummaryRecords);
-
-        console.log('planSummaryRecords:', planSummaryRecords);
 
         if (planSummaryRecords.length > 0) {
           planSummary = planSummaryRecords.find((record) => (
@@ -1480,14 +1441,6 @@ export default {
           timeTarget: shiftTimeTarget,
         }
         : {};
-      console.log('INPROGRESS_TARGET_DEBUG', {
-        source: currentProductionStatus?.source,
-        currentTimeTarget,
-        calculatedShiftTimeTarget,
-        shiftTimeTarget,
-        targetPatch,
-      });
-
       const updatedInProgressPlan = mergeInProgressPlanWithStdCycleTime({
         ...inProgressPlan,
         ...planRecord,
