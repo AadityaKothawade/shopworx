@@ -506,13 +506,11 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, op
   const currentShiftActual = toNumberOrZero(currentMachineProduction.produced);
   const currentPlanActual = toNumberOrZero(currentProduction.planWiseActual);
   const asmProducedQuantity = getAsmProducedQuantity(data);
-  const isMatchingPlan = data.planid
-    && (!currentProduction.planid || data.planid === currentProduction.planid);
 
   const actualquantity = eventType === 'shift'
     ? asmProducedQuantity
     : currentShiftActual;
-  const planWiseActual = eventType === 'plan' || isMatchingPlan
+  const planWiseActual = eventType === 'plan'
     ? asmProducedQuantity
     : currentPlanActual;
 
