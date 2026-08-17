@@ -61,7 +61,7 @@ export default {
     ]),
 
     machineDetails() {
-      return this.summaryData;
+      return this.summaryData || (this.machineName ? { machinename: this.machineName } : null);
     },
 
     displayMachineName() {
