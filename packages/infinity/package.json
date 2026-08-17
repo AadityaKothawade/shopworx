@@ -17,6 +17,7 @@
     "@shopworx/assembly-planning-dover": "workspace:^",
     "@shopworx/assembly-planning-taco": "workspace:^",
     "@shopworx/assets": "workspace:^",
+    "@shopworx/billing-app": "workspace:^",
     "@shopworx/bottleneck-machine-dashboard": "workspace:^",
     "@shopworx/calibration-app": "workspace:^",
     "@shopworx/cellwise-downtime-dashboard": "workspace:^",

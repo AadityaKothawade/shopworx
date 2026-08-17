@@ -1568,6 +1568,9 @@ importers:
       '@shopworx/assets':
         specifier: workspace:^
         version: link:../assets
+      '@shopworx/billing-app':
+        specifier: workspace:^
+        version: link:../infinity-modules/billing-app
       '@shopworx/bottleneck-machine-dashboard':
         specifier: workspace:^
         version: link:../infinity-modules/bottleneck-machine-dashboard

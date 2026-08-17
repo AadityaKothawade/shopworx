@@ -325,7 +325,8 @@
     "andon": "อันด้ง",
     "calibrationApp": "การสอบเทียบ",
     "poProductionDashboard": "ข้อมูลการผลิตโดยรวม",
-    "poPredictionDashboard": "ข้อมูลการคาดการณ์โดยรวม"
+    "poPredictionDashboard": "ข้อมูลการคาดการณ์โดยรวม",
+    "liveMachine": "สินทรัพย์ LiveView"
   },
   "account": {
     "account": "บัญชี",

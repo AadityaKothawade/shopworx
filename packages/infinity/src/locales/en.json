@@ -450,7 +450,8 @@
     "cellwiseQualityDashboard": "Quality Dashboard",
     "cellwiseProductionDashboard": "Production Dashboard",
     "emsDashboard": "EMS Dashboard",
-    "kpiDashboard": "Home"
+    "kpiDashboard": "Home",
+    "liveMachine": "Asset LiveView"
   },
   "account": {
     "account": "Account",
