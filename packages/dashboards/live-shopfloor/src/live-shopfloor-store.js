@@ -16,6 +16,11 @@ const REPORTS = {
 const USE_DUMMY_DATA = process.env.VUE_APP_LIVE_SHOPFLOOR_USE_DUMMY_DATA === 'true';
 const nextPlanCacheTtl = 60000;
 
+const toFiniteNumberOrNull = (value) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
 const computeMachineStats = (machine) => {
   const {
     runtime,
@@ -174,10 +179,13 @@ const buildAssemblyLineCard = (lineName, machines) => {
     || productionMachine;
   const { anetwt_sum: netWeight, producedqty } = productionMachine;
   const { rejectedqty } = rejectionMachine;
-  const acceptqty = producedqty - rejectedqty;
   const { availability } = statusMachine;
   const { performance } = productionMachine;
-  const quality = ((acceptqty / producedqty) * 100) || 0;
+  const reportQuality = toFiniteNumberOrNull(productionMachine.quality)
+    ?? toFiniteNumberOrNull(statusMachine.quality);
+  const acceptqty = producedqty - rejectedqty;
+  console.log('buildAssemblyLineCard', producedqty);
+  const quality = reportQuality ?? (((acceptqty / producedqty) * 100) || 0);
   const oee = (availability * performance * quality) / 10000 || 0;
   const acceptedweightinkgs = (((netWeight / producedqty) * acceptqty) / 1000) > 0
     ? (((netWeight / producedqty) * acceptqty) / 1000) : 0 || 0;
