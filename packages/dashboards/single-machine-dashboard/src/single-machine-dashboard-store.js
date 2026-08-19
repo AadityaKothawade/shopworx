@@ -15,6 +15,7 @@ import {
   getMachineMasterRecords,
   getMachineStatusRecords,
   getShiftLiveShopfloorMachines,
+  getEnergyRecords,
 } from './service/machine.service';
 import {
   getFirstPositiveNumber,
@@ -997,6 +998,7 @@ export default {
           dispatch('GET_PRODUCTIONSTATUS_DATA'),
           dispatch('GET_CURRENT_DATE_SCRAP_TOTAL'),
           dispatch('todayEvent/GET_TODAY_DOWNTIME_DATA'),
+          dispatch('GET_ENERGY_DATA'),
         ]);
         await dispatch('todayEvent/GET_PLANNED_EVENT_DATA');
       } catch (error) {
@@ -1543,6 +1545,45 @@ export default {
       }
 
       commit('SET_MACHINE_STATUS', []);
+      return [];
+    },
+    async GET_ENERGY_DATA({
+      commit,
+      dispatch,
+      state,
+      rootState,
+    }) {
+      console.log('see what we have in state.config', state.config);
+      const startDate = state.currentDate;
+      const endDate = state.currentDate;
+      if (!startDate || !endDate) {
+        console.error('no start date or end date for energy data');
+        commit('SET_ENERGY_DATA', []);
+        return [];
+      }
+      const payload = {
+        start: startDate,
+        end: endDate,
+        machineFilter: state.machineName,
+        siteid: getActiveSiteId(rootState),
+      };
+      // const payload = {
+      //   start: 20260101,
+      //   end: 20260201,
+      //   machineFilter: state.machineName,
+      //   siteid: getActiveSiteId(rootState),
+      // };
+      console.log('current date', state.currentDate);
+      console.log('this is siteid', getActiveSiteId(rootState));
+      const records = await getEnergyRecords(dispatch, payload);
+
+      if (records && records.length) {
+        commit('SET_ENERGY_DATA', records);
+        console.log('this is the energy data', state.energydata);
+        return records;
+      }
+
+      commit('SET_ENERGY_DATA', []);
       return [];
     },
 

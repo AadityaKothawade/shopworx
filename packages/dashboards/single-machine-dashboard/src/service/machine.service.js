@@ -19,7 +19,7 @@ export const getMachineStatusRecords = (dispatch) => (
   )
 );
 
-const parseShiftLiveShopfloorReport = (reportData) => {
+const parseData = (reportData) => {
   try {
     return JSON.parse(reportData);
   } catch (error) {
@@ -41,11 +41,34 @@ export const getShiftLiveShopfloorMachines = async (dispatch, payload) => {
     throw new Error('shiftliveshopfloor');
   }
 
-  const { machines = [] } = parseShiftLiveShopfloorReport(reportData);
+  const { machines = [] } = parseData(reportData);
 
   if (!machines.length) {
     throw new Error('machines');
   }
 
   return machines;
+};
+
+export const getEnergyRecords = async (dispatch, payload) => {
+  const reportData = await dispatch(
+    'report/executeReport',
+    {
+      reportName: 'dbenergyreport',
+      payload,
+    },
+    { root: true },
+  );
+
+  if (!reportData) {
+    throw new Error('dbenergyreport');
+  }
+
+  const { reportData: energyData = [] } = parseData(reportData);
+
+  if (!energyData.length) {
+    throw new Error('energyData');
+  }
+
+  return energyData;
 };
