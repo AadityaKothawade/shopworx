@@ -9,9 +9,24 @@
     dark
     :color="`${color} darken-2`"
   >
-    <v-card-title class="headline font-weight-medium justify-space-between pb-0 flex-shrink-0">
-      <div class="text-truncate mr-2">{{ machine.machinename }}</div>
-      <div class="text-truncate">{{ showOperatorName }}</div>
+    <v-card-title class="headline font-weight-medium pb-0 flex-shrink-0 d-flex align-center">
+      <div class="d-flex align-center flex-grow-1 mr-2" style="min-width: 0;">
+        <div class="text-truncate">{{ machine.machinename }}</div>
+        <v-chip
+          v-if="machine.moldchange"
+          color="warning"
+          text-color="black"
+          x-small
+          class="ml-2 flex-shrink-0 font-weight-bold blink-chip mold-change-chip"
+          label
+          title="Mold change required"
+        >
+          Mold Change
+        </v-chip>
+      </div>
+      <div class="text-truncate flex-shrink-0">
+        {{ showOperatorName }}
+      </div>
     </v-card-title>
 
     <div class="flex-grow-1 px-4 pb-1 d-flex flex-column" style="min-height: 0;">
@@ -29,12 +44,14 @@
           >
             {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
           </div>
-          <span class="float-right mt-1">
-            <span :class="`display-1 ${color}--text text--lighten-4 font-weight-medium`">
-              {{ prod.produced || 0 }}
-            </span>
-            <span :class="`title ${color}--text text--lighten-4`">/{{ prod.timeTarget }}</span>
-          </span>
+          <div class="prod-count-box float-right mt-1">
+            <span
+              :class="`produced-qty ${color}--text text--lighten-4 font-weight-medium`"
+            >{{ prod.produced || 0 }}</span>
+            <span
+              :class="`title ${color}--text text--lighten-4`"
+            >/{{ prod.timeTarget }}</span>
+          </div>
           <v-progress-linear
             :color="`${color} lighten-2`"
             :value="(prod.produced/prod.timeTarget)* 100"
@@ -146,12 +163,14 @@
             :value="machineStat === 'NOPLAN' ? 0.00 : machine.oee"
             rotate="-90"
             width="12"
-            :color="`${color} lighten-4`"
+            :color="oeeColor"
           >
             <div style="line-height: 1;
              display: flex; align-items: center; justify-content: center;">
-              <span class="display-1
-               font-weight-medium mb-0">{{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}</span>
+              <span :class="`display-1 font-weight-medium mb-0
+               ${color}--text text--lighten-4`">
+                {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
+              </span>
             </div>
           </v-progress-circular>
         </div>
@@ -290,7 +309,8 @@ export default {
     color() {
       let color = '';
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -323,7 +343,8 @@ export default {
     },
     machineStat() {
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -342,6 +363,14 @@ export default {
       return machinestat;
     },
     missedProduction() {
+      if (this.machine && this.machine.isAssemblyLineCard
+        && this.machine.missedproductioncount > 0) {
+        return {
+          count: this.machine.missedproductioncount,
+          startTime: this.machine.missedproductionstarttime || null,
+          endTime: this.machine.missedproductionlasttime || null,
+        };
+      }
       if (this.machine && this.machineStatus && this.machineStatus.length) {
         const { machinename } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
@@ -425,13 +454,57 @@ export default {
       }
       return '';
     },
+    oeeColor() {
+      if (!this.machine || this.machineStat === 'NOPLAN') {
+        return `${this.color} lighten-4`;
+      }
+      const { oee } = this.machine;
+      if (oee >= 100) {
+        return '#60A5FA';
+      }
+      if (oee >= 85) {
+        return '#86EFAC';
+      }
+      return '#FDBA74';
+    },
   },
   methods: {
+    normalizeTimestamp(datetime) {
+      if (datetime === null || datetime === undefined || datetime === '') {
+        return null;
+      }
+      if (datetime instanceof Date) {
+        const value = datetime.getTime();
+        return Number.isNaN(value) ? null : datetime;
+      }
+      if (typeof datetime === 'number') {
+        return Number.isFinite(datetime) ? datetime : null;
+      }
+      if (typeof datetime === 'string') {
+        const trimmedDate = datetime.trim();
+        const numericDate = Number(trimmedDate);
+        if (Number.isFinite(numericDate)) {
+          return numericDate;
+        }
+        const parsedDate = Date.parse(trimmedDate);
+        return Number.isNaN(parsedDate) ? null : parsedDate;
+      }
+      return null;
+    },
     getStrictDistance(datetime) {
-      return timeDistance(datetime, this.currentTime);
+      const date = this.normalizeTimestamp(datetime);
+      const currentTime = this.normalizeTimestamp(this.currentTime);
+      if (!date || !currentTime) {
+        return '-';
+      }
+      return timeDistance(date, currentTime);
     },
     getDistance(datetime) {
-      return distanceInWordsToNow(datetime, { addSuffix: true });
+      const date = this.normalizeTimestamp(datetime);
+      if (!date) {
+        return '-';
+      }
+      return distanceInWordsToNow(date, { addSuffix: true });
     },
     next() {
       if (this.card + 1 === this.machine.production.length) {
@@ -497,120 +570,115 @@ export default {
 </script>
 
 <style scoped lang="scss">
-  .machine-detail-card {
-    container-type: inline-size;
-    overflow: hidden;
-  }
+/* --- FLUID TYPOGRAPHY & DYNAMIC LAYOUT --- */
 
-  .machine-metrics {
-    min-width: 0;
-  }
-
-  .machine-metrics .col {
-    min-width: 0;
-  }
-
-  .machine-metrics .col > div {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .machine-oee {
-    min-width: 0;
-  }
-
-  .machine-oee-circle {
-    max-width: 100%;
-  }
-
-  @container (max-width: 360px) {
-    .machine-detail-card .headline {
-      font-size: 1.05rem !important;
-      line-height: 1.15 !important;
-      padding-top: 8px !important;
-    }
-
-    .machine-detail-card .title {
-      font-size: 0.78rem !important;
-      line-height: 1.1 !important;
-    }
-
-    .machine-detail-card .display-1 {
-      font-size: 1.15rem !important;
-      line-height: 1.05 !important;
-    }
-
-    .machine-metrics .col > div:first-child {
-      font-size: 0.62rem;
-      line-height: 1.05;
-    }
-
-    .machine-metrics .mt-1 {
-      margin-top: 0 !important;
-    }
-
-    .machine-oee-circle {
-      height: 92px !important;
-      width: 92px !important;
-    }
-
-    .last-update-text {
-      font-size: 0.62rem !important;
-    }
-
-    .power-icon {
-      font-size: 16px;
-      margin-right: 4px !important;
-    }
-  }
-
-  @container (max-width: 240px) {
-    .machine-detail-card .headline {
-      font-size: 0.85rem !important;
-      padding-top: 6px !important;
-    }
-
-    .machine-detail-card .title {
-      font-size: 0.62rem !important;
-    }
-
-    .machine-detail-card .display-1 {
-      font-size: 0.86rem !important;
-    }
-
-    .machine-metrics .col > div:first-child {
-      font-size: 0.52rem;
-    }
-
-    .machine-oee-circle {
-      height: 70px !important;
-      width: 70px !important;
-    }
-
-    .last-update-text {
-      font-size: 0.52rem !important;
-    }
-
-    .power-icon {
-      font-size: 13px;
-    }
-  }
-
-  .last-update-text {
-  font-size: 0.85rem !important; /* Forces readable size */
-  white-space: nowrap;          /* Prevents the text from wrapping and getting cut off */
-  overflow: hidden;
-  text-overflow: ellipsis;      /* Adds "..." if it's truly too long */
-  opacity: 0.9;
+/* 1. Make the card a container */
+.v-card {
+  container-type: inline-size;
 }
- .power-icon {
-  font-size: 24px;       /* Slightly smaller to prevent clipping */
-  border-radius: 50%;
-  flex-shrink: 0;        /* IMPORTANT: Prevents the icon from being squashed */
-  margin-right: 8px;     /* Ensure consistent spacing */
+
+/* 2. DYNAMIC LAYOUT: Use all empty space */
+.v-card .d-inline-block[style*="width"] {
+  width: calc(100% - clamp(70px, 35cqi, 155px) - 16px) !important;
+  vertical-align: top;
+}
+
+.v-card .float-right {
+  width: clamp(70px, 35cqi, 155px) !important;
+  max-width: none !important;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* 3. Fluidly shrink the OEE circle */
+.v-progress-circular {
+  width: clamp(70px, 35cqi, 175px) !important;
+  height: clamp(80px, 45cqi, 175px) !important;
+}
+
+.v-progress-circular svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* OEE Circle Text */
+.v-progress-circular .display-1 {
+  font-size: clamp(14px, 9cqi, 34px) !important;
+  margin: 0 !important;
+}
+
+/* 4. Main Fluid Fonts (Original Vuetify styles preserved) */
+.display-1 {
+  font-size: clamp(14px, 7.5cqi, 34px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+.headline {
+  font-size: clamp(14px, 6cqi, 24px) !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 0 !important;
+}
+
+.title {
+  font-size: clamp(12px, 5cqi, 20px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+/* Small labels (Availability, Performance, etc.) */
+div[class*="text--lighten-4"]:not(.display-1):not(.title) {
+  font-size: clamp(10px, 4cqi, 14px) !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+/* Compress margins vertically on small scales */
+.v-card .mt-2 {
+  margin-top: clamp(2px, 1.5cqi, 8px) !important;
+}
+.v-card .mt-1 {
+  margin-top: clamp(1px, 1cqi, 4px) !important;
+}
+
+/* --- ORIGINAL ANIMATIONS --- */
+
+.power-icon {
+  font-size: clamp(12px, 5cqi, 20px) !important;
+  border-radius: 20px;
   animation: glowing 2000ms infinite;
 }
+
+@keyframes glowing {
+  0% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+  .blink-chip {
+  animation: blink-warning 1.5s infinite;
+}
+
+.mold-change-chip {
+  font-size: 12px !important;
+}
+
+@keyframes blink-warning {
+  0% { opacity: 1; }
+  50% { opacity: 0.1; }
+  100% { opacity: 1; }
+}
+</style>
+
+<!-- <style scoped lang="scss">
+ .power-icon {
+    font-size: 20px;
+    border-radius: 20px 20px 20px 20px;
+    animation: glowing 2000ms infinite;
+  }
   @keyframes glowing {
     0% {
       opacity: 0.2;
@@ -632,12 +700,5 @@ export default {
      0% { opacity: 1; }
      50% { opacity: 0.1; } /* Drops the opacity to make it flash */
      100% { opacity: 1; }
-    }
-    .clean-scrollbar::-webkit-scrollbar {
-    display: none; /* Safari and Chrome */
-  }
-  .clean-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-  }
-</style>
+   }
+</style> -->

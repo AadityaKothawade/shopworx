@@ -272,10 +272,12 @@
     "shopfloorDashboard": "แดชบอร์ดหน้างาน",
     "productionImage": "รูปการผลิต",
     "liveShopfloor": "ไลฟ์หน้างาน",
+    "singleMachineDashboard": "แดชบอร์ดเครื่องจักรอินโดรามา",
     "utilityDashboard": "ยูทิลิตี้",
     "energyDashboard": "การใช้พลังงาน",
     "processDashboard": "ไลฟ์กระบวนการ",
     "orderManagement": "คำสั่ง",
+    "billingApp": "ระบบบิล",
     "productionLog": "บันทึการผลิต",
     "downtimeLog": "บันทึกเครื่องจักรหยุด",
     "maintenanceSummary": "สรุปการบำรุงรักษา",
@@ -323,7 +325,8 @@
     "andon": "อันด้ง",
     "calibrationApp": "การสอบเทียบ",
     "poProductionDashboard": "ข้อมูลการผลิตโดยรวม",
-    "poPredictionDashboard": "ข้อมูลการคาดการณ์โดยรวม"
+    "poPredictionDashboard": "ข้อมูลการคาดการณ์โดยรวม",
+    "liveMachine": "สินทรัพย์ LiveView"
   },
   "account": {
     "account": "บัญชี",

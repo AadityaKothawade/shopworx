@@ -14,6 +14,7 @@
 import { mapActions, mapMutations, mapState } from 'vuex';
 import ConfigDrawer from '../components/ConfigDrawer.vue';
 import ShopfloorLoading from '../components/ShopfloorLoading.vue';
+import { shouldFetchNextPlan } from '../utils/mold-change';
 
 const SSE_CHANNELS = {
   hour: 'hourly',
@@ -155,6 +156,7 @@ export default {
       'getAvailableTime',
       'getDevices',
       'getMachineStatus',
+      'getNextPlanForMachine',
     ]),
     setQueryParams() {
       const { query } = this.$route;
@@ -292,6 +294,7 @@ export default {
         partname,
         qty,
         rqty,
+        plannedquantity,
         activecavity,
         updatedAtTimestamp: updatedAt,
         runtime,
@@ -302,6 +305,7 @@ export default {
         performance,
         quality,
         anetwt_sum: netWeight,
+        targetQty,
       } = data;
       this.machines.forEach((m, index) => {
         if (m.machinename === machinename) {
@@ -348,8 +352,22 @@ export default {
               ...stats,
             };
           }
+          const resolvedPlannedQuantity = plannedquantity
+            || m.plannedquantity
+            || (m.production && m.production[0] && m.production[0].plannedquantity)
+            || null;
+          payload.qty = qty;
+          payload.rqty = rqty;
+          payload.plannedquantity = resolvedPlannedQuantity;
+          const parsedTargetQty = Number(targetQty);
+          const hasTargetQty = targetQty !== null
+            && targetQty !== undefined
+            && targetQty !== ''
+            && Number.isFinite(parsedTargetQty);
           let timeTarget = 0;
-          if (this.selectedView === 'shift') {
+          if (hasTargetQty) {
+            timeTarget = Math.floor(parsedTargetQty);
+          } else if (this.selectedView === 'shift') {
             timeTarget = Math.floor((shiftAvailableTime / sctm) * activecavity);
           } else if (this.selectedView === 'hour') {
             timeTarget = Math.floor((hourlyAvailableTime / sctm) * activecavity);
@@ -359,12 +377,15 @@ export default {
             const partIndex = m.production.findIndex((prod) => prod.partname === partname);
             if (partIndex > -1) {
               productions[partIndex].produced = qty;
+              productions[partIndex].plannedquantity = resolvedPlannedQuantity
+                || productions[partIndex].plannedquantity;
               productions[partIndex].timeTarget = timeTarget;
             } else {
               productions = [...productions, {
                 partname,
                 planid,
                 produced: qty,
+                plannedquantity: resolvedPlannedQuantity,
                 timeTarget,
               }];
             }
@@ -375,10 +396,14 @@ export default {
               partname,
               planid,
               produced: qty,
+              plannedquantity: resolvedPlannedQuantity,
               timeTarget,
             }];
           }
           this.setMachine({ index, payload });
+          if (shouldFetchNextPlan(payload)) {
+            this.getNextPlanForMachine(machinename);
+          }
         }
       });
     },

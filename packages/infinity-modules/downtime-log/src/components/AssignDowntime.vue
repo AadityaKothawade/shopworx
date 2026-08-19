@@ -113,12 +113,12 @@ export default {
       },
       async set(val) {
         this.loading = true;
-
         let payload = {
           reasonname: '',
           reasoncode: '',
           category: '',
           department: '',
+
         };
 
         if (val) {
