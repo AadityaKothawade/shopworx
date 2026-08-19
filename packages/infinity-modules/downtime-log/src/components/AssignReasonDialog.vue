@@ -35,7 +35,7 @@
           >
             <template #item="{ item }">
               <tr>
-                <td>{{ item.machinename }}</td>
+                <td>{{ item[fieldName] || item.machinename }}</td>
                 <td>{{ item.shiftName }}</td>
                 <td>
                   {{ new Date(item.downtimestart).toLocaleTimeString() }}
@@ -111,7 +111,12 @@
   </v-dialog>
 </template>
 <script>
-import { mapState, mapActions, mapMutations } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
 import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
@@ -126,10 +131,27 @@ export default {
       btnDisable: false,
       toggleHide: false,
       downtimes: [],
-      headers: [
+    };
+  },
+  computed: {
+    ...mapState('downtimeLog', [
+      'downtimeReasons',
+      'selectedDowntimes',
+    ]),
+    ...mapGetters('downtimeLog', ['machineFilterField']),
+    fieldName() {
+      return this.machineFilterField;
+    },
+    fieldLabel() {
+      return this.fieldName === 'linename'
+        ? 'Line'
+        : this.$t('downtime.machine');
+    },
+    headers() {
+      return [
         {
-          text: this.$t('downtime.machine'),
-          value: 'machinename',
+          text: this.fieldLabel,
+          value: this.fieldName,
         },
         {
           text: this.$t('downtime.shift'),
@@ -147,14 +169,8 @@ export default {
           text: this.$t('downtime.duration'),
           value: 'downtimeduration',
         },
-      ],
-    };
-  },
-  computed: {
-    ...mapState('downtimeLog', [
-      'downtimeReasons',
-      'selectedDowntimes',
-    ]),
+      ];
+    },
 
     // Unique departments
     departments() {

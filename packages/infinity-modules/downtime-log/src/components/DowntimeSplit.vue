@@ -36,10 +36,10 @@
           <v-row>
             <v-col cols="4">
               <div class="body-2">
-                {{ $t('downtime.machine') }}
+                {{ fieldName === 'linename' ? 'Line' : $t('downtime.machine') }}
               </div>
               <div class="text-uppercase title font-weight-regular mb-2">
-                {{ downtime.machinename }}
+                {{ downtime[fieldName] || downtime.machinename }}
               </div>
             </v-col>
             <v-col cols="4">
@@ -178,7 +178,12 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapMutations } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
 import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
@@ -212,6 +217,10 @@ export default {
   },
   computed: {
     ...mapState('downtimeLog', ['downtimeReasons']),
+    ...mapGetters('downtimeLog', ['machineFilterField']),
+    fieldName() {
+      return this.machineFilterField;
+    },
 
     sourceRecords() {
       if (this.groupRecords.length) {

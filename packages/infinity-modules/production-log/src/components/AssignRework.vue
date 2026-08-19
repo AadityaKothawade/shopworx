@@ -19,7 +19,8 @@
     </template>
     <v-card>
       <v-card-title primary-title>
-        {{ $t('production.rework') }} - {{ production.shift }} | {{ production.machinename }} |
+        {{ $t('production.rework') }} - {{ production.shift }} |
+        {{ production.displayName || production.machinename }} |
         {{ production.partname }}
         <v-spacer></v-spacer>
         <v-btn

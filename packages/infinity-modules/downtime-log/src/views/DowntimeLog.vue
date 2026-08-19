@@ -83,6 +83,7 @@ export default {
   },
   async created() {
     this.loading = true;
+    await this.fetchSingleMachine();
     const config = localStorage.getItem(this.storageLocation.downtime);
     if (config) {
       this.setConfig(JSON.parse(config));
@@ -108,6 +109,7 @@ export default {
       'getOnboardingState',
       'fetchDowntimeReasons',
       'fetchDowntimeList',
+      'fetchSingleMachine',
     ]),
     refreshDowntimes() {
       this.fetchDowntimeList();

@@ -2,6 +2,8 @@ import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 import { getReasonIsPlanned } from './utils/downtime-reason';
 
+const CLOSURE_ASSET_ID = 19;
+
 export default ({
   namespaced: true,
   state: {
@@ -19,6 +21,7 @@ export default ({
     toggleSelection: false,
     selectedDowntimes: [],
     lastRefreshedAt: null,
+    assetId: 0,
   },
   mutations: {
     setMasterData: set('masterData'),
@@ -36,6 +39,7 @@ export default ({
     setFilteredDowntimeCount: set('filteredDowntimeCount'),
     setDowntimeList: set('downtimeList'),
     setLastRefreshedAt: set('lastRefreshedAt'),
+    setAssetId: set('assetId'),
   },
   actions: {
     getOnboardingState: async ({ commit, dispatch }) => {
@@ -116,8 +120,22 @@ export default ({
       return downtimeReasonsElement;
     },
 
+    fetchSingleMachine: async ({ commit, dispatch }) => {
+      const records = await dispatch(
+        'element/getRecords',
+        {
+          elementName: 'machine',
+          query: '?pagenumber=1&pagesize=1',
+        },
+        { root: true },
+      );
+      if (records && records.length) {
+        commit('setAssetId', records[0].assetid);
+      }
+    },
+
     fetchMachines: async ({ commit, rootState, dispatch }) => {
-      const { assetKey, selectedAsset } = rootState.helper;
+      const { assetId } = rootState.downtimeLog;
       let records = await dispatch(
         'element/getRecords',
         {
@@ -126,11 +144,8 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        if (assetKey && assetKey === 'linename') {
-          records = records.filter((rec) => rec.linename === selectedAsset
-          && rec.isdowntime === true);
-        } else if (assetKey && assetKey === 'machinename') {
-          records = records.filter((rec) => rec.machinename === selectedAsset);
+        if (assetId === CLOSURE_ASSET_ID) {
+          records = records.filter((rec) => rec.isdowntime === true);
         }
         commit('setMachines', records);
         return true;
@@ -190,8 +205,9 @@ export default ({
       rootGetters,
     }) => {
       const filters = rootGetters['webApp/filters'];
-      const { assetKey } = rootState.helper;
+      const { assetId } = rootState.downtimeLog;
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
+      const machineField = assetId === CLOSURE_ASSET_ID ? 'linename' : 'machinename';
       commit('setLoading', true);
       commit('setDowntimeList', []);
       commit('setError', false);
@@ -204,10 +220,18 @@ export default ({
         { root: true },
       );
       if (data && data.results) {
-        if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
+        if (assetId === CLOSURE_ASSET_ID || assetId) {
           let { machines } = state;
-          machines = machines.map((mac) => mac.machinename);
-          data.results = data.results.filter((rec) => machines.includes(rec.machinename));
+          if (assetId === CLOSURE_ASSET_ID) {
+            machines = [...new Set(machines
+              .map((mac) => mac[machineField] || mac.machinename)
+              .filter(Boolean))];
+          } else {
+            machines = machines.map((mac) => mac[machineField] || mac.machinename);
+          }
+          data.results = data.results.filter((rec) => (
+            machines.includes(rec[machineField] || rec.machinename)
+          ));
         }
         commit('setDowntimeList', data.results);
         commit('setDowntimeCount', data.results.length);
@@ -264,13 +288,29 @@ export default ({
     },
   },
   getters: {
-    machineList: ({ machines }) => {
+    isClosureAsset: ({ assetId }) => assetId === CLOSURE_ASSET_ID,
+
+    machineFilterField: ({ assetId }) => (
+      assetId === CLOSURE_ASSET_ID ? 'linename' : 'machinename'
+    ),
+
+    machineList: ({ machines, assetId }) => {
       let machineList = [];
       if (machines && machines.length) {
-        machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
-          name: machinename,
-          value: machinename,
-        }));
+        if (assetId === CLOSURE_ASSET_ID) {
+          const lines = [...new Set(machines
+            .map(({ linename }) => linename)
+            .filter(Boolean))];
+          machineList = lines.sort().map((linename) => ({
+            name: linename,
+            value: linename,
+          }));
+        } else {
+          machineList = sortArray(machines, 'machinename').map(({ machinename }) => ({
+            name: machinename,
+            value: machinename,
+          }));
+        }
       }
       return machineList;
     },

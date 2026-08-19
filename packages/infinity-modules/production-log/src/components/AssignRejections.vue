@@ -21,7 +21,7 @@
       <v-card-title primary-title>
         <span>
           {{ $t('production.rejectionTitle') }}
-          - {{ production.shift }} | {{ production.machinename }} |
+          - {{ production.shift }} | {{ production.displayName || production.machinename }} |
           {{ production.partname }}
         </span>
         <v-spacer></v-spacer>
