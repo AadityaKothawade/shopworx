@@ -40,13 +40,20 @@
               ></v-text-field>
             </v-col>
             <v-col cols="6">
-              <v-text-field
-                label="Contact number"
-                prefix="+91"
-                v-model="contactNumber"
-                :rules="requiredRule"
-                :disabled="loading || saving || info.isComplete"
-              ></v-text-field>
+              <div class="d-flex align-center">
+                <country-selection
+                  :countryCode="prefix"
+                  @on-select="onSelectFlag"
+                  styles="margin-right: 10px;"
+                />
+                <v-text-field
+                  label="Contact number"
+                  v-model="contactNumber"
+                  :rules="requiredRule"
+                  :disabled="loading || saving || info.isComplete"
+                  :prefix="prefix"
+                ></v-text-field>
+              </div>
             </v-col>
           </v-row>
           <v-text-field
@@ -108,9 +115,14 @@
 
 <script>
 import { mapState, mapMutations, mapActions } from 'vuex';
+import countries from '@shopworx/assets/countries';
+import CountrySelection from '@shopworx/ui-components/widgets/Auth/CountrySelection.vue';
 
 export default {
   name: 'CustomerAndSites',
+  components: {
+    CountrySelection,
+  },
   props: {
     info: {
       type: Object,
@@ -131,6 +143,7 @@ export default {
       pinCode: '',
       contactNumber: '',
       contactName: '',
+      prefix: '+91',
       requiredRule: [
         (v) => !!v || 'Required.',
       ],
@@ -165,6 +178,28 @@ export default {
           .join('')
         : '';
     },
+    getPhoneParts(phoneNumber) {
+      if (!phoneNumber) {
+        return {
+          prefix: '+91',
+          phone: phoneNumber,
+        };
+      }
+      const country = countries
+        .slice()
+        .sort((a, b) => b.code.length - a.code.length)
+        .find(item => phoneNumber.startsWith(item.code.slice(1)));
+      if (country) {
+        return {
+          prefix: country.code,
+          phone: phoneNumber.substring(country.code.length - 1),
+        };
+      }
+      return {
+        prefix: '+91',
+        phone: phoneNumber,
+      };
+    },
     setDetails() {
       const { customerPayload, sitePayload } = this.info.data;
       const {
@@ -189,7 +224,9 @@ export default {
       this.city = city;
       this.state = state;
       this.pinCode = pinCode;
-      this.contactNumber = contactNumber;
+      const { prefix, phone } = this.getPhoneParts(contactNumber);
+      this.prefix = prefix;
+      this.contactNumber = phone;
       this.contactName = contactName;
       this.setSelectedIndustry(industryId);
     },
@@ -217,7 +254,9 @@ export default {
         siteName: this.getName(city),
         siteDescription: city,
         contactName,
-        contactNumber,
+        contactNumber: this.contactNumber
+          ? `${this.prefix.slice(1)}${this.contactNumber}`
+          : contactNumber,
         addressLine1,
         addressLine2: '',
         addressLine3: '',
@@ -258,6 +297,9 @@ export default {
         }
       }
       this.saving = false;
+    },
+    onSelectFlag(country) {
+      this.prefix = country.code;
     },
   },
 };

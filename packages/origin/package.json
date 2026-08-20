@@ -22,6 +22,7 @@
     "@shopworx/customer-webhooks": "workspace:^",
     "@shopworx/log-management": "workspace:^",
     "@shopworx/services": "workspace:^",
+    "@shopworx/ui-components": "workspace:^",
     "ag-grid-community": "^23.1.1",
     "ag-grid-enterprise": "^23.1.1",
     "ag-grid-vue": "^23.1.1",
