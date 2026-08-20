@@ -63,7 +63,7 @@
 
 <script>
 import { mapActions, mapMutations } from 'vuex';
-import IdentifierInput from '@shopworx/ui-components/widgets/Auth/IdentifierInput.vue';
+import IdentifierInput from '@/components/auth/IdentifierInput.vue';
 
 export default {
   name: 'InviteAdmin',
