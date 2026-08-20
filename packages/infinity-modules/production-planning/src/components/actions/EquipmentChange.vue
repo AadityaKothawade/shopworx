@@ -148,12 +148,12 @@ export default {
           }
           value.forEach((data) => {
             if (mouldName === null) {
-              mouldName = data.moldname;
+              mouldName = data.moldname || data.toolname;
             }
             if (mouldName !== data.moldname) {
               const mouldData = {
                 machinename: data.machinename,
-                moldname: data.moldname,
+                moldname: data.moldname || data.toolname,
                 planid: data.planid,
                 partname: data.partname,
                 plannedquantity: data.plannedquantity,
@@ -164,7 +164,7 @@ export default {
                 mouldData.changetime = this.dateFormatter(data.actualstart);
               }
               mouldChangeData.push(mouldData);
-              mouldName = data.moldname;
+              mouldName = data.moldname || data.toolname;
             }
           });
         });
