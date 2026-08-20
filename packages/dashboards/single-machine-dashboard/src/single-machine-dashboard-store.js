@@ -218,7 +218,10 @@ const mapShopfloorMachine = (machine, workingTime, options = {}) => {
   const eta = 0;
   const { planid, partname, remainingDuration } = production;
   const netWeight = 0;
-  const resinweight = getTotalResinWeight(planWiseActual, netWeight);
+  const calculatedResinWeight = getTotalResinWeight(planWiseActual, netWeight);
+  const resinweight = calculatedResinWeight === '-'
+    ? production.resinweight
+    : calculatedResinWeight;
   const activecavity = 0;
   const cavityTotal = 0;
   const cavitystatus = getCavityStatus(activecavity, cavityTotal);
@@ -400,6 +403,18 @@ const mergeInProgressPlanWithStdCycleTime = (plan, state) => ({
   ),
 });
 
+const getLinePlanMachineDetail = (plan, machineName, lineName) => {
+  const machineDetails = Array.isArray(plan?.machinedetails)
+    ? plan.machinedetails
+    : [];
+
+  return machineDetails.find((detail) => (
+    `${detail?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
+  )) || machineDetails.find((detail) => (
+    `${detail?.linename || ''}`.trim() === `${lineName || ''}`.trim()
+  ));
+};
+
 const mergeProductionStatusWithPlan = (production, state) => {
   const plan = state.inProgressData || {};
   const currentStatus = getProductionStatus(state) || {};
@@ -453,6 +468,11 @@ const mergeProductionStatusWithPlan = (production, state) => {
       );
   }
 
+  const resinweight = getTotalResinWeight(
+    production?.planWiseActual ?? 0,
+    planNetWeight,
+  );
+
   return patchProductionStatus(null, {
     machinename: production?.machinename,
     machinestatus: production?.machinestatus,
@@ -477,10 +497,9 @@ const mergeProductionStatusWithPlan = (production, state) => {
     remainingDuration,
     etaRead,
     productionefficiency: production?.productionefficiency,
-    resinweight: getTotalResinWeight(
-      production?.planWiseActual ?? 0,
-      planNetWeight,
-    ),
+    resinweight: resinweight === '-'
+      ? production?.resinweight ?? currentStatus.resinweight
+      : resinweight,
     scrap: currentStatus.scrap ?? production?.scrap ?? '-',
     workingTime: production?.workingTime,
   });
@@ -496,6 +515,15 @@ const getAsmTimeTarget = (data, currentProduction, isShiftEvent) => {
 
 const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, options = {}) => {
   const eventType = data.type;
+  console.log('asm production event resin inputs', {
+    type: data.type,
+    machinename: data.machinename,
+    planid: data.planid,
+    anetwt_sum: data.anetwt_sum,
+    sctm_count: data.sctm_count,
+    qty: data.qty,
+    snetwt: data.snetwt,
+  });
   const currentMachineProduction = getShopfloorProduction(currentMachine);
   const currentShiftActual = toNumberOrZero(currentMachineProduction.produced);
   const currentPlanActual = toNumberOrZero(currentProduction.planWiseActual);
@@ -517,10 +545,13 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, op
   ));
   const eta = currentProduction.eta ?? 0;
   const remainingDuration = data.remainingDuration ?? currentProduction.remainingDuration ?? null;
-  const netWeight = toNumberOrZero(data.snetwt);
-  const resinweight = getTotalResinWeight(planWiseActual, netWeight);
-  const activecavity = toNumberOrZero(data.activecavity);
-  const cavityTotal = toNumberOrZero(data.cavity);
+  const netWeight = data.snetwt || 0;
+  console.log('netWeight', netWeight);
+  const resinweight = eventType === 'shift'
+    ? getTotalResinWeight(actualquantity, netWeight, data)
+    : currentProduction.resinweight;
+  const activecavity = data.activecavity || 0;
+  const cavityTotal = data.cavity || 0;
   const cavitystatus = getCavityStatus(activecavity, cavityTotal);
   const etaRead = options.hasVerifiedCurrentPlan
     ? getEtaReadFromSources(remainingDuration, {
@@ -783,6 +814,12 @@ export default {
         ),
         state,
       );
+      console.log('asm production status resinweight', {
+        eventType,
+        updatedProduction: updatedProduction.resinweight,
+        mappedProduction: mappedMachine.production.resinweight,
+        nextProductionStatus: nextProductionStatus.resinweight,
+      });
       const productionEfficiency = mappedMachine.summary.efficiency;
       if (eventType === 'shift') {
         if (shouldUpdateStatus) {
@@ -1143,11 +1180,22 @@ export default {
         state.config,
       );
 
+      const machineMasterByName = state.isLineDashboard
+        ? new Map((state.machineData || []).map((machine) => (
+          [machine.machinename, machine]
+        )))
+        : null;
       const machinesWithStatus = machines.map((machine) => applyNoPlanStatus(
-        machine,
+        state.isLineDashboard
+          ? {
+            ...machine,
+            sequence: machine.sequence ?? machineMasterByName.get(machine.machinename)?.sequence,
+          }
+          : machine,
         state.machineStatus,
       ));
 
+      console.log('GET_MACHINE_DATA');
       console.table(
         machinesWithStatus
           .filter((m) => m.linename === state.machineName)
@@ -1157,6 +1205,7 @@ export default {
             isproduction: m.isproduction,
             isdowntime: m.isdowntime,
             isrejection: m.isrejection,
+            sequence: m.sequence,
             productionCount: m.production?.length || 0,
             planid: m.production?.[0]?.planid,
             partname: m.production?.[0]?.partname,
@@ -1171,10 +1220,10 @@ export default {
         productionMachine,
         rejectionMachine,
       } = getSelectedDashboardMachines(machinesWithStatus, state);
-      console.log('statusMachine', statusMachine);
+      console.log('statusMachine', statusMachine.machinename, statusMachine.machinename, statusMachine.machinestatus);
       console.log('productionMachine', productionMachine);
       console.log('productionMachine.production', productionMachine?.production);
-      console.log('productionMachine.production[0]', productionMachine?.production?.[0]);
+      console.log('productionMachine.production[0]', productionMachine.machinename, productionMachine?.production?.[0]);
       const selectedMachine = state.isLineDashboard ? statusMachine : productionMachine;
 
       const selectedMachineName = state.isLineDashboard
@@ -1293,7 +1342,16 @@ export default {
       let planid = inProgressPlan?.planid;
       let planRecord = null;
 
+      console.log('GET_INPROGRESS_PLAN_DATA inputs', {
+        machineName,
+        lineName: state.machineName,
+        planid,
+        isLineDashboard: state.isLineDashboard,
+        inProgressPlan,
+      });
+
       if (!planid && machineName) {
+        console.log('GET_INPROGRESS_PLAN_DATA fetching planning window');
         const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
           || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
         const shiftEnd = shiftStart ? shiftStart + 86400000 : null;
@@ -1346,6 +1404,9 @@ export default {
         ));
         return false;
       }
+      const linePlanMachineDetail = state.isLineDashboard
+        ? getLinePlanMachineDetail(planRecord, machineName, state.machineName)
+        : null;
       const activeSite = getActiveSiteId(rootState);
       let planSummary = null;
 
@@ -1371,11 +1432,13 @@ export default {
         }
       }
       const standardCycleTime = Number(
-        planRecord.stdcycletime
+        linePlanMachineDetail?.stdcycletime
+        ?? planRecord.stdcycletime
         ?? 0,
       );
       const currentProductionStatus = getProductionStatus(state);
-      const netWeight = getPlanningNetWeight(planRecord, currentProductionStatus?.netweight);
+      const netWeight = getPlanningNetWeight(currentProductionStatus);
+      console.log('netWeight', netWeight);
       const actualQuantity = currentProductionStatus?.actualquantity || 0;
       const planWiseActual = planSummary?.actualquantity || 0;
       const isCurrentAsmStatus = isAsmProductionStatusCurrent(state);
@@ -1411,9 +1474,10 @@ export default {
         netweight: netWeight,
         cavity: cavityTotal,
       }, state);
+      const resinweight = getTotalResinWeight(planWiseActual, netWeight);
       const updatedProductionStatus = patchProductionStatus(currentProductionStatus, {
         netweight: netWeight,
-        resinweight: getTotalResinWeight(planWiseActual, netWeight),
+        resinweight: resinweight === '-' ? currentProductionStatus?.resinweight : resinweight,
         planWiseActual,
         plannedquantity: Number(planRecord.plannedquantity ?? 0),
         activecavity: activeCavity,

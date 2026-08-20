@@ -19,17 +19,25 @@ export const getSelectedLineMachines = (machines = [], state = {}) => {
   const lineMachines = machines.filter((machine) => (
     machine.linename === selectedLine
   ));
+  console.log('selected machines Arrray');
+  console.table((lineMachines.length ? lineMachines : [machines[0]]).map((machine) => ({
+    machinename: machine.machinename,
+    linename: machine.linename,
+    sequence: machine.sequence,
+    isproduction: machine.isproduction,
+    isdowntime: machine.isdowntime,
+    isrejection: machine.isrejection,
+    machinestatus: machine.machinestatus,
+    productionCount: machine.production?.length || 0,
+  })));
   return lineMachines.length ? lineMachines : [machines[0]];
 };
 
 export const getSelectedDashboardMachines = (machines = [], state = {}) => {
   const lineMachines = getSelectedLineMachines(machines, state);
   const firstMachine = lineMachines[0];
-  const productionMachine = lineMachines.find((machine) => (
-    machine.isproduction === true
-    && Array.isArray(machine.production)
-    && machine.production.length > 0
-  )) || lineMachines.find((machine) => machine.isproduction === true) || firstMachine;
+  const productionMachine = lineMachines.find((machine) => machine.isproduction === true)
+   || firstMachine;
   return {
     statusMachine: lineMachines.find((machine) => machine.isdowntime === true) || firstMachine,
     productionMachine,

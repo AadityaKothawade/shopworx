@@ -1,20 +1,10 @@
 import moment from 'moment';
-import {
-  getSelectedDashboardMachines,
-  getStationMachineName,
-} from '../utils/machine.util';
-
-const FALLBACK_PRODUCTION_STATIONS = {
-  input: 'in',
-  output: 'out',
-  scrap: 'out',
-};
+import { getSelectedDashboardMachines } from '../utils/machine.util';
 
 const FALLBACK_CYCLE_TIME = {
   tag: 'cycletimeinms',
   valueField: 'cycletimeinms',
   displayDivisor: 1000,
-  queryStation: 'machine',
   purged: false,
   sampling: {
     mode: 'byCycleTime',
@@ -24,28 +14,6 @@ const FALLBACK_CYCLE_TIME = {
 
 const getDashboard = (config) => (config && config.dashboard ? config.dashboard : {});
 
-const getProductionStations = (config) => {
-  const dashboard = getDashboard(config);
-  const layoutGrid = dashboard.layoutGrid || [];
-  const widgets = layoutGrid.reduce((allWidgets, layout) => (
-    allWidgets.concat(layout.widgets || [])
-  ), []);
-
-  const productionWidget = widgets.find((widget) => (widget.widgetName === 'PRODUCTION STATUS - Shift'
-  ));
-  const widgetStations = productionWidget && productionWidget.productionStations
-    ? productionWidget.productionStations
-    : {};
-
-  const stations = dashboard.productionStations || widgetStations;
-
-  return {
-    input: stations.input || FALLBACK_PRODUCTION_STATIONS.input,
-    output: stations.output || FALLBACK_PRODUCTION_STATIONS.output,
-    scrap: stations.scrap || FALLBACK_PRODUCTION_STATIONS.scrap,
-  };
-};
-
 const getCycleTimeConfig = (config) => {
   const cycleTime = getDashboard(config).cycleTime || {};
   const sampling = cycleTime.sampling || {};
@@ -54,7 +22,6 @@ const getCycleTimeConfig = (config) => {
     tag: cycleTime.tag || FALLBACK_CYCLE_TIME.tag,
     valueField: cycleTime.valueField || cycleTime.tag || FALLBACK_CYCLE_TIME.valueField,
     displayDivisor: cycleTime.displayDivisor || FALLBACK_CYCLE_TIME.displayDivisor,
-    queryStation: cycleTime.queryStation || FALLBACK_CYCLE_TIME.queryStation,
     purged: Object.prototype.hasOwnProperty.call(cycleTime, 'purged')
       ? cycleTime.purged
       : null,
@@ -67,28 +34,17 @@ const getCycleTimeConfig = (config) => {
   };
 };
 
-const getCycleMachineName = ({
-  dashboardState,
-  cycleTimeConfig,
-  stations,
-}) => {
-  const stationName = stations[cycleTimeConfig.queryStation];
+const getCycleMachineName = (dashboardState) => {
   const { productionMachine } = getSelectedDashboardMachines(
-    dashboardState.machines,
+    dashboardState.machineData,
     dashboardState,
   );
 
-  if (dashboardState.isLineDashboard && cycleTimeConfig.queryStation === 'machine') {
+  if (dashboardState.isLineDashboard) {
     return productionMachine?.machinename || dashboardState.machineName;
   }
 
-  return dashboardState.isLineDashboard && stationName
-    ? getStationMachineName(
-      dashboardState.machineName,
-      stationName,
-      dashboardState.machineData,
-    )
-    : dashboardState.machineName;
+  return dashboardState.machineName;
 };
 
 const sampleCycleTimeRecords = (records, cycleTimeConfig) => {
@@ -150,20 +106,34 @@ export default {
       const sampleConfig = dashboardState.isLineDashboard
         ? { ...cycleTimeConfig, valueField: 'speed', displayDivisor: 1 }
         : cycleTimeConfig;
-      const stations = getProductionStations(dashboardState.config);
-      const cycleMachineName = getCycleMachineName({
-        dashboardState,
-        cycleTimeConfig,
-        stations,
-      });
+      const cycleMachineName = getCycleMachineName(dashboardState);
       const cycleMachine = (dashboardState.machineData || []).find((machine) => (
         machine.machinename === cycleMachineName
       )) || dashboardState.machinedata || {};
+      const cycleProduction = Array.isArray(cycleMachine.production)
+        ? cycleMachine.production[0]
+        : null;
       const planid = dashboardState.inProgressData?.planid
         || productionstatus?.planid
-        || dashboardState.machinedata?.planid;
+        || cycleMachine.planid
+        || cycleProduction?.planid;
+
+      console.log('cycleTime request inputs', {
+        cycleMachineName,
+        cycleMachine,
+        cycleMachineKeys: Object.keys(cycleMachine || {}),
+        cycleMachineProduction: cycleMachine.production,
+        cycleProduction,
+        planid,
+        inProgressData: dashboardState.inProgressData,
+        productionstatus,
+        productionstatusKeys: Object.keys(productionstatus || {}),
+        currentShift: dashboardState.currentShift,
+        shiftStartTimestamp: rootGetters['singleMachineDashboard/shiftStartTimestamp'],
+      });
 
       if (!planid) {
+        console.log('cycleTime request skipped: missing planid');
         commit('SET_CYCLETIME_DATA_ARRAY', []);
         return false;
       }
@@ -174,23 +144,45 @@ export default {
         && typeof cycleTimeConfig.purged === 'boolean'
         ? `%26%26purge==${cycleTimeConfig.purged}`
         : '';
-      const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}%26%26shiftName==%22${dashboardState.currentShift}%22&sortquery=createdTimestamp==1&pagenumber=${cycleTimeConfig.pageNumber}&pagesize=${cycleTimeConfig.pageSize}`;
+      const tags = dashboardState.isLineDashboard
+        ? [cycleTimeConfig.tag, 'speed']
+        : [cycleTimeConfig.tag];
+      const pageSize = Number(cycleTimeConfig.pageSize) || 100;
+      let pageNumber = Number(cycleTimeConfig.pageNumber) || 1;
+      let cycleTimeRecords = [];
+      let hasMoreRecords = true;
 
-      const data = await dispatch(
-        'element/getRecordsByTags',
-        {
+      while (hasMoreRecords) {
+        const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}%26%26shiftName==%22${dashboardState.currentShift}%22&sortquery=createdTimestamp==1&pagenumber=${pageNumber}&pagesize=${pageSize}`;
+
+        console.log('cycleTime request', {
           elementName: 'cycletime',
+          pageNumber,
+          pageSize,
           queryParam,
-          payload: {
-            tags: dashboardState.isLineDashboard
-              ? [cycleTimeConfig.tag, 'speed']
-              : [cycleTimeConfig.tag],
-          },
-        },
-        { root: true },
-      );
+          tags,
+        });
 
-      const cycleTimeRecords = Array.isArray(data) ? data : data?.results || [];
+        // Fetch pages in order so the final chart data stays sorted by createdTimestamp.
+        // eslint-disable-next-line no-await-in-loop
+        const data = await dispatch(
+          'element/getRecordsByTags',
+          {
+            elementName: 'cycletime',
+            queryParam,
+            payload: {
+              tags,
+            },
+          },
+          { root: true },
+        );
+
+        const pageRecords = Array.isArray(data) ? data : data?.results || [];
+        cycleTimeRecords = cycleTimeRecords.concat(pageRecords);
+        hasMoreRecords = pageRecords.length === pageSize;
+        pageNumber += 1;
+      }
+
       const recordsToSample = dashboardState.isLineDashboard
         ? cycleTimeRecords.filter((record) => Number(record.speed) > 0)
         : cycleTimeRecords;
@@ -204,14 +196,7 @@ export default {
         recordsToSample,
         sampleConfig,
       ));
-      console.log('cycle debug', {
-        planid,
-        cycleMachineName,
-        isLineDashboard: dashboardState.isLineDashboard,
-        selectedLine: dashboardState.machineName,
-        inProgressData: dashboardState.inProgressData,
-        productionstatus,
-      });
+      console.log('cycletime', cycleTimeRecords);
       return true;
     },
   },

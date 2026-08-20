@@ -23,11 +23,38 @@ export const getEfficiencyValue = (production = {}, fallback = 0) => {
   return fallback;
 };
 
-export const getTotalResinWeight = (actualQuantity, netWeight) => {
-  if (!actualQuantity || !netWeight) {
-    return '-';
+export const getTotalResinWeight = (actualQuantity, netWeight, resinSource = null) => {
+  const anetWeightSum = toFiniteNumber(resinSource?.anetwt_sum);
+  const cycleCount = toFiniteNumber(resinSource?.sctm_count);
+  const quantity = toFiniteNumber(resinSource?.qty);
+
+  if (anetWeightSum !== null && cycleCount && quantity !== null) {
+    const resin = Math.round((((anetWeightSum / cycleCount) * quantity) / 1000));
+    console.log('resinweight from asm formula', {
+      anetwt_sum: anetWeightSum,
+      sctm_count: cycleCount,
+      qty: quantity,
+      resin,
+    });
+    return resin;
   }
 
+  if (!actualQuantity || !netWeight) {
+    console.log('resinweight skipped', {
+      actualQuantity,
+      netWeight,
+      anetwt_sum: resinSource?.anetwt_sum,
+      sctm_count: resinSource?.sctm_count,
+      qty: resinSource?.qty,
+    });
+    return '-';
+  }
+  const resin = Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
+  console.log('resinweight from netweight formula', {
+    actualQuantity,
+    netWeight,
+    resin,
+  });
   return Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
 };
 
@@ -64,7 +91,9 @@ export const getEtaReadFromSources = (remainingDuration, plan = {}, state = {}) 
   return etaSeconds > 0 ? formatEtaDateTime(now + (etaSeconds * 1000)) : '-';
 };
 
-export const getPlanningNetWeight = (plan = {}) => toNumberOrZero(plan?.snetwt);
+export const getPlanningNetWeight = (plan = {}, fallback = 0) => (
+  toNumberOrZero(plan?.snetwt) || toNumberOrZero(fallback)
+);
 
 export const getCavityStatus = (activeCavity, cavityTotal) => {
   if (!activeCavity && !cavityTotal) {

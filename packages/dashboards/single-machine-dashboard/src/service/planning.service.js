@@ -20,8 +20,18 @@ const getPlanningRecords = async (dispatch, query) => {
 const filterNonTerminalPlans = (records) => records
   .filter((plan) => !isTerminalPlanStatus(plan?.status));
 
+const matchesPlanningMachine = (plan, machineName) => {
+  const selectedMachineName = `${machineName || ''}`.trim();
+
+  return `${plan?.machinename || ''}`.trim() === selectedMachineName
+    || `${plan?.linename || ''}`.trim() === selectedMachineName
+    || (Array.isArray(plan?.machinedetails) && plan.machinedetails.some((detail) => (
+      `${detail?.machinename || ''}`.trim() === selectedMachineName
+    )));
+};
+
 const filterPlansByMachine = (records, machineName) => records
-  .filter((plan) => `${plan?.machinename || ''}`.trim() === `${machineName || ''}`.trim());
+  .filter((plan) => matchesPlanningMachine(plan, machineName));
 
 const filterScheduledPlansForWindow = ({
   records,
@@ -71,12 +81,7 @@ const filterTerminalPlansForWindow = ({
   shiftEnd,
 }) => {
   const filteredRecords = records
-    .filter((plan) => {
-      const trimmedMatch = `${plan?.machinename || ''}`.trim()
-        === `${machineName || ''}`.trim();
-
-      return trimmedMatch;
-    })
+    .filter((plan) => matchesPlanningMachine(plan, machineName))
     .filter((plan) => hasTerminalPlanWindowOverlap(plan, shiftStart, shiftEnd));
 
   return filteredRecords;
@@ -271,7 +276,19 @@ export const getInProgressPlan = async ({
 }) => {
   const queryMachineName = isLineDashboard ? lineName : machineName;
 
+  console.log('getInProgressPlan inputs', {
+    machineName,
+    lineName,
+    queryMachineName,
+    planid,
+    isLineDashboard,
+  });
+
   if (!queryMachineName || !planid) {
+    console.log('getInProgressPlan skipped', {
+      queryMachineName,
+      planid,
+    });
     return [];
   }
 
@@ -280,6 +297,8 @@ export const getInProgressPlan = async ({
   const machineQueryKey = isLineDashboard ? 'linename' : 'machinename';
 
   const query = `?query=planid==%22${encodedPlanId}%22%26%26${machineQueryKey}==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
+
+  console.log('getInProgressPlan query', query);
 
   const records = await getPlanningRecords(dispatch, query);
   const rawRecords = Array.isArray(records) ? records : records?.results || [];
@@ -297,7 +316,7 @@ export const getInProgressPlan = async ({
     )) || machineDetails.find((detail) => (
       `${detail?.linename || ''}`.trim() === `${lineName || ''}`.trim()
     ));
-
+    console.log(machineDetail);
     return {
       ...record,
       stdcycletime: machineDetail?.stdcycletime,

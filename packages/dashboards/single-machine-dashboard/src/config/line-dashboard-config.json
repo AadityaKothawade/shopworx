@@ -9,15 +9,15 @@
     "machineType": "assembly",
     "lineDashboard": true,
     "cycleTime": {
-      "tag": "cycletimeinms",
+      "tag": "speed",
       "valueField": "cycletimeinms",
       "targetField": "cycletime",
       "displayDivisor": 1000,
       "queryStation": "machine",
       "minOffset": 5,
       "maxOffset": 5,
-      "yAxisLabel": "Cycle Time (sec)",
-      "plotLineLabel": "Std Cycle Time",
+      "yAxisLabel": "speed (pph)",
+      "plotLineLabel": "Std speed",
       "seriesName": "Cycle Time",
       "purged": false,
       "pageNumber": 1,
@@ -81,10 +81,21 @@
             "widgetName": "ENERGY kWh/kg"
           },
           {
-            "x": 0, "y": 5, "w": 1, "h": 5, "i": "w4",
+            "x": 0, "y": 5, "w": 1, "h": 9, "i": "w4",
             "guagechartflag": true,
             "widgetType": "product",
             "widgetName": "PRODUCTION STATUS - Shift",
+            "labels": {
+              "byPlan": "By Plan",
+              "byShift": "By Shift",
+              "actualPlan": "Act/Plan (PCs)",
+              "totalGoodPieces": "Total Good Pieces",
+              "totalCapProduced": "Total Cap Produced",
+              "totalGoodCapAtEndOfLine": "Total Good Cap at end of line",
+              "scrapKgs": "Scrap (Kgs.)",
+              "eta": "ETA",
+              "nextPlan": "Next plan"
+            },
             "colsToDisplay": {
               "production": "partname",
               "secondary": [
@@ -109,18 +120,6 @@
             "x": 2, "y": 5, "w": 1, "h": 5, "i": "w6",
             "widgetType": "pareto",
             "widgetName": "SCRAP PARETO - MTD"
-          },
-          {
-            "x": 0, "y": 10, "w": 1, "h": 4, "i": "w7",
-            "widgetType": "product",
-            "widgetName": "NEXT PLAN",
-            "guagechartflag": false,
-            "colsToDisplay": {
-              "production": "partname",
-              "secondary": [
-                { "name": "plannedquantity", "default": 0 }
-              ]
-            }
           },
           {
             "x": 1, "y": 10, "w": 2, "h": 4, "i": "w8",
