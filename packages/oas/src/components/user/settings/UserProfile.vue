@@ -106,7 +106,7 @@
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
 import UserAvatar from '@/components/user/settings/UserAvatar.vue';
-import CountrySelection from '@/components/auth/CountrySelection.vue';
+import CountrySelection from '@shopworx/ui-components/widgets/Auth/CountrySelection.vue';
 /* eslint-disable */
 export default {
   name: 'UserProfile',
