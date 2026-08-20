@@ -106,6 +106,7 @@
 
 <script>
 import { mapActions, mapState, mapGetters } from 'vuex';
+import countries from '@shopworx/assets/countries';
 import CountrySelection from '@/components/auth/CountrySelection.vue';
 /* eslint-disable */
 export default {
@@ -153,26 +154,9 @@ export default {
     },
     phoneRules() {
       if (this.phone) {
-        if (this.prefix === '+91') {
-          return [
-            v => /^[7-9][0-9]{9}$/.test(v) || 'Phone must be valid',
-          ];
-        }
-        if (this.prefix === '+86') {
-          return [
-            v => /^1[0-9]{10}$/.test(v) || 'Phone must be valid',
-          ];
-        }
-        if (this.prefix === '+66') {
-          return [
-            v => /^[6,8,9][0-9]{8}$/.test(v) || 'Phone must be valid',
-          ];
-        }
-        if (this.prefix === '+49') {
-          return [
-            v => /^1[0-9]{9,10}$/.test(v) || 'Phone must be valid',
-          ];
-        }
+        return [
+          v => /^[0-9]{4,15}$/.test(v) || 'Phone must be valid',
+        ];
       }
       if (!this.email && !this.phone) {
         return [
@@ -183,16 +167,35 @@ export default {
   },
   methods: {
     ...mapActions('user', ['updateUser']),
+    getPhoneParts(phoneNumber) {
+      if (!phoneNumber) {
+        return {
+          prefix: '+91',
+          phone: phoneNumber,
+        };
+      }
+      const country = countries
+        .slice()
+        .sort((a, b) => b.code.length - a.code.length)
+        .find(item => phoneNumber.startsWith(item.code.slice(1)));
+      if (country) {
+        return {
+          prefix: country.code,
+          phone: phoneNumber.substring(country.code.length - 1),
+        };
+      }
+      return {
+        prefix: '+91',
+        phone: phoneNumber,
+      };
+    },
     assignUser(user) {
       this.firstName = user.firstname;
       this.lastName = user.lastname;
       this.email = user.emailId;
-      this.phone = user.phoneNumber
-        ? user.phoneNumber.substring(2)
-        : user.phoneNumber;
-      this.prefix = user.phoneNumber
-        ? `+${user.phoneNumber.substring(0, 2)}`
-        : '+91';
+      const { prefix, phone } = this.getPhoneParts(user.phoneNumber);
+      this.prefix = prefix;
+      this.phone = phone;
     },
     async onUpdateAccount() {
       this.loading = true;

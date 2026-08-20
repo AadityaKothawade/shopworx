@@ -66,18 +66,25 @@
             :rules="phoneRules"
             #default="{ errors }"
           >
-            <v-text-field
-              filled
-              type="tel"
-              id="phone"
-              prefix="+91"
-              v-model="phone"
-              autocomplete="tel"
-              :disabled="loading"
-              :error-messages="errors"
-              prepend-icon="$phone"
-              :label="$t('user.profile.phone')"
-            ></v-text-field>
+            <div class="d-flex align-center">
+              <country-selection
+                :countryCode="prefix"
+                @on-select="onSelectFlag"
+                styles="margin-right: 10px; margin-top: -1rem;"
+              />
+              <v-text-field
+                filled
+                type="tel"
+                id="phone"
+                v-model="phone"
+                autocomplete="tel"
+                :disabled="loading"
+                :error-messages="errors"
+                prepend-icon="$phone"
+                :prefix="prefix"
+                :label="$t('user.profile.phone')"
+              ></v-text-field>
+            </div>
           </validation-provider>
         </v-card-text>
         <v-card-actions>
@@ -104,11 +111,14 @@
 <script>
 import { mapState, mapActions, mapMutations } from 'vuex';
 import UserAvatar from '@/components/user/settings/UserAvatar.vue';
+import countries from '@shopworx/assets/countries';
+import CountrySelection from '@shopworx/ui-components/widgets/Auth/CountrySelection.vue';
 
 export default {
   name: 'UserProfile',
   components: {
     UserAvatar,
+    CountrySelection,
   },
   data() {
     return {
@@ -116,6 +126,7 @@ export default {
       phone: '',
       lastName: '',
       firstName: '',
+      prefix: '+91',
       loading: false,
     };
   },
@@ -135,26 +146,57 @@ export default {
       return this.phone ? 'email' : 'required|email';
     },
     phoneRules() {
-      return this.email ? 'digits:10' : 'required|digits:10';
+      if (this.phone) {
+        return [
+          v => /^[0-9]{4,15}$/.test(v) || 'Phone must be valid',
+        ];
+      }
+      if (!this.email && !this.phone) {
+        return [
+          v => !!v || 'Phone or email is required',
+        ];
+      }
     },
   },
   methods: {
     ...mapActions('user', ['updateUser']),
     ...mapMutations('helper', ['setAlert']),
+    getPhoneParts(phoneNumber) {
+      if (!phoneNumber) {
+        return {
+          prefix: '+91',
+          phone: phoneNumber,
+        };
+      }
+      const country = countries
+        .slice()
+        .sort((a, b) => b.code.length - a.code.length)
+        .find(item => phoneNumber.startsWith(item.code.slice(1)));
+      if (country) {
+        return {
+          prefix: country.code,
+          phone: phoneNumber.substring(country.code.length - 1),
+        };
+      }
+      return {
+        prefix: '+91',
+        phone: phoneNumber,
+      };
+    },
     assignUser(user) {
       this.firstName = user.firstname;
       this.lastName = user.lastname;
       this.email = user.emailId;
-      this.phone = user.phoneNumber
-        ? user.phoneNumber.substring(2)
-        : user.phoneNumber;
+      const { prefix, phone } = this.getPhoneParts(user.phoneNumber);
+      this.prefix = prefix;
+      this.phone = phone;
     },
     async onUpdateProfile() {
       this.loading = true;
       const payload = {
         userId: this.me.user.id,
         emailId: this.email,
-        phoneNumber: `91${this.phone}`,
+        phoneNumber: this.phone ? `${this.prefix.slice(1)}${this.phone}` : null,
         lastname: this.lastName,
         firstname: this.firstName,
       };
@@ -167,6 +209,13 @@ export default {
         });
       }
       this.loading = false;
+    },
+    onSelectFlag(country) {
+      this.prefix = country.code;
+      this.phone = this.phone + ' ';
+      this.$nextTick(() => {
+        this.phone = this.phone.trim();
+      });
     },
   },
 };
