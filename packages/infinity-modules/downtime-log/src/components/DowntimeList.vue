@@ -66,15 +66,23 @@
           <!-- eslint-disable-next-line -->
           <template #item.isPlanned="{ item }">
             <v-icon
-              v-if="hasDowntimeReason(item) && item.elementName === 'downtime' && !item.isHoliday"
+              v-if="item.isBreak"
               v-text="'$downtime'"
               color="accent"
+              :title="item.breakName"
             ></v-icon>
             <v-icon
-              v-else-if="hasDowntimeReason(item) && item.isHoliday"
+              v-else-if="item.isHoliday"
               v-text="'$holidays'"
               color="accent"
               :title="item.holidayName"
+            ></v-icon>
+            <v-icon
+              v-else-if="hasDowntimeReason(item)
+                && item.elementName === 'downtime'
+                && item.isPlanned === true"
+              v-text="'$downtime'"
+              color="accent"
             ></v-icon>
             <span v-else>-</span>
           </template>
