@@ -46,9 +46,6 @@ export default {
     await this.GET_CONFIG();
 
     const machineName = getRouteMachine(this.$route.query.machine);
-
-    await this.GET_MACHINE_MASTER_DATA();
-
     if (machineName) {
       this.SET_SELECTED_MACHINE(machineName);
     }

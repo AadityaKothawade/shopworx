@@ -66,26 +66,6 @@ export const getEtaReadFromSources = (remainingDuration, plan = {}, state = {}) 
 
 export const getPlanningNetWeight = (plan = {}) => toNumberOrZero(plan?.snetwt);
 
-export const getCurrentDateScrapTotal = (records = [], currentDate, machineName, partname) => {
-  const reportDate = currentDate
-    ? moment(currentDate.toString(), 'YYYYMMDD').format('D-M-YYYY')
-    : '';
-
-  if (!reportDate || !machineName || !partname || partname === '-') {
-    return '-';
-  }
-
-  const totalRejected = (records || [])
-    .filter((item) => (
-      item?.date === reportDate
-      && item?.machinename === machineName
-      && item?.partname === partname
-    ))
-    .reduce((sum, item) => sum + toNumberOrZero(item?.rejected), 0);
-
-  return totalRejected > 0 ? totalRejected : 0;
-};
-
 export const getCavityStatus = (activeCavity, cavityTotal) => {
   if (!activeCavity && !cavityTotal) {
     return '-';

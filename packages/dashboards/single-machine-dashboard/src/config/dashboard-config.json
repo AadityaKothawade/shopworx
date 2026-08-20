@@ -6,8 +6,8 @@
     "pollinginMs": 60000,
     "slideShowinMs": 10000,
     "intervals": 15,
-    "machineType": "preform",
-    "lineDashboard": false,
+    "machineType": "assembly",
+    "lineDashboard": true,
     "cycleTime": {
       "tag": "cycletimeinms",
       "valueField": "cycletimeinms",

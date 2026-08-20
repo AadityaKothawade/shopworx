@@ -74,7 +74,7 @@ const getCycleMachineName = ({
 }) => {
   const stationName = stations[cycleTimeConfig.queryStation];
   const { productionMachine } = getSelectedDashboardMachines(
-    dashboardState.machineData,
+    dashboardState.machines,
     dashboardState,
   );
 
@@ -204,6 +204,14 @@ export default {
         recordsToSample,
         sampleConfig,
       ));
+      console.log('cycle debug', {
+        planid,
+        cycleMachineName,
+        isLineDashboard: dashboardState.isLineDashboard,
+        selectedLine: dashboardState.machineName,
+        inProgressData: dashboardState.inProgressData,
+        productionstatus,
+      });
       return true;
     },
   },

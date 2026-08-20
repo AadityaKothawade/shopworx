@@ -15,16 +15,10 @@ export const getSelectedLineMachines = (machines = [], state = {}) => {
     ];
   }
 
-  const selectedName = `${state.machineName || ''}`.trim().toLowerCase();
-  const selectedMachine = machines.find((machine) => (
-    `${machine.linename || ''}`.trim().toLowerCase() === selectedName
-    || `${machine.machinename || ''}`.trim().toLowerCase() === selectedName
-  ));
-  const selectedLine = `${getMachineLineName(selectedMachine) || selectedName}`.toLowerCase();
+  const selectedLine = state.machineName;
   const lineMachines = machines.filter((machine) => (
-    getMachineLineName(machine).toLowerCase() === selectedLine
+    machine.linename === selectedLine
   ));
-
   return lineMachines.length ? lineMachines : [machines[0]];
 };
 
