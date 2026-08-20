@@ -160,11 +160,9 @@ export default {
         (v) => !!v || 'Role is required.',
       ],
       emailRules: [
-        (v) => (!!v || !!this.user.phoneNumber || 'Please input atleast one of email ID or phone number'),
         (v) => (!v || /.+@.+\..+/.test(v)) || 'Invalid Email ID.',
       ],
       phoneRules: [
-        (v) => (!!v || !!this.user.emailId || 'Please input atleast one of email ID or phone number'),
         (v) => (!v || /^[0-9]{4,15}$/.test(v)) || 'Invalid Phone number.',
       ],
     };
@@ -181,6 +179,18 @@ export default {
     },
     async onSubmit(actionname) {
       this.loading = true;
+      const phoneNumber = typeof this.user.phoneNumber === 'string'
+        ? this.user.phoneNumber.trim()
+        : '';
+      if (!this.user.emailId && !phoneNumber) {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'Please input atleast one of email ID or phone number',
+        });
+        this.loading = false;
+        return;
+      }
       const addPayload = {
         firstname: this.user.firstname,
         lastname: this.user.lastname,
@@ -190,8 +200,8 @@ export default {
         password: this.user.password,
         siteIds: [this.activeSite],
       };
-      if (this.user.phoneNumber) {
-        addPayload.phoneNumber = `${this.prefix.slice(1)}${this.user.phoneNumber}`;
+      if (phoneNumber) {
+        addPayload.phoneNumber = `${this.prefix.slice(1)}${phoneNumber}`;
       }
       const payloadResponse = await this.addUser(addPayload);
       // console.log('payloadResponse', payloadResponse);
