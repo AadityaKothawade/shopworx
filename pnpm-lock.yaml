@@ -1869,6 +1869,9 @@ importers:
       '@shopworx/services':
         specifier: workspace:^
         version: link:../../services
+      '@shopworx/ui-components':
+        specifier: workspace:^
+        version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
         version: 3.6.2(vue@2.7.16)
@@ -6264,6 +6267,9 @@ importers:
       '@shopworx/services':
         specifier: workspace:^
         version: link:../services
+      '@shopworx/ui-components':
+        specifier: workspace:^
+        version: link:../ui-components
       ag-grid-community:
         specifier: ^23.1.1
         version: 23.2.1
@@ -6620,6 +6626,9 @@ importers:
       '@shopworx/services':
         specifier: workspace:^
         version: link:../../services
+      '@shopworx/ui-components':
+        specifier: workspace:^
+        version: link:../../ui-components
       vuex:
         specifier: ^3.5.1
         version: 3.6.2(vue@2.7.16)
