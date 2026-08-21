@@ -184,6 +184,15 @@
                         : (parseInt(data.produced, 10) - getRejected(data.rejections, index))"
                       @on-update="updateRejection"
                     />
+                    <v-btn
+                      icon
+                      small
+                      color="error"
+                      :disabled="updating"
+                      @click="deleteRejection(item)"
+                    >
+                      <v-icon>mdi-delete-outline</v-icon>
+                    </v-btn>
                   </template>
                 </v-data-table>
                 <validation-observer
@@ -431,18 +440,27 @@
                   :updating="updating"
                   :updated="updated"
                   :rejectionReasons="rejectionReasons"
-                  :acceptedQty="assetType === 'kgs'
-                    ? parseInt(
-                        ((productionShiftwise.netweight / 1000) /
-                          productionShiftwise.produced) *
-                        (parseInt(productionShiftwise.produced, 10) -
-                          getRejected(productionShiftwise.rejections, index)),
-                        10
-                      )
-                    : parseInt(productionShiftwise.produced, 10) -
-                      getRejected(productionShiftwise.rejections, index)"
+                    :acceptedQty="assetType === 'kgs'
+                      ? parseInt(
+                          ((productionShiftwise.netweight / 1000) /
+                            productionShiftwise.produced) *
+                          (parseInt(productionShiftwise.produced, 10) -
+                            getRejected(productionShiftwise.rejections, index)),
+                          10
+                        )
+                      : parseInt(productionShiftwise.produced, 10) -
+                        getRejected(productionShiftwise.rejections, index)"
                   @on-update="updateMultiRejection"
                 />
+                <v-btn
+                  icon
+                  small
+                  color="error"
+                  :disabled="updating"
+                  @click="deleteRejection(item)"
+                >
+                  <v-icon>mdi-delete-outline</v-icon>
+                </v-btn>
               </template>
             </v-data-table>
             <validation-observer
@@ -865,6 +883,44 @@ export default {
           show: true,
           type: 'error',
           message: 'REJECTION_UPDATE',
+        });
+      }
+      this.updating = false;
+    },
+    async deleteRejection(item) {
+      const confirmDialog = this.$root && this.$root.$confirm;
+      const confirmed = confirmDialog
+        ? await confirmDialog.open(
+          'Delete rejection',
+          'Are you sure you want to delete this rejection entry?',
+        )
+        : window.confirm('Delete this rejection entry?');
+      if (!confirmed) {
+        return;
+      }
+      this.updating = true;
+      this.updated = false;
+      const rejectionIds = item.rejectionDetails && item.rejectionDetails.length
+        ? item.rejectionDetails.map((detail) => detail._id)
+        : [item._id];
+      const deleted = await Promise.all(rejectionIds.map((id) => this.deleteRecordById({
+        elementName: 'rejection',
+        id,
+      })));
+      if (deleted.every(Boolean)) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'REJECTION_DELETE',
+        });
+        await this.getHourlyData();
+        await this.reFetchProductionList();
+        this.updated = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_DELETE_RECORD',
         });
       }
       this.updating = false;

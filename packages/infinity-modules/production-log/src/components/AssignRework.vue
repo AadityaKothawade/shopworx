@@ -57,6 +57,15 @@
                 :acceptedQty="parseInt(production.produced, 10) - getReworked(reworks, index)"
                 @on-update="updateRework"
               />
+              <v-btn
+                icon
+                small
+                color="error"
+                :disabled="updating"
+                @click="deleteRework(item)"
+              >
+                <v-icon>mdi-delete-outline</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
           <validation-observer
@@ -217,7 +226,7 @@ export default {
       'reFetchProductionList',
       'addRework',
     ]),
-    ...mapActions('element', ['updateRecordById']),
+    ...mapActions('element', ['updateRecordById', 'deleteRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
     ...mapMutations('helper', ['setAlert']),
     getReworked(reworks, index) {
@@ -321,6 +330,44 @@ export default {
           show: true,
           type: 'error',
           message: 'REWORK_UPDATE',
+        });
+      }
+      this.updating = false;
+    },
+    async deleteRework(item) {
+      const confirmDialog = this.$root && this.$root.$confirm;
+      const confirmed = confirmDialog
+        ? await confirmDialog.open(
+          'Delete rework',
+          'Are you sure you want to delete this rework entry?',
+        )
+        : window.confirm('Delete this rework entry?');
+      if (!confirmed) {
+        return;
+      }
+      this.updating = true;
+      this.updated = false;
+      const reworkIds = item.reworkDetails && item.reworkDetails.length
+        ? item.reworkDetails.map((detail) => detail._id)
+        : [item._id];
+      const deleted = await Promise.all(reworkIds.map((id) => this.deleteRecordById({
+        elementName: 'rework',
+        id,
+      })));
+      if (deleted.every(Boolean)) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'REWORK_DELETE',
+        });
+        await this.getRework();
+        await this.reFetchProductionList();
+        this.updated = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_DELETE_RECORD',
         });
       }
       this.updating = false;

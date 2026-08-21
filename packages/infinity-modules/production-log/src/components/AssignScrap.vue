@@ -56,6 +56,15 @@
                 :scrapReasons="scrapReasons"
                 @on-update="updateScrap"
               />
+              <v-btn
+                icon
+                small
+                color="error"
+                :disabled="updating"
+                @click="deleteScrap(item)"
+              >
+                <v-icon>mdi-delete-outline</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
           <validation-observer
@@ -245,7 +254,7 @@ export default {
       'addScrap',
       'fetchPartInfo',
     ]),
-    ...mapActions('element', ['updateRecordById']),
+    ...mapActions('element', ['updateRecordById', 'deleteRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
     ...mapMutations('helper', ['setAlert']),
     async getScrap() {
@@ -363,6 +372,44 @@ export default {
           show: true,
           type: 'error',
           message: 'SCRAP_UPDATE',
+        });
+      }
+      this.updating = false;
+    },
+    async deleteScrap(item) {
+      const confirmDialog = this.$root && this.$root.$confirm;
+      const confirmed = confirmDialog
+        ? await confirmDialog.open(
+          'Delete scrap',
+          'Are you sure you want to delete this scrap entry?',
+        )
+        : window.confirm('Delete this scrap entry?');
+      if (!confirmed) {
+        return;
+      }
+      this.updating = true;
+      this.updated = false;
+      const scrapIds = item.scrapDetails && item.scrapDetails.length
+        ? item.scrapDetails.map((detail) => detail._id)
+        : [item._id];
+      const deleted = await Promise.all(scrapIds.map((id) => this.deleteRecordById({
+        elementName: 'scrap',
+        id,
+      })));
+      if (deleted.every(Boolean)) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'SCRAP_DELETE',
+        });
+        await this.getScrap();
+        await this.reFetchProductionList();
+        this.updated = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_DELETE_RECORD',
         });
       }
       this.updating = false;
