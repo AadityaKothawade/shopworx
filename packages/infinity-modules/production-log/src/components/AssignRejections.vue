@@ -21,7 +21,7 @@
       <v-card-title primary-title>
         <span>
           {{ $t('production.rejectionTitle') }}
-          - {{ production.shift }} | {{ production.displayName || production.machinename }} |
+          - {{ production.shift }} | {{ machineLabel }} |
           {{ production.partname }}
         </span>
         <v-spacer></v-spacer>
@@ -184,6 +184,15 @@
                         : (parseInt(data.produced, 10) - getRejected(data.rejections, index))"
                       @on-update="updateRejection"
                     />
+                    <v-btn
+                      icon
+                      small
+                      color="error"
+                      :disabled="updating"
+                      @click="deleteRejection(item)"
+                    >
+                      <v-icon>mdi-delete-outline</v-icon>
+                    </v-btn>
                   </template>
                 </v-data-table>
                 <validation-observer
@@ -431,18 +440,27 @@
                   :updating="updating"
                   :updated="updated"
                   :rejectionReasons="rejectionReasons"
-                  :acceptedQty="assetType === 'kgs'
-                    ? parseInt(
-                        ((productionShiftwise.netweight / 1000) /
-                          productionShiftwise.produced) *
-                        (parseInt(productionShiftwise.produced, 10) -
-                          getRejected(productionShiftwise.rejections, index)),
-                        10
-                      )
-                    : parseInt(productionShiftwise.produced, 10) -
-                      getRejected(productionShiftwise.rejections, index)"
+                    :acceptedQty="assetType === 'kgs'
+                      ? parseInt(
+                          ((productionShiftwise.netweight / 1000) /
+                            productionShiftwise.produced) *
+                          (parseInt(productionShiftwise.produced, 10) -
+                            getRejected(productionShiftwise.rejections, index)),
+                          10
+                        )
+                      : parseInt(productionShiftwise.produced, 10) -
+                        getRejected(productionShiftwise.rejections, index)"
                   @on-update="updateMultiRejection"
                 />
+                <v-btn
+                  icon
+                  small
+                  color="error"
+                  :disabled="updating"
+                  @click="deleteRejection(item)"
+                >
+                  <v-icon>mdi-delete-outline</v-icon>
+                </v-btn>
               </template>
             </v-data-table>
             <validation-observer
@@ -641,12 +659,31 @@ export default {
   },
   computed: {
     ...mapState('productionLog', [
+      'assetId',
       'rejectionReasons',
       'machines',
       'productionList',
     ]),
-    ...mapGetters('productionLog', ['getHourStart']),
+    ...mapGetters('productionLog', ['getHourStart', 'isClosureAsset']),
     ...mapGetters('user', ['fullName']),
+    machineLabel() {
+      return this.isClosureAsset
+        ? (this.production.linename || this.production.displayName || this.production.machinename)
+        : (this.production.displayName || this.production.machinename);
+    },
+    activeMachine() {
+      if (!this.isClosureAsset) {
+        return this.production.machinename;
+      }
+      const lineName = this.production.linename || this.production.displayName;
+      const rejectionMachine = this.machines.find((mac) => (
+        mac.linename === lineName && mac.isrejection === true
+      ));
+      return rejectionMachine ? rejectionMachine.machinename : this.production.machinename;
+    },
+    activeMachineRecord() {
+      return this.machines.find((mac) => mac.machinename === this.activeMachine) || null;
+    },
     productionShiftwise() {
       const result = this.groupRejectionDataForPlan(this.hourlyData);
       return result;
@@ -687,7 +724,7 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
-        machineName: this.production.machinename,
+        machineName: this.activeMachine,
       });
       const assetType = await this.fetchAssets();
       this.assetType = assetType;
@@ -705,15 +742,15 @@ export default {
       } else {
         newqty = qty;
       }
-      const { assetid, linename } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
+      const { assetid, linename } = machine || {};
       const payload = {
         assetid,
-        linename,
+        linename: linename || this.production.linename || this.production.displayName,
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: this.activeMachine,
         quantity: parseInt(newqty, 10),
         remark: this.newWeightRemark,
         rejectionWeight: parseInt(this.newRejectionWeight, 10),
@@ -725,7 +762,11 @@ export default {
       const id = await this.addRejection(payload);
       if (id) {
         this.updateHourlyStats(payload, newqty, data, id);
-        this.updateShiftStats(newqty);
+        if (this.isClosureAsset) {
+          await this.reFetchProductionList();
+        } else {
+          this.updateShiftStats(newqty);
+        }
         this.$nextTick(() => {
           this.$refs.form.forEach((f) => {
             f.reset();
@@ -760,9 +801,14 @@ export default {
     },
     updateShiftStats(rejectedQty) {
       const shiftProduction = [...this.productionList];
+      const lineName = this.production.linename || this.production.displayName;
       const index = shiftProduction.findIndex((prod) => (
         prod.shift === this.production.shift
-        && prod.machinename === this.production.machinename
+        && (
+          this.isClosureAsset
+            ? prod.linename === lineName
+            : prod.machinename === this.production.machinename
+        )
         && prod.partname === this.production.partname
         && prod.planid === this.production.planid
       ));
@@ -783,9 +829,15 @@ export default {
       const { id, hour } = item;
       let { payload } = item;
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      const { assetid } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
-      payload = { ...payload, reason, assetid };
+      const machine = this.activeMachineRecord;
+      payload = {
+        ...payload,
+        reason,
+        assetid: machine ? machine.assetid : payload.assetid,
+        linename: machine ? machine.linename : (this.production.linename
+          || this.production.displayName),
+        machinename: this.activeMachine,
+      };
       if (this.assetType === 'kgs') {
         const findhourIndex = this.hourlyData.findIndex((d) => d.hour === hour);
         const newqtyinkgs = this.hourlyData[findhourIndex].netweight / 1000;
@@ -835,6 +887,42 @@ export default {
       }
       this.updating = false;
     },
+    async deleteRejection(item) {
+      const confirmDialog = this.$root && this.$root.$confirm;
+      const confirmed = await confirmDialog.open(
+        'Delete rejection',
+        'Are you sure you want to delete this rejection entry?',
+      );
+      if (!confirmed) {
+        return;
+      }
+      this.updating = true;
+      this.updated = false;
+      const rejectionIds = item.rejectionDetails && item.rejectionDetails.length
+        ? item.rejectionDetails.map((detail) => detail._id)
+        : [item._id];
+      const deleted = await Promise.all(rejectionIds.map((id) => this.deleteRecordById({
+        elementName: 'rejection',
+        id,
+      })));
+      if (deleted.every(Boolean)) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'REJECTION_DELETE',
+        });
+        await this.getHourlyData();
+        await this.reFetchProductionList();
+        this.updated = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_DELETE_RECORD',
+        });
+      }
+      this.updating = false;
+    },
     async updateMultiRejection(item) {
       this.updating = true;
       this.updated = false;
@@ -846,8 +934,7 @@ export default {
         ? groupedRejection.rejectionDetails || []
         : [];
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      const machine = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
 
       if (!groupedRejection || !rejectionDetails.length || !reason || !machine) {
         this.updated = false;
@@ -942,7 +1029,7 @@ export default {
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: machine.machinename,
         quantity: this.getHourlyRejectionQty(hour, qty),
         remark: payload.remark,
         rejectionWeight: weight,
