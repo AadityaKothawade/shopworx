@@ -15,7 +15,12 @@ function loadLocaleMessages(i18nInstance) {
 export default {
   install(Vue, options) {
     const routerData = options.router.options.routes.find((r) => r.path === '/');
-    routerData.children = routes;
+    const customerRoute = routerData.children.find((r) => r.path === 'customer');
+    if (!customerRoute.children) {
+      customerRoute.children = [];
+    }
+    customerRoute.children.push(...routes);
+    routerData.children = [...routerData.children];
     options.router.addRoutes([routerData]);
     options.store.registerModule('reportGeneration', store);
     loadLocaleMessages(options.i18n);
