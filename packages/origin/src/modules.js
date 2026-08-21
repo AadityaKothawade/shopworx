@@ -9,6 +9,10 @@ import CustomerSolutions from '@shopworx/customer-solutions';
 import CustomerUsers from '@shopworx/customer-users';
 import CustomerWebhooks from '@shopworx/customer-webhooks';
 import LogManagement from '@shopworx/log-management';
+import Dashboards from '@shopworx/dashboards';
+import AppUsage from '@shopworx/app-usage';
+import Pulse from '@shopworx/pulse';
+import ReportGeneration from '@shopworx/origin-report-generation';
 import store from './store';
 import router from './router';
 import i18n from './i18n';
@@ -67,7 +71,31 @@ Vue.use(LogManagement, {
   i18n,
 });
 
+Vue.use(AppUsage, {
+  router,
+  store,
+  i18n,
+});
+
 Vue.use(CustomerLogoUpload, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Dashboards, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(Pulse, {
+  router,
+  store,
+  i18n,
+});
+
+Vue.use(ReportGeneration, {
   router,
   store,
   i18n,

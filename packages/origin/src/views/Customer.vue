@@ -81,9 +81,7 @@ export default {
   },
   computed: {
     ...mapState('user', ['me']),
-    ...mapState('customer', [
-      'customers',
-    ]),
+    ...mapState('customer', ['customers']),
     notFoundIllustration() {
       return this.$vuetify.theme.dark
         ? 'not-found-dark'
@@ -111,9 +109,11 @@ export default {
   },
   methods: {
     ...mapMutations('customer', ['setContextDialog']),
+    ...mapMutations('newCustomer', ['setIsNew']),
     ...mapActions('user', ['getMe']),
     ...mapActions('customer', ['getContextDetails']),
     goToAddNew() {
+      this.setIsNew(true);
       this.$router.replace({ name: 'customerAddNew' });
     },
   },
