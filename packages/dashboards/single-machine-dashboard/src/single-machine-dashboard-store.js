@@ -822,7 +822,9 @@ export default {
 
       if (shouldUpdateProduction) {
         commit('productionStatus/SET_PRODUCTIONSTATUS_DATA', nextProductionStatus);
-        await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+        if (mappedMachine.inProgressPlan?.planid !== state.inProgressData?.planid) {
+          await dispatch('GET_INPROGRESS_PLAN_DATA', mappedMachine.inProgressPlan);
+        }
         await dispatch('cycleTimeShift/GET_CYCLETIME_DATA');
       }
       if (eventType === 'shift') {
@@ -1501,10 +1503,17 @@ export default {
         commit('SET_ENERGY_DATA', []);
         return [];
       }
+      const { productionMachine } = getSelectedDashboardMachines(
+        state.isLineDashboard ? state.machineData : state.machines,
+        state,
+      );
+      const machineFilter = state.isLineDashboard
+        ? productionMachine?.machinename
+        : state.machineName;
       const payload = {
         start: startDate,
         end: endDate,
-        machineFilter: state.machineName,
+        machineFilter,
         siteid: getActiveSiteId(rootState),
       };
       // const payload = {

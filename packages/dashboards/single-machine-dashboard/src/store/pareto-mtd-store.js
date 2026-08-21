@@ -1,8 +1,5 @@
 import moment from 'moment';
-import {
-  getActiveSiteId,
-  getSelectedDashboardMachines,
-} from '../utils/machine.util';
+import { getActiveSiteId } from '../utils/machine.util';
 
 const getYYYYMMDD = (date) => Number(moment(date).format('YYYYMMDD'));
 
@@ -26,19 +23,6 @@ const getMtdReportRange = (currentDate) => ({
   start: getYYYYMMDD(moment(currentDate.toString(), 'YYYYMMDD').startOf('month')),
   end: getYesterdayYYYYMMDD(currentDate),
 });
-
-const filterRecordsByMachine = (records = [], machineName) => {
-  const recordList = records || [];
-  if (!machineName || !recordList.some((record) => record?.machinename)) {
-    return recordList;
-  }
-
-  const filteredRecords = recordList.filter((record) => (
-    `${record?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
-  ));
-
-  return filteredRecords;
-};
 
 export default {
   namespaced: true,
@@ -97,11 +81,6 @@ export default {
       const dashboardState = rootState.singleMachineDashboard || {};
       const currentDate = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
       const reportRange = getMtdReportRange(currentDate);
-      const { rejectionMachine } = getSelectedDashboardMachines(
-        dashboardState.machines,
-        dashboardState,
-      );
-      const machineName = rejectionMachine?.machinename || dashboardState.machineName;
 
       const reportData = await dispatch(
         'report/executeReport',
@@ -119,7 +98,7 @@ export default {
         throw new Error('scrap');
       }
 
-      commit('SET_SCRAP_DATA', filterRecordsByMachine(getReportData(reportData), machineName));
+      commit('SET_SCRAP_DATA', getReportData(reportData));
       return true;
     },
   },

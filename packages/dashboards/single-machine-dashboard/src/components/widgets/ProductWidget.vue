@@ -99,7 +99,7 @@
         <!-- Product name -->
         <div v-if="product" class="pw-product-block">
           <div class="mw-metric-label caption">{{ productLabel }}</div>
-          <div class="pw-product-name body-2 font-weight-medium">{{ product }}</div>
+          <div class="pw-product-name title font-weight-medium">{{ product }}</div>
         </div>
 
         <!-- Metrics area -->
@@ -207,39 +207,19 @@ export default {
       return this.selectedLineMachines.find((machine) => machine.isrejection === true) || null;
     },
     productionPlanActual() {
-      return this.formatNumber(this.getMachineValue(this.productionMachine, [
-        'planWiseActual',
-        'produced',
-        'producedqty',
-      ]));
+      return this.formatNumber(this.getMachineValue(this.productionMachine, 'planWiseActual'));
     },
     productionShiftActual() {
-      return this.formatNumber(this.getMachineValue(this.productionMachine, [
-        'actualquantity',
-        'produced',
-        'producedqty',
-      ]));
+      return this.formatNumber(this.getMachineValue(this.productionMachine, 'actualquantity'));
     },
     capProducedPlanActual() {
-      return this.formatNumber(this.getMachineValue(this.capProducedMachine, [
-        'planWiseActual',
-        'produced',
-        'producedqty',
-      ]));
+      return this.formatNumber(this.getMachineValue(this.capProducedMachine, 'planWiseActual'));
     },
     capProducedShiftActual() {
-      return this.formatNumber(this.getMachineValue(this.capProducedMachine, [
-        'actualquantity',
-        'produced',
-        'producedqty',
-      ]));
+      return this.formatNumber(this.getMachineValue(this.capProducedMachine, 'actualquantity'));
     },
     scrapValue() {
-      return this.formatNumber(this.getMachineValue(this.rejectionMachine, [
-        'scrap',
-        'rejectedqty',
-        'rejected',
-      ]));
+      return this.formatNumber(this.getMachineValue(this.rejectionMachine, 'scrap'));
     },
     nextPlanText() {
       if (!this.nextplandata || isTerminalPlanStatus(this.nextplandata.status)) {
@@ -252,9 +232,11 @@ export default {
     },
     productData() {
       if (this.isProductionStatusWidget) {
-        if (!this.inProgressData) return null;
+        if (!this.inProgressData && !(this.showGroupedProductionStatus && this.productionstatus)) {
+          return null;
+        }
         const data = {
-          ...this.inProgressData,
+          ...(this.inProgressData || {}),
           ...(this.productionstatus || {}),
         };
         return {
@@ -368,7 +350,7 @@ export default {
         ? this.productData[name]
         : defaultValue;
     },
-    getMachineValue(machine, fields) {
+    getMachineValue(machine, field) {
       const production = Array.isArray(machine?.production)
         ? machine.production[0]
         : null;
@@ -376,13 +358,8 @@ export default {
         ...(production || {}),
         ...(machine || {}),
       };
-      const field = fields.find((name) => (
-        source[name] !== undefined
-        && source[name] !== null
-        && `${source[name]}`.trim() !== ''
-      ));
 
-      return field ? source[field] : 0;
+      return source[field] !== undefined ? source[field] : 0;
     },
   },
 };

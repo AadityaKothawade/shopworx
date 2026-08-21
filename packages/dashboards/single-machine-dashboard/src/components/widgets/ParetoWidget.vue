@@ -74,10 +74,16 @@ export default {
       const paretoConfig = this.isDowntime
         ? getDowntimeParetoConfig()
         : getScrapParetoConfig();
-      return buildParetoData(rawData, {
+      const filteredData = buildParetoData(rawData, {
         ...paretoConfig,
         machineName: this.paretoMachineName,
       });
+
+      if (this.isLineDashboard && rawData?.length && !filteredData.length) {
+        return buildParetoData(rawData, paretoConfig);
+      }
+
+      return filteredData;
     },
     categoriesVal() {
       return (this.sourceData || []).map((item) => (

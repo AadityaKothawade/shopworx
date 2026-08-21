@@ -95,6 +95,7 @@ export default {
     async GET_CYCLETIME_DATA({
       commit,
       dispatch,
+      state,
       rootState,
       rootGetters,
     }) {
@@ -134,7 +135,9 @@ export default {
 
       if (!planid) {
         // console.log('cycleTime request skipped: missing planid');
-        commit('SET_CYCLETIME_DATA_ARRAY', []);
+        if (!state.currentDataArray.length) {
+          commit('SET_CYCLETIME_DATA_ARRAY', []);
+        }
         return false;
       }
 
@@ -180,7 +183,9 @@ export default {
         : cycleTimeRecords;
 
       if (!recordsToSample.length) {
-        commit('SET_CYCLETIME_DATA_ARRAY', []);
+        if (!state.currentDataArray.length) {
+          commit('SET_CYCLETIME_DATA_ARRAY', []);
+        }
         return false;
       }
 

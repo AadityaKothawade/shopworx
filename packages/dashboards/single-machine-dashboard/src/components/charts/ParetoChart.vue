@@ -3,6 +3,7 @@
     <highcharts
       :options="options"
       ref="bar"
+      :key="uuid"
     ></highcharts>
   </div>
 </template>
@@ -12,6 +13,7 @@ export default {
   name: 'ParetoChart',
   data() {
     return {
+      uuid: 'uuid',
       chart: null,
       resizeObserver: null,
       options: {
@@ -202,16 +204,19 @@ export default {
       this.updatedTooptip(this.chart, this.tooltip);
     },
     updateCategories(chart, val) {
+      if (!chart || !chart.xAxis || !chart.xAxis[0]) return;
       const [axis] = chart.xAxis;
-      axis.setCategories(val);
+      axis.setCategories(val || []);
     },
     updateSeriesone(chart, val) {
+      if (!chart || !chart.series || !chart.series[0]) return;
       const [series] = chart.series;
-      series.setData(val);
+      series.setData(val || []);
     },
     updateSeriesTwo(chart, val) {
+      if (!chart || !chart.series || !chart.series[1]) return;
       const [, series] = chart.series;
-      series.setData(val);
+      series.setData(val || []);
     },
     updatedTooptip(chart, val) {
       const firstyAxisLable = val ? val.firstyAxisLable : '';
