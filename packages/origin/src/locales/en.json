@@ -245,7 +245,9 @@
     "customerData": "Data export",
     "customerLogoUpload": "Customer Logo Upload",
     "customerLogManagement": "Log Management",
-    "customerAppUsage": "App Usage"
+    "customerAppUsage": "App Usage",
+    "pulse": "Pulse",
+    "reportGeneration": "Report Generation"
   },
   "account": {
     "account": "Account",
