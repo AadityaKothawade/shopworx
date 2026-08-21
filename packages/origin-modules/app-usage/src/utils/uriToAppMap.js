@@ -15,7 +15,7 @@ const URI_TO_APP_MAP = {
   '/opedashboardreport': 'Line Performance',
   '/drrreport': 'DRR Report',
   '/downtimebymachine': 'Downtime Analysis',
-  'alarmmaster': 'Master Data - Alarms',
+  alarmmaster: 'Master Data - Alarms',
   '/gravity': 'Master Data - Gravity',
   '/machine': 'Master Data - Machine',
   '/defectmapping': 'Master Data - Defect Mapping',
@@ -28,8 +28,7 @@ const URI_TO_APP_MAP = {
   '/processdashboard': 'Process Dashboard',
   '/mttr': 'Maintenance Analysis',
   '/mtbf': 'Maintenance Analysis',
-  '/customerlogo': 'Others'
-
+  '/customerlogo': 'Others',
   // '/production-log': 'Production Log',
   // '/maintenance': 'Maintenance',
   // etc.
@@ -81,14 +80,11 @@ export const getFeatureFromUri = (uri, requestMethod) => {
   if (!uri || typeof uri !== 'string') {
     return 'Others';
   }
-
   const method = (requestMethod || '').toUpperCase();
-  
   // Extract the action from URI
   // Pattern: /server/elements/{elementName}/records/{id} -> Update
   // Pattern: /server/elements/{elementName}/records -> List/Create
   const hasId = /\/records\/[^/]+/.test(uri);
-  
   if (hasId) {
     if (method === 'PUT' || method === 'PATCH') {
       return 'Update';
@@ -115,7 +111,8 @@ export const getFeatureFromUri = (uri, requestMethod) => {
 };
 
 /**
- * TV/Kiosk user-agent patterns for device type detection (all lowercase — matched case-insensitively)
+ * TV/Kiosk user-agent patterns for device type detection
+ * (all lowercase — matched case-insensitively)
  */
 const TV_KIOSK_PATTERNS = ['smarttv', 'smart-tv', 'crkey', 'web0s', 'webos', 'tizen', 'philipstv', 'hbbtv', 'bravia', 'kiosk', 'netcast', 'wv'];
 
@@ -143,9 +140,7 @@ export const addUriMapping = (pattern, appName) => {
  * Gets all current mappings (for debugging/admin purposes)
  * @returns {Object} - Copy of the mapping object
  */
-export const getAllMappings = () => {
-  return { ...URI_TO_APP_MAP };
-};
+export const getAllMappings = () => ({ ...URI_TO_APP_MAP });
 
 /**
  * Parses timestamp string to Date object
@@ -155,15 +150,12 @@ export const getAllMappings = () => {
  */
 export const parseTimestamp = (ts) => {
   if (!ts) return null;
-  
   // If already a Date object, validate it
   if (ts instanceof Date) {
     return Number.isNaN(ts.getTime()) ? null : ts;
   }
-  
   // Must be a string to continue
   if (typeof ts !== 'string') return null;
-  
   // Handle format: "22-12-2025:19:10:54"
   const customFormatRegex = /^\d{2}-\d{2}-\d{4}:\d{2}:\d{2}:\d{2}$/;
   if (customFormatRegex.test(ts)) {
@@ -171,17 +163,12 @@ export const parseTimestamp = (ts) => {
       // Split on first colon to separate date and time
       const colonIndex = ts.indexOf(':');
       if (colonIndex === -1) return null;
-      
       const datePart = ts.substring(0, colonIndex);
       const timePart = ts.substring(colonIndex + 1);
-      
       if (!datePart || !timePart) return null;
-      
       const [day, month, year] = datePart.split('-');
       const [hour, minute, second] = timePart.split(':');
-      
       if (!day || !month || !year || !hour || !minute || !second) return null;
-      
       const isoString = `${year}-${month}-${day}T${hour}:${minute}:${second}`;
       const date = new Date(isoString);
       return Number.isNaN(date.getTime()) ? null : date;
@@ -189,7 +176,6 @@ export const parseTimestamp = (ts) => {
       return null;
     }
   }
-  
   // Try standard Date parsing
   try {
     const date = new Date(ts);
@@ -245,4 +231,3 @@ export const normalizeRecord = (rec) => {
     _original: rec,
   };
 };
-

@@ -8,7 +8,8 @@ import DEFAULT_SOLUTION_DATA, { flattenSolutionData } from './utils/defaultSolut
  * Extracts the in-app path from a webAppLink for matching against page visit URIs.
  * Examples:
  *   '/oas/#/oem-defect-entry' → '/oem-defect-entry'
- *   '/dashboards/#/d/stellantis-pbs-buffer-area-dashboard' → '/d/stellantis-pbs-buffer-area-dashboard'
+ *   '/dashboards/#/d/stellantis-pbs-buffer-area-dashboard' →
+ *    '/d/stellantis-pbs-buffer-area-dashboard'
  *   'downtime-log' → '/downtime-log'
  *   'oem-hourly-production' → '/oem-hourly-production'
  */

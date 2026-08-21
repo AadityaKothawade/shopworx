@@ -184,11 +184,11 @@ export default {
             current.endMs = snap.ts * 1000;
           }
         } else if (current) {
-          result.push(Object.assign({}, current, { ongoing: false }));
+          result.push({ ...current, ongoing: false });
           current = null;
         }
       });
-      if (current) result.push(Object.assign({}, current, { ongoing: true }));
+      if (current) result.push({ ...current, ongoing: true });
 
       return result.map((inc) => ({
         startLabel: formatTs(inc.startMs),

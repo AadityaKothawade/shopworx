@@ -21,7 +21,8 @@ export default ({
         if (data && data.results) {
           commit('setDashboards', data.results);
           return true;
-        } else if (data && data.errors) {
+        }
+        if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
             type: 'error',
@@ -51,7 +52,8 @@ export default ({
         const { data } = await SiteService.getWebAppById(dashboardId);
         if (data && data.results) {
           return data.results;
-        } else if (data && data.errors) {
+        }
+        if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
             type: 'error',
@@ -87,7 +89,8 @@ export default ({
           });
           await dispatch('getAllDashboards');
           return true;
-        } else if (data && data.errors) {
+        }
+        if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
             type: 'error',
@@ -123,7 +126,8 @@ export default ({
           });
           await dispatch('getAllDashboards');
           return true;
-        } else if (data && data.errors) {
+        }
+        if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
             type: 'error',
@@ -159,7 +163,8 @@ export default ({
           });
           await dispatch('getAllDashboards');
           return true;
-        } else if (data && data.errors) {
+        }
+        if (data && data.errors) {
           commit('helper/setAlert', {
             show: true,
             type: 'error',

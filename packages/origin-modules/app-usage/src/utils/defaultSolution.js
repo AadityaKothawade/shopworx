@@ -14,15 +14,60 @@ const DEFAULT_SOLUTION_DATA = {
           moduleName: 'apps',
           moduleDescription: 'Apps',
           details: [
-            { detailType: 'WEB_APP', webAppName: 'oemDefectEntry', webAppDescription: 'Defect', webAppLink: '/oas/#/oem-defect-entry' },
-            { detailType: 'WEB_APP', webAppName: 'oemAutoConf', webAppDescription: 'auto confirmations', webAppLink: '/oas/#/oem-auto-conf' },
-            { detailType: 'WEB_APP', webAppName: 'oemRepairEntry', webAppDescription: 'Repair', webAppLink: '/oas/#/oem-repair-entry' },
-            { detailType: 'WEB_APP', webAppName: 'oemDigitalRecad', webAppDescription: 'Digital RECAD', webAppLink: '/oas/#/oem-digital-recad' },
-            { detailType: 'WEB_APP', webAppName: 'downtimeLog', webAppDescription: 'Downtime Log', webAppLink: 'downtime-log' },
-            { detailType: 'WEB_APP', webAppName: 'f10PartDetails', webAppDescription: 'F10 Part Details', webAppLink: '/oas/#/f10-part-details' },
-            { detailType: 'WEB_APP', webAppName: 'oemReworkBayManagement', webAppDescription: 'Repair', webAppLink: '/oas/#/oem-rework-bay-management' },
-            { detailType: 'WEB_APP', webAppName: 'rawdata', webAppDescription: 'Data Visualizer', webAppLink: 'rawdata' },
-            { detailType: 'WEB_APP', webAppName: 'vinReportViewer', webAppDescription: 'Vin Report', webAppLink: 'vin-report-viewer' },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemDefectEntry',
+              webAppDescription: 'Defect',
+              webAppLink: '/oas/#/oem-defect-entry',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemAutoConf',
+              webAppDescription: 'auto confirmations',
+              webAppLink: '/oas/#/oem-auto-conf',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemRepairEntry',
+              webAppDescription: 'Repair',
+              webAppLink: '/oas/#/oem-repair-entry',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemDigitalRecad',
+              webAppDescription: 'Digital RECAD',
+              webAppLink: '/oas/#/oem-digital-recad',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'downtimeLog',
+              webAppDescription: 'Downtime Log',
+              webAppLink: 'downtime-log',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'f10PartDetails',
+              webAppDescription: 'F10 Part Details',
+              webAppLink: '/oas/#/f10-part-details',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemReworkBayManagement',
+              webAppDescription: 'Repair',
+              webAppLink: '/oas/#/oem-rework-bay-management',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'rawdata',
+              webAppDescription: 'Data Visualizer',
+              webAppLink: 'rawdata',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'vinReportViewer',
+              webAppDescription: 'Vin Report',
+              webAppLink: 'vin-report-viewer',
+            },
           ],
         },
         {
@@ -30,14 +75,54 @@ const DEFAULT_SOLUTION_DATA = {
           moduleName: 'kpidashboards',
           moduleDescription: 'KPI Dashboards',
           details: [
-            { detailType: 'WEB_APP', webAppName: 'OpeReportDashboard', webAppDescription: 'Home', webAppLink: 'ope-report-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'oemHourlyProduction', webAppDescription: 'Hourly Production', webAppLink: 'oem-hourly-production' },
-            { detailType: 'WEB_APP', webAppName: 'oemCycletimeAnalysis', webAppDescription: 'Cycletime Analysis', webAppLink: 'oem-cycletime-analysis' },
-            { detailType: 'WEB_APP', webAppName: 'oemDrrApp', webAppDescription: 'DRR', webAppLink: 'oem-drr-app' },
-            { detailType: 'WEB_APP', webAppName: 'oemDowntimeDashboard', webAppDescription: 'Downtime Analysis', webAppLink: 'oem-downtime-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'ProcessParameterDashboard', webAppDescription: 'Process Parameter', webAppLink: 'process-parameter-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'oemMaintenanceDashboard', webAppDescription: 'Maintenance Analysis', webAppLink: 'oem-maintenance-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'alarmsDashboard', webAppDescription: 'Alarms Analysis', webAppLink: 'oem-alarms-dashboard' },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'OpeReportDashboard',
+              webAppDescription: 'Home',
+              webAppLink: 'ope-report-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemHourlyProduction',
+              webAppDescription: 'Hourly Production',
+              webAppLink: 'oem-hourly-production',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemCycletimeAnalysis',
+              webAppDescription: 'Cycletime Analysis',
+              webAppLink: 'oem-cycletime-analysis',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemDrrApp',
+              webAppDescription: 'DRR',
+              webAppLink: 'oem-drr-app',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemDowntimeDashboard',
+              webAppDescription: 'Downtime Analysis',
+              webAppLink: 'oem-downtime-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'ProcessParameterDashboard',
+              webAppDescription: 'Process Parameter',
+              webAppLink: 'process-parameter-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemMaintenanceDashboard',
+              webAppDescription: 'Maintenance Analysis',
+              webAppLink: 'oem-maintenance-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'alarmsDashboard',
+              webAppDescription: 'Alarms Analysis',
+              webAppLink: 'oem-alarms-dashboard',
+            },
           ],
         },
         {
@@ -45,10 +130,30 @@ const DEFAULT_SOLUTION_DATA = {
           moduleName: 'qcpdashboards',
           moduleDescription: 'QCP Dashboards',
           details: [
-            { detailType: 'WEB_APP', webAppName: 'oemHourlyProductionQcp', webAppDescription: 'Hourly Production QCP', webAppLink: 'oem-hourly-production-qcp' },
-            { detailType: 'WEB_APP', webAppName: 'oemQcpOpe', webAppDescription: 'QCP OPE', webAppLink: 'oem-qcp-ope' },
-            { detailType: 'WEB_APP', webAppName: 'qcpWipEcom', webAppDescription: 'QCP WIP', webAppLink: 'qcp-wip-ecom' },
-            { detailType: 'WEB_APP', webAppName: 'repairtimeDashboard', webAppDescription: 'Repair Time Analysis', webAppLink: 'oem-repairtime-dashboard' },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemHourlyProductionQcp',
+              webAppDescription: 'Hourly Production QCP',
+              webAppLink: 'oem-hourly-production-qcp',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'oemQcpOpe',
+              webAppDescription: 'QCP OPE',
+              webAppLink: 'oem-qcp-ope',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'qcpWipEcom',
+              webAppDescription: 'QCP WIP',
+              webAppLink: 'qcp-wip-ecom',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'repairtimeDashboard',
+              webAppDescription: 'Repair Time Analysis',
+              webAppLink: 'oem-repairtime-dashboard',
+            },
           ],
         },
         {
@@ -56,18 +161,78 @@ const DEFAULT_SOLUTION_DATA = {
           moduleName: 'dashboards',
           moduleDescription: 'Dashboards',
           details: [
-            { detailType: 'WEB_APP', webAppName: 'stellantisPBSBufferAreaDashboard', webAppDescription: 'PBF Buffer Area', webAppLink: '/dashboards/#/d/stellantis-pbs-buffer-area-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisPbsFlowDashboard', webAppDescription: 'PBS Flow', webAppLink: '/dashboards/#/d/stellantis-pbs-flow-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisCarFlowManagementDashboard', webAppDescription: 'Car Flow', webAppLink: '/dashboards/#/d/stellantis-car-flow-management-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisAndonDashboard', webAppDescription: 'Andon', webAppLink: '/dashboards/#/d/stellantis-andon-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisDashboard', webAppDescription: 'Stellantis Dashboard', webAppLink: '/dashboards/#/d/stellantis-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisHourlyProductionDashboard', webAppDescription: 'Hourly Production Dashboard', webAppLink: '/dashboards/#/d/stellantis-hourly-production-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisHourlyProductionDashboardQcp', webAppDescription: 'Hourly Production Dashboard QCP', webAppLink: '/dashboards/#/d/stellantis-hourly-production-dashboard-qcp' },
-            { detailType: 'WEB_APP', webAppName: 'announcementDashboard', webAppDescription: 'Announcement Dashboard', webAppLink: '/dashboards/#/d/announcement-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisEngineAndTransmissionDashboard', webAppDescription: 'Engine And Transmission', webAppLink: '/dashboards/#/d/stellantis-engine-and-transmission-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'gaProductionDashboard', webAppDescription: 'SMON Dashboard', webAppLink: '/dashboards/#/d/ga-production-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'reworkBayManagementDashboard', webAppDescription: 'Bay Management', webAppLink: '/dashboards/#/d/rework-bay-management-dashboard' },
-            { detailType: 'WEB_APP', webAppName: 'stellantisKpiDashboard', webAppDescription: 'QCP KPI', webAppLink: '/dashboards/#/d/stellantis-kpi-dashboard' },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisPBSBufferAreaDashboard',
+              webAppDescription: 'PBF Buffer Area',
+              webAppLink: '/dashboards/#/d/stellantis-pbs-buffer-area-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisPbsFlowDashboard',
+              webAppDescription: 'PBS Flow',
+              webAppLink: '/dashboards/#/d/stellantis-pbs-flow-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisCarFlowManagementDashboard',
+              webAppDescription: 'Car Flow',
+              webAppLink: '/dashboards/#/d/stellantis-car-flow-management-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisAndonDashboard',
+              webAppDescription: 'Andon',
+              webAppLink: '/dashboards/#/d/stellantis-andon-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisDashboard',
+              webAppDescription: 'Stellantis Dashboard',
+              webAppLink: '/dashboards/#/d/stellantis-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisHourlyProductionDashboard',
+              webAppDescription: 'Hourly Production Dashboard',
+              webAppLink: '/dashboards/#/d/stellantis-hourly-production-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisHourlyProductionDashboardQcp',
+              webAppDescription: 'Hourly Production Dashboard QCP',
+              webAppLink: '/dashboards/#/d/stellantis-hourly-production-dashboard-qcp',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'announcementDashboard',
+              webAppDescription: 'Announcement Dashboard',
+              webAppLink: '/dashboards/#/d/announcement-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisEngineAndTransmissionDashboard',
+              webAppDescription: 'Engine And Transmission',
+              webAppLink: '/dashboards/#/d/stellantis-engine-and-transmission-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'gaProductionDashboard',
+              webAppDescription: 'SMON Dashboard',
+              webAppLink: '/dashboards/#/d/ga-production-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'reworkBayManagementDashboard',
+              webAppDescription: 'Bay Management',
+              webAppLink: '/dashboards/#/d/rework-bay-management-dashboard',
+            },
+            {
+              detailType: 'WEB_APP',
+              webAppName: 'stellantisKpiDashboard',
+              webAppDescription: 'QCP KPI',
+              webAppLink: '/dashboards/#/d/stellantis-kpi-dashboard',
+            },
           ],
         },
         {
@@ -75,11 +240,36 @@ const DEFAULT_SOLUTION_DATA = {
           moduleName: 'reports',
           moduleDescription: 'Reports',
           details: [
-            { detailType: 'REPORTS_CATEGORY', reportsCategoryName: 'performance', reportsCategoryDescription: 'Performance', reportsCategoryLink: 'performance' },
-            { detailType: 'REPORTS_CATEGORY', reportsCategoryName: 'alarms', reportsCategoryDescription: 'Alarms', reportsCategoryLink: 'alarms' },
-            { detailType: 'REPORTS_CATEGORY', reportsCategoryName: 'quality', reportsCategoryDescription: 'Quality', reportsCategoryLink: 'quality' },
-            { detailType: 'REPORTS_CATEGORY', reportsCategoryName: 'downtime', reportsCategoryDescription: 'Downtime', reportsCategoryLink: 'downtime' },
-            { detailType: 'REPORTS_CATEGORY', reportsCategoryName: 'production', reportsCategoryDescription: 'Production', reportsCategoryLink: 'production' },
+            {
+              detailType: 'REPORTS_CATEGORY',
+              reportsCategoryName: 'performance',
+              reportsCategoryDescription: 'Performance',
+              reportsCategoryLink: 'performance',
+            },
+            {
+              detailType: 'REPORTS_CATEGORY',
+              reportsCategoryName: 'alarms',
+              reportsCategoryDescription: 'Alarms',
+              reportsCategoryLink: 'alarms',
+            },
+            {
+              detailType: 'REPORTS_CATEGORY',
+              reportsCategoryName: 'quality',
+              reportsCategoryDescription: 'Quality',
+              reportsCategoryLink: 'quality',
+            },
+            {
+              detailType: 'REPORTS_CATEGORY',
+              reportsCategoryName: 'downtime',
+              reportsCategoryDescription: 'Downtime',
+              reportsCategoryLink: 'downtime',
+            },
+            {
+              detailType: 'REPORTS_CATEGORY',
+              reportsCategoryName: 'production',
+              reportsCategoryDescription: 'Production',
+              reportsCategoryLink: 'production',
+            },
           ],
         },
         {
@@ -136,7 +326,7 @@ export const flattenSolutionData = (data) => {
           : (detail.webAppDescription || detail.webAppName || null);
 
         const webAppLink = detail.detailType === 'REPORTS_CATEGORY'
-          ? null  // report categories have no navigable webAppLink
+          ? null // report categories have no navigable webAppLink
           : (detail.webAppLink || null);
 
         const webAppName = detail.detailType === 'REPORTS_CATEGORY'

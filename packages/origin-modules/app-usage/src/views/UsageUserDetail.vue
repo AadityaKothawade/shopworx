@@ -158,12 +158,13 @@ export default {
     },
     downloadCsv(rows, headers, filename) {
       const headerRow = headers.map((h) => h.text).join(',');
-      const dataRows = rows.map((row) =>
-        headers.map((h) => {
+      const dataRows = rows.map((row) => {
+        const cells = headers.map((h) => {
           const val = row[h.value] ?? '';
           return `"${String(val).replace(/"/g, '""')}"`;
-        }).join(',')
-      );
+        });
+        return cells.join(',');
+      });
       const csv = [headerRow, ...dataRows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -177,14 +178,14 @@ export default {
       this.downloadCsv(
         this.formattedPageViews,
         this.pageVisitHeaders,
-        `page-visits-${this.displayUserName}.csv`
+        `page-visits-${this.displayUserName}.csv`,
       );
     },
     downloadActivityCsv() {
       this.downloadCsv(
         this.userRecords,
         this.headers,
-        `activity-${this.displayUserName}.csv`
+        `activity-${this.displayUserName}.csv`,
       );
     },
     resolvePageInfo(uri, routeName) {
