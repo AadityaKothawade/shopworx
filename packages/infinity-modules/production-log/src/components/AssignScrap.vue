@@ -20,7 +20,7 @@
     <v-card>
       <v-card-title primary-title>
         {{ $t('production.scrapTitle') }} - {{ production.shift }} |
-        {{ production.displayName || production.machinename }} |
+        {{ machineLabel }} |
         {{ production.partname }}
         <v-spacer></v-spacer>
         <v-btn
@@ -198,11 +198,33 @@ export default {
   },
   computed: {
     ...mapState('productionLog', [
+      'assetId',
       'scrapReasons',
       'machines',
       'productionList',
     ]),
     ...mapGetters('productionLog', ['getShiftStart']),
+    isClosureAsset() {
+      return this.assetId === 19;
+    },
+    machineLabel() {
+      return this.isClosureAsset
+        ? (this.production.linename || this.production.displayName || this.production.machinename)
+        : (this.production.displayName || this.production.machinename);
+    },
+    activeMachine() {
+      if (!this.isClosureAsset) {
+        return this.production.machinename;
+      }
+      const lineName = this.production.linename || this.production.displayName;
+      const rejectionMachine = this.machines.find((mac) => (
+        mac.linename === lineName && mac.isrejection === true
+      ));
+      return rejectionMachine ? rejectionMachine.machinename : this.production.machinename;
+    },
+    activeMachineRecord() {
+      return this.machines.find((mac) => mac.machinename === this.activeMachine) || null;
+    },
     validateScrapWeigth() {
       if (this.partInfo) {
         const netWeight = this.partInfo.netweight / 1000;
@@ -231,10 +253,12 @@ export default {
     ...mapMutations('helper', ['setAlert']),
     async getScrap() {
       this.loading = true;
+      const machineName = this.activeMachine;
       this.scraps = await this.fetchScrap({
         shift: this.production.shift,
         part: this.production.partname,
         planId: this.production.planid,
+        machineName,
       });
       this.partInfo = await this.fetchPartInfo({
         partname: this.production.partname,
@@ -244,15 +268,15 @@ export default {
     async addNewScrap() {
       this.saving = true;
       const { weight, reason, remark } = this.newScrap;
-      const { assetid, linename } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
+      const { assetid, linename } = machine || {};
       const payload = {
         assetid,
-        linename,
+        linename: linename || this.production.linename || this.production.displayName,
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: this.activeMachine,
         scrapweight: parseFloat(weight, 10),
         remark,
         ...reason,
@@ -270,7 +294,11 @@ export default {
           { ...payload, _id: id, modifiedtimestamp: this.$t('production.now') },
           ...this.scraps,
         ];
-        this.updateShiftStats(weight);
+        if (this.isClosureAsset) {
+          await this.reFetchProductionList();
+        } else {
+          this.updateShiftStats(weight);
+        }
         this.$nextTick(() => {
           this.$refs.form.reset();
         });
@@ -279,9 +307,14 @@ export default {
     },
     updateShiftStats(scrapWeight) {
       const shiftProduction = [...this.productionList];
+      const lineName = this.production.linename || this.production.displayName;
       const index = shiftProduction.findIndex((prod) => (
         prod.shift === this.production.shift
-        && prod.machinename === this.production.machinename
+        && (
+          this.isClosureAsset
+            ? prod.linename === lineName
+            : prod.machinename === this.production.machinename
+        )
         && prod.partname === this.production.partname
         && prod.planid === this.production.planid
       ));
@@ -298,6 +331,14 @@ export default {
       const { id } = item;
       let { payload } = item;
       const reason = this.scrapReasons.find((r) => r.reasonname === payload.reasonname);
+      const machine = this.activeMachineRecord;
+      payload = {
+        ...payload,
+        assetid: machine ? machine.assetid : payload.assetid,
+        linename: machine ? machine.linename : (this.production.linename
+          || this.production.displayName),
+        machinename: this.activeMachine,
+      };
       payload = { ...payload, reason };
       const updated = await this.updateRecordById({
         elementName: 'scrap',

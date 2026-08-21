@@ -21,7 +21,7 @@
       <v-card-title primary-title>
         <span>
           {{ $t('production.rejectionTitle') }}
-          - {{ production.shift }} | {{ production.displayName || production.machinename }} |
+          - {{ production.shift }} | {{ machineLabel }} |
           {{ production.partname }}
         </span>
         <v-spacer></v-spacer>
@@ -641,12 +641,34 @@ export default {
   },
   computed: {
     ...mapState('productionLog', [
+      'assetId',
       'rejectionReasons',
       'machines',
       'productionList',
     ]),
     ...mapGetters('productionLog', ['getHourStart']),
     ...mapGetters('user', ['fullName']),
+    isClosureAsset() {
+      return this.assetId === 19;
+    },
+    machineLabel() {
+      return this.isClosureAsset
+        ? (this.production.linename || this.production.displayName || this.production.machinename)
+        : (this.production.displayName || this.production.machinename);
+    },
+    activeMachine() {
+      if (!this.isClosureAsset) {
+        return this.production.machinename;
+      }
+      const lineName = this.production.linename || this.production.displayName;
+      const rejectionMachine = this.machines.find((mac) => (
+        mac.linename === lineName && mac.isrejection === true
+      ));
+      return rejectionMachine ? rejectionMachine.machinename : this.production.machinename;
+    },
+    activeMachineRecord() {
+      return this.machines.find((mac) => mac.machinename === this.activeMachine) || null;
+    },
     productionShiftwise() {
       const result = this.groupRejectionDataForPlan(this.hourlyData);
       return result;
@@ -687,7 +709,7 @@ export default {
         part: this.production.partname,
         shift: this.production.shift,
         planId: this.production.planid,
-        machineName: this.production.machinename,
+        machineName: this.activeMachine,
       });
       const assetType = await this.fetchAssets();
       this.assetType = assetType;
@@ -705,15 +727,15 @@ export default {
       } else {
         newqty = qty;
       }
-      const { assetid, linename } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
+      const { assetid, linename } = machine || {};
       const payload = {
         assetid,
-        linename,
+        linename: linename || this.production.linename || this.production.displayName,
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: this.activeMachine,
         quantity: parseInt(newqty, 10),
         remark: this.newWeightRemark,
         rejectionWeight: parseInt(this.newRejectionWeight, 10),
@@ -725,7 +747,11 @@ export default {
       const id = await this.addRejection(payload);
       if (id) {
         this.updateHourlyStats(payload, newqty, data, id);
-        this.updateShiftStats(newqty);
+        if (this.isClosureAsset) {
+          await this.reFetchProductionList();
+        } else {
+          this.updateShiftStats(newqty);
+        }
         this.$nextTick(() => {
           this.$refs.form.forEach((f) => {
             f.reset();
@@ -760,9 +786,14 @@ export default {
     },
     updateShiftStats(rejectedQty) {
       const shiftProduction = [...this.productionList];
+      const lineName = this.production.linename || this.production.displayName;
       const index = shiftProduction.findIndex((prod) => (
         prod.shift === this.production.shift
-        && prod.machinename === this.production.machinename
+        && (
+          this.isClosureAsset
+            ? prod.linename === lineName
+            : prod.machinename === this.production.machinename
+        )
         && prod.partname === this.production.partname
         && prod.planid === this.production.planid
       ));
@@ -783,9 +814,15 @@ export default {
       const { id, hour } = item;
       let { payload } = item;
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      const { assetid } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
-      payload = { ...payload, reason, assetid };
+      const machine = this.activeMachineRecord;
+      payload = {
+        ...payload,
+        reason,
+        assetid: machine ? machine.assetid : payload.assetid,
+        linename: machine ? machine.linename : (this.production.linename
+          || this.production.displayName),
+        machinename: this.activeMachine,
+      };
       if (this.assetType === 'kgs') {
         const findhourIndex = this.hourlyData.findIndex((d) => d.hour === hour);
         const newqtyinkgs = this.hourlyData[findhourIndex].netweight / 1000;
@@ -846,8 +883,7 @@ export default {
         ? groupedRejection.rejectionDetails || []
         : [];
       const reason = this.rejectionReasons.find((r) => r.reasonname === payload.reasonname);
-      const machine = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
 
       if (!groupedRejection || !rejectionDetails.length || !reason || !machine) {
         this.updated = false;
@@ -942,7 +978,7 @@ export default {
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: machine.machinename,
         quantity: this.getHourlyRejectionQty(hour, qty),
         remark: payload.remark,
         rejectionWeight: weight,

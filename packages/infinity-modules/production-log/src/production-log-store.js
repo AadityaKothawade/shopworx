@@ -2,6 +2,57 @@ import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
 
 const CLOSURE_ASSET_ID = 19;
+const CLOSURE_STAGE_ORDER = ['In', 'Mid', 'Out', 'Final'];
+
+const getClosureMachineField = (machine = {}) => (
+  machine.positionname || machine.machinepositionname || machine.stage || machine.machinename
+);
+
+const getClosureMachineOrder = (stageName) => {
+  const order = CLOSURE_STAGE_ORDER.findIndex((stage) => stage === stageName);
+  return order === -1 ? CLOSURE_STAGE_ORDER.length : order;
+};
+
+const getMachineLineMap = (machines = []) => machines.reduce((acc, machine) => {
+  if (machine && machine.machinename) {
+    acc[machine.machinename] = machine.linename || '';
+  }
+  return acc;
+}, {});
+
+const getClosureLineMachines = (machines = [], lineName) => machines
+  .filter((machine) => machine.linename === lineName);
+
+const getSelectedLine = (filters, fieldName) => {
+  const filter = filters && filters[fieldName];
+  return filter ? filter.value : 'All';
+};
+
+const normalizeProductionRecords = (production = [], machines = []) => {
+  const machineLineMap = getMachineLineMap(machines);
+  const machineStageMap = machines.reduce((acc, machine) => {
+    if (machine && machine.machinename) {
+      acc[machine.machinename] = getClosureMachineField(machine);
+    }
+    return acc;
+  }, {});
+
+  return production.map((record) => ({
+    ...record,
+    linename: record.linename || machineLineMap[record.machinename] || record.machinename,
+    stageLabel: machineStageMap[record.machinename]
+      || record.positionname
+      || record.machinepositionname
+      || record.stage
+      || record.machinename,
+    stageOrder: getClosureMachineOrder(
+      machineStageMap[record.machinename]
+        || record.positionname
+        || record.machinepositionname
+        || record.stage,
+    ),
+  }));
+};
 
 export default ({
   namespaced: true,
@@ -294,9 +345,7 @@ export default ({
         { root: true },
       );
       if (records && records.length) {
-        if (assetId === CLOSURE_ASSET_ID) {
-          records = records.filter((rec) => rec.isrejection === true);
-        } else if (assetKey && assetKey === 'linename') {
+        if (assetId !== CLOSURE_ASSET_ID && assetKey && assetKey === 'linename') {
           records = records.filter((rec) => rec.linename === selectedAsset
             && rec.isrejection === true);
         } else if (assetKey && assetKey === 'machinename') {
@@ -430,6 +479,8 @@ export default ({
       const { activeSite } = rootState.user;
       const { assetKey } = rootState.helper;
       const { assetId } = rootState.productionLog;
+      const machineFilterField = assetId === CLOSURE_ASSET_ID ? 'linename' : 'machinename';
+      const selectedAsset = getSelectedLine(filters, machineFilterField);
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       commit('setLoading', true);
       commit('setProductionList', []);
@@ -447,11 +498,13 @@ export default ({
       );
       if (data) {
         let { production } = JSON.parse(data);
+        production = normalizeProductionRecords(production, state.machines);
         if (assetId === CLOSURE_ASSET_ID) {
-          const rejectionMachineNames = [...new Set(state.machines
-            .filter((machine) => machine.isrejection === true)
-            .map((machine) => machine.machinename))];
-          production = production.filter((rec) => rejectionMachineNames.includes(rec.machinename));
+          if (selectedAsset && selectedAsset !== 'All') {
+            const lineMachines = getClosureLineMachines(state.machines, selectedAsset);
+            const allowedMachineNames = lineMachines.map((machine) => machine.machinename);
+            production = production.filter((rec) => allowedMachineNames.includes(rec.machinename));
+          }
         } else if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
           let { machines } = state;
           machines = machines.map((mac) => mac.machinename);
@@ -480,6 +533,8 @@ export default ({
       const { activeSite } = rootState.user;
       const { assetKey } = rootState.helper;
       const { assetId } = rootState.productionLog;
+      const machineFilterField = assetId === CLOSURE_ASSET_ID ? 'linename' : 'machinename';
+      const selectedAsset = getSelectedLine(filters, machineFilterField);
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
       const data = await dispatch(
         'report/executeReport',
@@ -494,11 +549,13 @@ export default ({
       );
       if (data) {
         let { production } = JSON.parse(data);
+        production = normalizeProductionRecords(production, state.machines);
         if (assetId === CLOSURE_ASSET_ID) {
-          const rejectionMachineNames = [...new Set(state.machines
-            .filter((machine) => machine.isrejection === true)
-            .map((machine) => machine.machinename))];
-          production = production.filter((rec) => rejectionMachineNames.includes(rec.machinename));
+          if (selectedAsset && selectedAsset !== 'All') {
+            const lineMachines = getClosureLineMachines(state.machines, selectedAsset);
+            const allowedMachineNames = lineMachines.map((machine) => machine.machinename);
+            production = production.filter((rec) => allowedMachineNames.includes(rec.machinename));
+          }
         } else if (assetKey && (assetKey === 'linename' || assetKey === 'machinename')) {
           let { machines } = state;
           machines = machines.map((mac) => mac.machinename);
@@ -600,14 +657,22 @@ export default ({
       return records;
     },
 
-    fetchScrap: async ({ rootGetters, dispatch }, { planId, part, shift }) => {
+    fetchScrap: async ({ rootGetters, dispatch }, {
+      planId,
+      part,
+      shift,
+      machineName,
+    }) => {
       const filters = rootGetters['webApp/filters'];
       const date = parseInt(filters.date.value.replace(/-/g, ''), 10);
+      const machineQuery = machineName
+        ? `%26%26machinename=="${encodeURIComponent(machineName)}"`
+        : '';
       const records = await dispatch(
         'element/getRecords',
         {
           elementName: 'scrap',
-          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26date==${date}%26%26shiftName=="${shift}"`,
+          query: `?query=planid=="${planId}"%26%26partname=="${encodeURIComponent(part)}"%26%26date==${date}%26%26shiftName=="${shift}"${machineQuery}`,
         },
         { root: true },
       );
@@ -807,12 +872,7 @@ export default ({
 
     production: ({ productionList, machines }, getters, rootState, rootGetters) => {
       const { assetId } = rootState.productionLog;
-      const machineLineMap = (machines || []).reduce((acc, machine) => {
-        if (machine && machine.machinename) {
-          acc[machine.machinename] = machine.linename || machine.machinename;
-        }
-        return acc;
-      }, {});
+      const machineLineMap = getMachineLineMap(machines);
       let production = null;
       if (productionList && productionList.length) {
         production = rootGetters['webApp/filteredRecords'](productionList);
@@ -853,6 +913,17 @@ export default ({
             ...result[shift][groupKey].production,
             currentValue,
           ];
+          if (isClosure) {
+            result[shift][groupKey].production = result[shift][groupKey].production
+              .sort((a, b) => {
+                const aOrder = a.stageOrder ?? CLOSURE_STAGE_ORDER.length;
+                const bOrder = b.stageOrder ?? CLOSURE_STAGE_ORDER.length;
+                if (aOrder !== bOrder) {
+                  return aOrder - bOrder;
+                }
+                return String(a.machinename || '').localeCompare(String(b.machinename || ''));
+              });
+          }
           return result;
         }, {});
       }
