@@ -646,11 +646,8 @@ export default {
       'machines',
       'productionList',
     ]),
-    ...mapGetters('productionLog', ['getHourStart']),
+    ...mapGetters('productionLog', ['getHourStart', 'isClosureAsset']),
     ...mapGetters('user', ['fullName']),
-    isClosureAsset() {
-      return this.assetId === 19;
-    },
     machineLabel() {
       return this.isClosureAsset
         ? (this.production.linename || this.production.displayName || this.production.machinename)

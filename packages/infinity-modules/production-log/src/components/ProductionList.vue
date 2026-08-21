@@ -247,10 +247,7 @@ export default {
       'machines',
     ]),
     ...mapState('webApp', ['appSchema', 'activeAppId']),
-    ...mapGetters('productionLog', ['production']),
-    isClosureAsset() {
-      return this.assetId === 19;
-    },
+    ...mapGetters('productionLog', ['production', 'isClosureAsset']),
     productionHeaders() {
       let headers = [];
 
@@ -446,7 +443,6 @@ export default {
       return summary;
     },
     getStageSummaries(production = []) {
-      const stageOrder = ['In', 'Mid', 'Out', 'Final'];
       const summaries = production.reduce((acc, item) => {
         const rawStageLabel = item.stageLabel
           || item.stage
@@ -472,11 +468,10 @@ export default {
         return acc;
       }, []);
       return summaries.sort((a, b) => {
-        const aOrder = stageOrder.indexOf(a.stageLabel);
-        const bOrder = stageOrder.indexOf(b.stageLabel);
+        const aOrder = Number.isFinite(a.stageOrder) ? a.stageOrder : Number.MAX_SAFE_INTEGER;
+        const bOrder = Number.isFinite(b.stageOrder) ? b.stageOrder : Number.MAX_SAFE_INTEGER;
         if (aOrder !== bOrder) {
-          return (aOrder === -1 ? stageOrder.length : aOrder)
-            - (bOrder === -1 ? stageOrder.length : bOrder);
+          return aOrder - bOrder;
         }
         return String(a.stageLabel || '').localeCompare(String(b.stageLabel || ''));
       });

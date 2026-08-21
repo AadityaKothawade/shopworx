@@ -203,10 +203,7 @@ export default {
       'machines',
       'productionList',
     ]),
-    ...mapGetters('productionLog', ['getShiftStart']),
-    isClosureAsset() {
-      return this.assetId === 19;
-    },
+    ...mapGetters('productionLog', ['getShiftStart', 'isClosureAsset']),
     machineLabel() {
       return this.isClosureAsset
         ? (this.production.linename || this.production.displayName || this.production.machinename)
