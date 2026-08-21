@@ -189,7 +189,6 @@ export default {
       if (!this.isLineDashboard) {
         return this.machineData || [];
       }
-      console.log('productWidet', this.machineData);
       return (this.machineData || []).filter((machine) => machine.linename === this.machineName);
     },
     productionMachine() {

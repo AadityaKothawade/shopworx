@@ -19,17 +19,17 @@ export const getSelectedLineMachines = (machines = [], state = {}) => {
   const lineMachines = machines.filter((machine) => (
     machine.linename === selectedLine
   ));
-  console.log('selected machines Arrray');
-  console.table((lineMachines.length ? lineMachines : [machines[0]]).map((machine) => ({
-    machinename: machine.machinename,
-    linename: machine.linename,
-    sequence: machine.sequence,
-    isproduction: machine.isproduction,
-    isdowntime: machine.isdowntime,
-    isrejection: machine.isrejection,
-    machinestatus: machine.machinestatus,
-    productionCount: machine.production?.length || 0,
-  })));
+  // console.log('selected machines Arrray');
+  // console.table((lineMachines.length ? lineMachines : [machines[0]]).map((machine) => ({
+  //   machinename: machine.machinename,
+  //   linename: machine.linename,
+  //   sequence: machine.sequence,
+  //   isproduction: machine.isproduction,
+  //   isdowntime: machine.isdowntime,
+  //   isrejection: machine.isrejection,
+  //   machinestatus: machine.machinestatus,
+  //   productionCount: machine.production?.length || 0,
+  // })));
   return lineMachines.length ? lineMachines : [machines[0]];
 };
 

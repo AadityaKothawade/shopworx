@@ -30,31 +30,12 @@ export const getTotalResinWeight = (actualQuantity, netWeight, resinSource = nul
 
   if (anetWeightSum !== null && cycleCount && quantity !== null) {
     const resin = Math.round((((anetWeightSum / cycleCount) * quantity) / 1000));
-    console.log('resinweight from asm formula', {
-      anetwt_sum: anetWeightSum,
-      sctm_count: cycleCount,
-      qty: quantity,
-      resin,
-    });
     return resin;
   }
 
   if (!actualQuantity || !netWeight) {
-    console.log('resinweight skipped', {
-      actualQuantity,
-      netWeight,
-      anetwt_sum: resinSource?.anetwt_sum,
-      sctm_count: resinSource?.sctm_count,
-      qty: resinSource?.qty,
-    });
     return '-';
   }
-  const resin = Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
-  console.log('resinweight from netweight formula', {
-    actualQuantity,
-    netWeight,
-    resin,
-  });
   return Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
 };
 

@@ -276,19 +276,11 @@ export const getInProgressPlan = async ({
 }) => {
   const queryMachineName = isLineDashboard ? lineName : machineName;
 
-  console.log('getInProgressPlan inputs', {
-    machineName,
-    lineName,
-    queryMachineName,
-    planid,
-    isLineDashboard,
-  });
-
   if (!queryMachineName || !planid) {
-    console.log('getInProgressPlan skipped', {
-      queryMachineName,
-      planid,
-    });
+    // console.log('getInProgressPlan skipped', {
+    //   queryMachineName,
+    //   planid,
+    // });
     return [];
   }
 
@@ -297,8 +289,6 @@ export const getInProgressPlan = async ({
   const machineQueryKey = isLineDashboard ? 'linename' : 'machinename';
 
   const query = `?query=planid==%22${encodedPlanId}%22%26%26${machineQueryKey}==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
-
-  console.log('getInProgressPlan query', query);
 
   const records = await getPlanningRecords(dispatch, query);
   const rawRecords = Array.isArray(records) ? records : records?.results || [];

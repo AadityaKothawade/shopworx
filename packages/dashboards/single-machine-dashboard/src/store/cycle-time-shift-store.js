@@ -118,22 +118,22 @@ export default {
         || cycleMachine.planid
         || cycleProduction?.planid;
 
-      console.log('cycleTime request inputs', {
-        cycleMachineName,
-        cycleMachine,
-        cycleMachineKeys: Object.keys(cycleMachine || {}),
-        cycleMachineProduction: cycleMachine.production,
-        cycleProduction,
-        planid,
-        inProgressData: dashboardState.inProgressData,
-        productionstatus,
-        productionstatusKeys: Object.keys(productionstatus || {}),
-        currentShift: dashboardState.currentShift,
-        shiftStartTimestamp: rootGetters['singleMachineDashboard/shiftStartTimestamp'],
-      });
+      // console.log('cycleTime request inputs', {
+      //   cycleMachineName,
+      //   cycleMachine,
+      //   cycleMachineKeys: Object.keys(cycleMachine || {}),
+      //   cycleMachineProduction: cycleMachine.production,
+      //   cycleProduction,
+      //   planid,
+      //   inProgressData: dashboardState.inProgressData,
+      //   productionstatus,
+      //   productionstatusKeys: Object.keys(productionstatus || {}),
+      //   currentShift: dashboardState.currentShift,
+      //   shiftStartTimestamp: rootGetters['singleMachineDashboard/shiftStartTimestamp'],
+      // });
 
       if (!planid) {
-        console.log('cycleTime request skipped: missing planid');
+        // console.log('cycleTime request skipped: missing planid');
         commit('SET_CYCLETIME_DATA_ARRAY', []);
         return false;
       }
@@ -154,14 +154,6 @@ export default {
 
       while (hasMoreRecords) {
         const queryParam = `?query=machinename==%22${cycleMachineName}%22%26%26planid==%22${planid}%22${purgeQuery}%26%26date==${date}%26%26shiftName==%22${dashboardState.currentShift}%22&sortquery=createdTimestamp==1&pagenumber=${pageNumber}&pagesize=${pageSize}`;
-
-        console.log('cycleTime request', {
-          elementName: 'cycletime',
-          pageNumber,
-          pageSize,
-          queryParam,
-          tags,
-        });
 
         // Fetch pages in order so the final chart data stays sorted by createdTimestamp.
         // eslint-disable-next-line no-await-in-loop
@@ -196,7 +188,6 @@ export default {
         recordsToSample,
         sampleConfig,
       ));
-      console.log('cycletime', cycleTimeRecords);
       return true;
     },
   },

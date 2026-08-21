@@ -515,15 +515,6 @@ const getAsmTimeTarget = (data, currentProduction, isShiftEvent) => {
 
 const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, options = {}) => {
   const eventType = data.type;
-  console.log('asm production event resin inputs', {
-    type: data.type,
-    machinename: data.machinename,
-    planid: data.planid,
-    anetwt_sum: data.anetwt_sum,
-    sctm_count: data.sctm_count,
-    qty: data.qty,
-    snetwt: data.snetwt,
-  });
   const currentMachineProduction = getShopfloorProduction(currentMachine);
   const currentShiftActual = toNumberOrZero(currentMachineProduction.produced);
   const currentPlanActual = toNumberOrZero(currentProduction.planWiseActual);
@@ -546,7 +537,6 @@ const getUpdatedProductionFromAsm = (data, currentProduction, currentMachine, op
   const eta = currentProduction.eta ?? 0;
   const remainingDuration = data.remainingDuration ?? currentProduction.remainingDuration ?? null;
   const netWeight = data.snetwt || 0;
-  console.log('netWeight', netWeight);
   const resinweight = eventType === 'shift'
     ? getTotalResinWeight(actualquantity, netWeight, data)
     : currentProduction.resinweight;
@@ -814,12 +804,6 @@ export default {
         ),
         state,
       );
-      console.log('asm production status resinweight', {
-        eventType,
-        updatedProduction: updatedProduction.resinweight,
-        mappedProduction: mappedMachine.production.resinweight,
-        nextProductionStatus: nextProductionStatus.resinweight,
-      });
       const productionEfficiency = mappedMachine.summary.efficiency;
       if (eventType === 'shift') {
         if (shouldUpdateStatus) {
@@ -1000,9 +984,9 @@ export default {
       }
       const isLineDashboard = Boolean(records[0].linename);
       if (isLineDashboard) {
-        console.log(' we got linename !!');
+        console.log(' we have linename key in machine element !!');
       } else {
-        console.log('don\'t have linename !!!');
+        console.log('don\'t have linename key in machine element !!!');
       }
       const config = isLineDashboard ? lineDashboardConfig : machineDashboardConfig;
       commit('SET_MACHINE_MASTER_DATA', records);
@@ -1195,22 +1179,22 @@ export default {
         state.machineStatus,
       ));
 
-      console.log('GET_MACHINE_DATA');
-      console.table(
-        machinesWithStatus
-          .filter((m) => m.linename === state.machineName)
-          .map((m) => ({
-            machinename: m.machinename,
-            linename: m.linename,
-            isproduction: m.isproduction,
-            isdowntime: m.isdowntime,
-            isrejection: m.isrejection,
-            sequence: m.sequence,
-            productionCount: m.production?.length || 0,
-            planid: m.production?.[0]?.planid,
-            partname: m.production?.[0]?.partname,
-          })),
-      );
+      // console.log('GET_MACHINE_DATA');
+      // console.table(
+      //   machinesWithStatus
+      //     .filter((m) => m.linename === state.machineName)
+      //     .map((m) => ({
+      //       machinename: m.machinename,
+      //       linename: m.linename,
+      //       isproduction: m.isproduction,
+      //       isdowntime: m.isdowntime,
+      //       isrejection: m.isrejection,
+      //       sequence: m.sequence,
+      //       productionCount: m.production?.length || 0,
+      //       planid: m.production?.[0]?.planid,
+      //       partname: m.production?.[0]?.partname,
+      //     })),
+      // );
 
       commit('SET_MACHINES', machinesWithStatus);
       commit('SET_MACHINE_MASTER_DATA', machinesWithStatus);
@@ -1220,10 +1204,6 @@ export default {
         productionMachine,
         rejectionMachine,
       } = getSelectedDashboardMachines(machinesWithStatus, state);
-      console.log('statusMachine', statusMachine.machinename, statusMachine.machinename, statusMachine.machinestatus);
-      console.log('productionMachine', productionMachine);
-      console.log('productionMachine.production', productionMachine?.production);
-      console.log('productionMachine.production[0]', productionMachine.machinename, productionMachine?.production?.[0]);
       const selectedMachine = state.isLineDashboard ? statusMachine : productionMachine;
 
       const selectedMachineName = state.isLineDashboard
@@ -1342,16 +1322,7 @@ export default {
       let planid = inProgressPlan?.planid;
       let planRecord = null;
 
-      console.log('GET_INPROGRESS_PLAN_DATA inputs', {
-        machineName,
-        lineName: state.machineName,
-        planid,
-        isLineDashboard: state.isLineDashboard,
-        inProgressPlan,
-      });
-
       if (!planid && machineName) {
-        console.log('GET_INPROGRESS_PLAN_DATA fetching planning window');
         const shiftStart = rootGetters['singleMachineDashboard/businessDayStartTimestamp']
           || rootGetters['singleMachineDashboard/shiftStartTimestamp'];
         const shiftEnd = shiftStart ? shiftStart + 86400000 : null;
@@ -1438,7 +1409,6 @@ export default {
       );
       const currentProductionStatus = getProductionStatus(state);
       const netWeight = getPlanningNetWeight(currentProductionStatus);
-      console.log('netWeight', netWeight);
       const actualQuantity = currentProductionStatus?.actualquantity || 0;
       const planWiseActual = planSummary?.actualquantity || 0;
       const isCurrentAsmStatus = isAsmProductionStatusCurrent(state);
