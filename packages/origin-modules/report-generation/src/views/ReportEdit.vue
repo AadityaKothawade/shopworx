@@ -325,10 +325,17 @@ export default {
 
 <style scoped>
 .report-edit {
+  min-height: 100%;
+}
+.theme--light .report-edit {
   background: linear-gradient(
     135deg, #f5f7fa 0%, #e8edf5 100%
   );
-  min-height: 100%;
+}
+.theme--dark .report-edit {
+  background: linear-gradient(
+    135deg, #1e1e1e 0%, #2d2d2d 100%
+  );
 }
 .action-btn {
   text-transform: none;

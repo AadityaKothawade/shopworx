@@ -112,9 +112,14 @@ export default {
 </script>
 
 <style scoped>
-.tips-card {
+.theme--light .tips-card {
   background: linear-gradient(
     135deg, #fffde7 0%, #fff8e1 100%
+  );
+}
+.theme--dark .tips-card {
+  background: linear-gradient(
+    135deg, #3e2723 0%, #4e342e 100%
   );
 }
 .ex-chip { cursor: pointer; }

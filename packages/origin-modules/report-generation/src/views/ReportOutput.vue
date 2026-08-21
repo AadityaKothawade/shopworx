@@ -438,10 +438,17 @@ export default {
 
 <style scoped>
 .report-output {
+  min-height: 100%;
+}
+.theme--light .report-output {
   background: linear-gradient(
     135deg, #f5f7fa 0%, #e8edf5 100%
   );
-  min-height: 100%;
+}
+.theme--dark .report-output {
+  background: linear-gradient(
+    135deg, #1e1e1e 0%, #2d2d2d 100%
+  );
 }
 .result-json {
   background: #1e1e2e;
@@ -469,8 +476,16 @@ export default {
   max-height: 500px;
   overflow: auto;
 }
-.result-table th {
+.theme--light .result-table th {
   background: #f5f5f5 !important;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.theme--dark .result-table th {
+  background: #333333 !important;
   position: sticky;
   top: 0;
   z-index: 1;

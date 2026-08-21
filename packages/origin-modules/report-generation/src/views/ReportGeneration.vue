@@ -138,10 +138,17 @@ export default {
 
 <style scoped>
 .report-generation {
+  min-height: 100%;
+}
+.theme--light .report-generation {
   background: linear-gradient(
     135deg, #f5f7fa 0%, #e8edf5 100%
   );
-  min-height: 100%;
+}
+.theme--dark .report-generation {
+  background: linear-gradient(
+    135deg, #1e1e1e 0%, #2d2d2d 100%
+  );
 }
 .ai-header-icon {
   width: 24px;

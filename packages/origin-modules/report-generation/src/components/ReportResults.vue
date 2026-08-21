@@ -257,7 +257,7 @@
     <v-card class="elevation-2 rounded-lg overflow-hidden">
       <v-tabs
         v-model="activeTab"
-        background-color="grey lighten-4"
+        :background-color="$vuetify.theme.dark ? '' : 'grey lighten-4'"
         color="primary"
         grow
       >
