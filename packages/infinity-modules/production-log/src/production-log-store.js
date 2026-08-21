@@ -39,6 +39,29 @@ const getSelectedLine = (filters, fieldName) => {
   return filter ? filter.value : 'All';
 };
 
+const getDefaultState = () => ({
+  masterData: [],
+  masterElements: [],
+  drawer: false,
+  unavailableDataElements: [],
+  unavailableElements: [],
+  dataOnboarded: false,
+  elementOnboarded: false,
+  machines: [],
+  shifts: [],
+  productionList: [],
+  loading: false,
+  error: false,
+  productionCount: 0,
+  operators: [],
+  rejectionReasons: [],
+  reworkReasons: [],
+  scrapReasons: [],
+  lastRefreshedAt: null,
+  assetId: 0,
+  closureAsset: null,
+});
+
 const normalizeProductionRecords = (production = [], machines = []) => {
   const machineLineMap = getMachineLineMap(machines);
   const machineSequenceMap = getClosureMachineSequenceMap(machines);
@@ -63,29 +86,11 @@ const normalizeProductionRecords = (production = [], machines = []) => {
 
 export default ({
   namespaced: true,
-  state: {
-    masterData: [],
-    masterElements: [],
-    drawer: false,
-    unavailableDataElements: [],
-    unavailableElements: [],
-    dataOnboarded: false,
-    elementOnboarded: false,
-    machines: [],
-    shifts: [],
-    productionList: [],
-    loading: false,
-    error: false,
-    productionCount: 0,
-    operators: [],
-    rejectionReasons: [],
-    reworkReasons: [],
-    scrapReasons: [],
-    lastRefreshedAt: null,
-    assetId: 0,
-    closureAsset: null,
-  },
+  state: getDefaultState(),
   mutations: {
+    resetState: (state) => {
+      Object.assign(state, getDefaultState());
+    },
     setMasterData: set('masterData'),
     setMasterElements: set('masterElements'),
     setDrawer: set('drawer'),
