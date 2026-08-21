@@ -336,12 +336,10 @@ export default {
     },
     async deleteRework(item) {
       const confirmDialog = this.$root && this.$root.$confirm;
-      const confirmed = confirmDialog
-        ? await confirmDialog.open(
-          'Delete rework',
-          'Are you sure you want to delete this rework entry?',
-        )
-        : window.confirm('Delete this rework entry?');
+      const confirmed = await confirmDialog.open(
+        'Delete rework',
+        'Are you sure you want to delete this rework entry?',
+      );
       if (!confirmed) {
         return;
       }

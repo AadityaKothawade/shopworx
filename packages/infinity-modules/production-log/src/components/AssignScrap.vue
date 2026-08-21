@@ -378,12 +378,10 @@ export default {
     },
     async deleteScrap(item) {
       const confirmDialog = this.$root && this.$root.$confirm;
-      const confirmed = confirmDialog
-        ? await confirmDialog.open(
-          'Delete scrap',
-          'Are you sure you want to delete this scrap entry?',
-        )
-        : window.confirm('Delete this scrap entry?');
+      const confirmed = await confirmDialog.open(
+        'Delete scrap',
+        'Are you sure you want to delete this scrap entry?',
+      );
       if (!confirmed) {
         return;
       }

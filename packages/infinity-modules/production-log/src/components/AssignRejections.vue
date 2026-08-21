@@ -889,12 +889,10 @@ export default {
     },
     async deleteRejection(item) {
       const confirmDialog = this.$root && this.$root.$confirm;
-      const confirmed = confirmDialog
-        ? await confirmDialog.open(
-          'Delete rejection',
-          'Are you sure you want to delete this rejection entry?',
-        )
-        : window.confirm('Delete this rejection entry?');
+      const confirmed = await confirmDialog.open(
+        'Delete rejection',
+        'Are you sure you want to delete this rejection entry?',
+      );
       if (!confirmed) {
         return;
       }
