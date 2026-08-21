@@ -1,5 +1,5 @@
 import { set } from '@shopworx/services/util/store.helper';
-import ApiService from '@shopworx/services/api/api.service';
+import GenerateReportService from '@shopworx/services/api/generatereport.service';
 import {
   mockGenerateReport,
   mockSaveReport,
@@ -116,7 +116,7 @@ export default ({
     // Fetch report categories from server
     async fetchReportCategories({ commit }) {
       try {
-        const res = await ApiService.get('/server/reportscategory');
+        const res = await GenerateReportService.getReportCategories();
         if (res.data && res.data.results) {
           commit('setReportCategories', res.data.results);
         }
@@ -154,10 +154,7 @@ export default ({
             reportRenderType: state.reportRenderType,
             collections: state.collections,
           };
-          const res = await ApiService.post(
-            '/server/generatereport',
-            body,
-          );
+          const res = await GenerateReportService.generateReport(body);
           if (res.data && res.data.errors) {
             throw new Error(
               res.data.errors.errorMessage
@@ -207,10 +204,7 @@ export default ({
           params: state.executeParams || {},
         };
 
-        const res = await ApiService.post(
-          '/server/previewreport',
-          body,
-        );
+        const res = await GenerateReportService.previewReport(body);
         if (res.data && res.data.errors) {
           throw new Error(
             res.data.errors.errorMessage || 'Preview failed',
@@ -258,10 +252,7 @@ export default ({
             reportXml: report.reportXml,
             reportVm: report.reportVm,
           };
-          const res = await ApiService.post(
-            '/server/addreport',
-            body,
-          );
+          const res = await GenerateReportService.addReport(body);
           if (res.data && res.data.errors) {
             throw new Error(
               res.data.errors.errorMessage
@@ -319,10 +310,7 @@ export default ({
             ],
             reportObjects: state.editReportObjects,
           };
-          const res = await ApiService.post(
-            '/server/modifyreport',
-            body,
-          );
+          const res = await GenerateReportService.modifyReport(body);
           if (res.data && res.data.errors) {
             throw new Error(
               res.data.errors.errorMessage
@@ -363,10 +351,7 @@ export default ({
         } else {
           const name = state.reportName
             || 'generated_report';
-          const res = await ApiService.post(
-            `/server/executereport/${name}/?all=false`,
-            state.executeParams,
-          );
+          const res = await GenerateReportService.executeReport(name, state.executeParams);
           if (res.data && res.data.errors) {
             throw new Error(
               res.data.errors.errorMessage

@@ -91,6 +91,10 @@ export default {
           icon: 'mdi-chart-line',
           title: 'customerAppUsage',
           comingSoon: false,
+        }, {
+          icon: 'mdi-file-chart-outline',
+          title: 'reportGeneration',
+          comingSoon: false,
         }],
       }, {
         title: 'industries',
