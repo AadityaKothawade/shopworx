@@ -88,7 +88,12 @@
     <!-- Apply / Reset -->
     <v-row dense>
       <v-col cols="12" class="text-right">
-        <v-btn color="primary" class="mr-2" :loading="loading || pageViewLoading" @click="applyFilters">
+        <v-btn
+          color="primary"
+          class="mr-2"
+          :loading="loading || pageViewLoading"
+          @click="applyFilters"
+        >
           {{ $t('usage.apply') }}
         </v-btn>
         <v-btn text @click="resetAndFetch">
@@ -179,7 +184,12 @@
             <v-card outlined>
               <v-card-title class="justify-space-between">
                 <span>{{ $t('usage.byPage') }}</span>
-                <v-btn icon small :title="$t('usage.downloadCsv')" @click="downloadCsv(formattedPageTable, pageHeaders, 'by-page')">
+                <v-btn
+                  icon
+                  small
+                  :title="$t('usage.downloadCsv')"
+                  @click="downloadCsv(formattedPageTable, pageHeaders, 'by-page')"
+                >
                   <v-icon small>mdi-download</v-icon>
                 </v-btn>
               </v-card-title>
@@ -199,9 +209,17 @@
                 <span>{{ $t('usage.byUser') }}</span>
                 <div class="d-flex align-center">
                   <span class="caption text--secondary font-weight-regular mr-2">
-                    <v-icon x-small class="mr-1">mdi-cursor-default-click-outline</v-icon>Click row for details
+                    <v-icon x-small class="mr-1">
+                      mdi-cursor-default-click-outline
+                    </v-icon>
+                    Click row for details
                   </span>
-                  <v-btn icon small :title="$t('usage.downloadCsv')" @click="downloadCsv(formattedPageUserTable, pageUserHeaders, 'by-user-time')">
+                  <v-btn
+                    icon
+                    small
+                    :title="$t('usage.downloadCsv')"
+                    @click="downloadCsv(formattedPageUserTable, pageUserHeaders, 'by-user-time')"
+                  >
                     <v-icon small>mdi-download</v-icon>
                   </v-btn>
                 </div>
@@ -256,9 +274,17 @@
                 <span>{{ $t('usage.byUser') }}</span>
                 <div class="d-flex align-center">
                   <span class="caption text--secondary font-weight-regular mr-2">
-                    <v-icon x-small class="mr-1">mdi-cursor-default-click-outline</v-icon>Click row for details
+                    <v-icon x-small class="mr-1">
+                      mdi-cursor-default-click-outline
+                    </v-icon>
+                    Click row for details
                   </span>
-                  <v-btn icon small :title="$t('usage.downloadCsv')" @click="downloadCsv(formattedUserTable, userHeaders, 'by-user-hits')">
+                  <v-btn
+                    icon
+                    small
+                    :title="$t('usage.downloadCsv')"
+                    @click="downloadCsv(formattedUserTable, userHeaders, 'by-user-hits')"
+                  >
                     <v-icon small>mdi-download</v-icon>
                   </v-btn>
                 </div>
@@ -278,7 +304,12 @@
             <v-card outlined>
               <v-card-title class="justify-space-between">
                 <span>{{ $t('usage.byApp') }}</span>
-                <v-btn icon small :title="$t('usage.downloadCsv')" @click="downloadCsv(tables.byApp, appHeaders, 'by-app')">
+                <v-btn
+                  icon
+                  small
+                  :title="$t('usage.downloadCsv')"
+                  @click="downloadCsv(tables.byApp, appHeaders, 'by-app')"
+                >
                   <v-icon small>mdi-download</v-icon>
                 </v-btn>
               </v-card-title>
@@ -310,7 +341,6 @@
 
 <script>
 import { mapActions, mapGetters, mapState } from 'vuex';
-
 
 const toInputDate = (date) => {
   if (!date) return '';

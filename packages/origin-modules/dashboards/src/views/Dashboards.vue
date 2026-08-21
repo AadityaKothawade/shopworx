@@ -50,16 +50,16 @@
           hide-default-footer
           class="transparent"
         >
-          <template #item.webAppName="{ item }">
+          <template v-slot:[`item.webAppName`]="{ item }">
             <div class="font-weight-medium">{{ item.webAppName || '-' }}</div>
           </template>
-          <template #item.webAppDescription="{ item }">
+          <template v-slot:[`item.webAppDescription`]="{ item }">
             <div>{{ item.webAppDescription || '-' }}</div>
           </template>
-          <template #item.webAppLink="{ item }">
+          <template v-slot:[`item.webAppLink`]="{ item }">
             <div class="caption">{{ item.webAppLink || '-' }}</div>
           </template>
-          <template #item.iconURL="{ item }">
+          <template v-slot:[`item.iconURL`]="{ item }">
             <v-avatar size="32" color="grey lighten-2">
               <!-- If iconURL starts with $, it's an icon reference - use v-icon -->
               <v-icon
@@ -79,7 +79,7 @@
               <v-icon v-else color="grey darken-1">mdi-view-dashboard-outline</v-icon>
             </v-avatar>
           </template>
-          <template #item.actions="{ item }">
+          <template v-slot:[`item.actions`]="{ item }">
             <v-btn
               icon
               small
