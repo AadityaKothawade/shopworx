@@ -20,9 +20,6 @@ import { resolveBillingMode, isTimeOfUseBillingMode, isStandardTariffBillingMode
 import { calculateTimeOfUseBill } from '../utils/timeOfUseBilling';
 import { calculateStandardTariffBill } from '../utils/standardTariffBilling';
 import {
-  getDefaultPercentageDependencies,
-  STANDARD_TARIFF_BASE_CODES,
-  STANDARD_TARIFF_PERCENTAGE_CODES,
   TIME_OF_USE_DEMAND_CODES,
   TIME_OF_USE_UNIT_CODES,
 } from '../utils/chargeMaster';
@@ -35,11 +32,6 @@ const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
   'BILLING_UNIT_COST',
   '',
 ]);
-
-const STANDARD_CHARGE_CODES = [
-  ...STANDARD_TARIFF_BASE_CODES,
-  ...STANDARD_TARIFF_PERCENTAGE_CODES,
-];
 
 // API Configuration
 const getApiBaseUrl = () => {
@@ -126,19 +118,6 @@ const getPercentageAppliesTo = (category = {}) => {
 
   return [];
 };
-
-const buildFallbackStandardCategory = (categoryCode, index) => ({
-  category_code: categoryCode,
-  category_name: categoryCode
-    .toLowerCase()
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' '),
-  is_base_charge: STANDARD_TARIFF_BASE_CODES.includes(categoryCode),
-  calculation_order: 100 + index,
-  is_active: true,
-  percentage_applies_to: getDefaultPercentageDependencies(categoryCode),
-});
 
 const getRateCategoryCode = (rate = {}) => (
   rate.cost_category
@@ -641,6 +620,22 @@ export class CostCategoriesService {
 
       const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${id}`;
       await BillingApiService.put(endpoint, data);
+      return true;
+    } catch (error) {
+      console.error('Error deleting cost category:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Permanently deletes a cost category
+   * @param {string} id - Category ID
+   * @returns {Promise<boolean>} Success status
+   */
+  static async hardDeleteCategory(id) {
+    try {
+      const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${id}`;
+      await BillingApiService.delete(endpoint);
       return true;
     } catch (error) {
       console.error('Error deleting cost category:', error);
@@ -1313,9 +1308,38 @@ export class RealBillingCalculationService {
         throw new Error(`Invalid kVA demand: ${kvaDemand} (expected positive number)`);
       }
 
+      const loadedRates = Array.isArray(options.rates) && options.rates.length
+        ? options.rates
+        : null;
+      const toEffectiveDate = (rate) => {
+        const value = rate.effective_from || rate.effectiveFrom;
+        if (!value) return 0;
+        if (/^\d{8}$/.test(String(value))) return parseInt(value, 10);
+        return DateUtils.toYYYYMMDD(value);
+      };
+      const effectiveDate = DateUtils.toYYYYMMDD(billingDate);
+      const getLoadedEffectiveRate = (categoryCode) => {
+        if (!loadedRates) return null;
+
+        return [...loadedRates]
+          .filter((rate) => {
+            const costCategory = rate.costCategory || rate.cost_category;
+            const active = rate.isActive !== false && rate.is_active !== false;
+            const effectiveTo = rate.effective_to || rate.effectiveTo;
+            return active
+              && costCategory === categoryCode
+              && toEffectiveDate(rate) <= effectiveDate
+              && effectiveTo
+              && DateUtils.toYYYYMMDD(effectiveTo) >= effectiveDate;
+          })
+          .sort((a, b) => toEffectiveDate(b) - toEffectiveDate(a))[0] || null;
+      };
+
       // Get active cost categories to determine calculation order
-      const categories = await CostCategoriesService.getActiveCategories();
-      let calculationCategories = isTimeOfUseMode
+      const categories = Array.isArray(options.activeCategories) && options.activeCategories.length
+        ? options.activeCategories
+        : await CostCategoriesService.getActiveCategories();
+      const calculationCategories = isTimeOfUseMode
         ? categories
         : categories.filter((category) => (
           !TIME_OF_USE_ONLY_CHARGE_CODES.has(category.category_code)
@@ -1325,35 +1349,13 @@ export class RealBillingCalculationService {
       const rates = {};
       const ratesUsed = [];
 
-      if (!isTimeOfUseMode) {
-        const existingCategoryCodes = new Set(
-          calculationCategories.map((category) => category.category_code),
-        );
-
-        for (const categoryCode of STANDARD_CHARGE_CODES) {
-          if (existingCategoryCodes.has(categoryCode)) {
-            continue;
-          }
-
-          const fallbackRate = await RealRateMasterService.getEffectiveRate(categoryCode, billingDate);
-          if (fallbackRate) {
-            rates[categoryCode] = fallbackRate;
-            ratesUsed.push(fallbackRate);
-            calculationCategories = [
-              ...calculationCategories,
-              buildFallbackStandardCategory(categoryCode, calculationCategories.length),
-            ];
-            existingCategoryCodes.add(categoryCode);
-          }
-        }
-      }
-
       for (const category of calculationCategories) {
         if (rates[category.category_code]) {
           continue;
         }
 
-        const rate = await RealRateMasterService.getEffectiveRate(category.category_code, billingDate);
+        const rate = getLoadedEffectiveRate(category.category_code)
+          || await RealRateMasterService.getEffectiveRate(category.category_code, billingDate);
         if (rate) {
           rates[category.category_code] = rate;
           ratesUsed.push(rate);
@@ -1361,6 +1363,17 @@ export class RealBillingCalculationService {
       }
 
       const getFallbackActiveRate = async (categoryCode) => {
+        if (loadedRates) {
+          return loadedRates
+            .filter((rate) => (
+              (rate.costCategory || rate.cost_category) === categoryCode
+              && rate.isActive !== false
+              && rate.is_active !== false
+            ))
+            .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
+              - new Date(a.effectiveFrom || a.effective_from))[0] || null;
+        }
+
         let categoryRates = await RealRateMasterService.getRatesByCategory(categoryCode);
         if (!categoryRates.length) {
           const allRates = await RealRateMasterService.getAllRates();
@@ -1379,7 +1392,8 @@ export class RealBillingCalculationService {
       ];
 
       if (!isTimeOfUseMode) {
-        for (const categoryCode of STANDARD_CHARGE_CODES) {
+        for (const category of calculationCategories) {
+          const categoryCode = category.category_code;
           if (rates[categoryCode]) {
             continue;
           }
@@ -1392,12 +1406,6 @@ export class RealBillingCalculationService {
 
             rates[categoryCode] = fallbackRate;
             ratesUsed.push(fallbackRate);
-            if (!calculationCategories.some((category) => category.category_code === categoryCode)) {
-              calculationCategories = [
-                ...calculationCategories,
-                buildFallbackStandardCategory(categoryCode, calculationCategories.length),
-              ];
-            }
             console.warn(`⚠️ Using fallback active ${categoryCode} rate because no date-effective rate was found:`, fallbackRate);
           } catch (fallbackError) {
             console.warn(`⚠️ Failed to load fallback ${categoryCode} rate:`, fallbackError);
@@ -1405,19 +1413,18 @@ export class RealBillingCalculationService {
         }
       }
 
-      if (!rates.SERVICE_CHARGE) {
+      if (
+        !rates.SERVICE_CHARGE
+        && calculationCategories.some(
+          (serviceCategory) => serviceCategory.category_code === CostCategory.SERVICE_CHARGE,
+        )
+      ) {
         try {
           const fallbackServiceRate = await getFallbackActiveRate(CostCategory.SERVICE_CHARGE);
 
           if (fallbackServiceRate) {
             rates.SERVICE_CHARGE = fallbackServiceRate;
             ratesUsed.push(fallbackServiceRate);
-            if (!calculationCategories.some((category) => category.category_code === CostCategory.SERVICE_CHARGE)) {
-              calculationCategories = [
-                ...calculationCategories,
-                buildFallbackStandardCategory(CostCategory.SERVICE_CHARGE, calculationCategories.length),
-              ];
-            }
             console.warn('⚠️ Using fallback service charge rate because no date-effective rate was found:', fallbackServiceRate);
           }
         } catch (fallbackError) {

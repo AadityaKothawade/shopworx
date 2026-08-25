@@ -105,7 +105,7 @@
       </v-row>
 
       <!-- Error Display -->
-      <v-row v-if="error">
+      <v-row v-if="error && !saved">
         <v-col cols="12">
           <v-alert
             type="error"
@@ -304,7 +304,7 @@ export default {
     },
 
     formattedSaveTime() {
-      return this.saveTime ? new Date(this.saveTime).toLocaleString() : 'N/A';
+      return this.saveTime ? this.saveTime.toLocaleString() : 'N/A';
     },
 
     // Variance calculations
@@ -632,7 +632,8 @@ export default {
         }
 
         this.savedRecordId = savedRecord.id || savedRecord._id;
-        this.saveTime = savedRecord.updatedAt || savedRecord.createdAt;
+        this.saveTime = new Date();
+        this.error = null;
         this.saved = true;
       } catch (error) {
         console.error('Error saving billing record:', error);

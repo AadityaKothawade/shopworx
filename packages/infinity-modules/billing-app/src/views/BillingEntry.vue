@@ -755,6 +755,8 @@ export default {
           billingMode: this.billingMode,
           tariffMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : 'STANDARD',
           tariffData: this.buildTariffData(),
+          activeCategories: this.costCategories,
+          rates: this.allRates,
         });
 
         const consumptionDataForSave = this.buildConsumptionDataForSave();

@@ -25,10 +25,15 @@ export default {
      */
     costCategoryOptions() {
       if (this.costCategories.length > 0) {
-        return this.costCategories.map((category) => ({
-          text: this.getMasterCategoryLabel(category),
-          value: category.category_code || category.code,
-        }));
+        return [...this.costCategories]
+          .sort((a, b) => (
+            Number(a.calculation_order || a.order || 0)
+            - Number(b.calculation_order || b.order || 0)
+          ))
+          .map((category) => ({
+            text: this.getMasterCategoryLabel(category),
+            value: category.category_code || category.code,
+          }));
       }
 
       return Object.values(CostCategory).map((category) => ({

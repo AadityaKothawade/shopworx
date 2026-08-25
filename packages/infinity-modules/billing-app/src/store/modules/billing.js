@@ -95,7 +95,14 @@ const actions = {
   },
 
   async calculateBill({ commit }, {
-    consumptionData, kvaDemand, billingDate, billingMode, tariffMode, tariffData,
+    consumptionData,
+    kvaDemand,
+    billingDate,
+    billingMode,
+    tariffMode,
+    tariffData,
+    activeCategories,
+    rates,
   }) {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
@@ -104,7 +111,13 @@ const actions = {
         consumptionData,
         kvaDemand,
         billingDate,
-        { billingMode, tariffMode, tariffData },
+        {
+          billingMode,
+          tariffMode,
+          tariffData,
+          activeCategories,
+          rates,
+        },
       );
 
       const calculatedBill = {

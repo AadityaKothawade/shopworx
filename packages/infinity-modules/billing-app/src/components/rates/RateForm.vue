@@ -12,7 +12,12 @@
       </v-card-title>
 
       <v-card-text>
-        <v-form ref="form" v-model="valid" @submit.prevent="save">
+        <v-form
+          id="rate-form"
+          ref="form"
+          v-model="valid"
+          @submit.prevent="save"
+        >
           <!-- Cost Category and Rate Type Row -->
           <v-row>
             <v-col cols="12" md="6">
@@ -26,14 +31,30 @@
                 :hint="costCategoryHint"
                 persistent-hint
               >
-                <template v-slot:item="{ item }">
-                  <v-list-item-icon>
-                    <v-icon :color="getCategoryColor(item.value)">
-                      {{ getCategoryIcon(item.value) }}
+                <template v-slot:selection="{ item }">
+                  <v-chip
+                    :color="getCategoryColor(item.value || item)"
+                    text-color="white"
+                    small
+                  >
+                    <v-icon left small>
+                      {{ getCategoryIcon(item.value || item) }}
                     </v-icon>
-                  </v-list-item-icon>
+                    {{ item.text || item }}
+                  </v-chip>
+                </template>
+                <template v-slot:item="{ item }">
                   <v-list-item-content>
-                    <v-list-item-title>{{ item.text }}</v-list-item-title>
+                    <v-list-item-title>
+                      <v-chip
+                        :color="getCategoryColor(item.value)"
+                        text-color="white"
+                        small
+                      >
+                        <v-icon left small>{{ getCategoryIcon(item.value) }}</v-icon>
+                        {{ item.text }}
+                      </v-chip>
+                    </v-list-item-title>
                   </v-list-item-content>
                 </template>
               </v-select>
@@ -221,10 +242,11 @@
           Cancel
         </v-btn>
         <v-btn
+          type="submit"
+          form="rate-form"
           color="primary"
           :disabled="!valid || saving"
           :loading="saving"
-          @click="save"
         >
           {{ isEditMode ? 'Update Rate' : 'Create Rate' }}
         </v-btn>
@@ -232,7 +254,11 @@
     </v-card>
 
     <!-- Confirmation Dialog -->
-    <v-dialog v-model="confirmDialog" max-width="500px">
+    <v-dialog
+      v-model="confirmDialog"
+      max-width="500px"
+      @keydown.enter="saveConfirmed"
+    >
       <v-card>
         <v-card-title class="headline">
           {{ isEditMode ? 'Confirm Rate Update' : 'Confirm Rate Creation' }}
@@ -598,6 +624,8 @@ export default {
     },
 
     async saveConfirmed() {
+      if (this.saving) return;
+
       this.saving = true;
       try {
         const rateData = {

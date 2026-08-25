@@ -55,6 +55,7 @@
     <v-fade-transition mode="out-in">
       <div
         class="billing-app-content"
+        v-keyboard-navigation
         :style="model ? 'margin-right: 290px;' : ''"
       >
         <router-view />
@@ -65,9 +66,13 @@
 
 <script>
 import { mapActions, mapMutations, mapState } from 'vuex';
+import keyboardNavigation from '../directives/keyboardNavigation';
 
 export default {
   name: 'BillingAppIndex',
+  directives: {
+    keyboardNavigation,
+  },
   data() {
     return {
       loading: false,

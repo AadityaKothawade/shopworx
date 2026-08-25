@@ -54,7 +54,7 @@
           </div>
           <div class="bd-charge-amount">
             {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-            {{ $currencySymbol }}
+            <!-- {{ $currencySymbol }} -->
           </div>
         </div>
       </template>
@@ -87,7 +87,7 @@
             </div>
             <div class="bd-charge-amount">
               {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-              {{ $currencySymbol }}
+              <!-- {{ $currencySymbol }} -->
             </div>
           </div>
         </template>
