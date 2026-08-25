@@ -16,6 +16,7 @@
               v-model="selectedCategory"
               :items="costCategoryOptions"
               label="Select Cost Category"
+              no-data-text="Not available"
               outlined
               dense
               @change="loadCategoryHistory"

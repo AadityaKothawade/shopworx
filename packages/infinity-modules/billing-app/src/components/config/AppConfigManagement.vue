@@ -28,7 +28,12 @@
       </v-card-title>
 
       <v-card-text>
-        <v-form ref="form" v-model="valid">
+        <v-form
+          id="app-config-form"
+          ref="form"
+          v-model="valid"
+          @submit.prevent="saveConfig"
+        >
           <v-row>
             <v-col cols="12" md="3">
               <v-text-field
@@ -81,16 +86,27 @@
                 :disabled="!form.timeOfUse"
               />
             </v-col>
+
+            <v-col cols="12" md="4">
+              <v-switch
+                v-model="form.useTouUnitCost"
+                label="Use TOU Unit Cost"
+                color="primary"
+                inset
+                :disabled="!form.timeOfUse"
+              />
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
 
       <v-card-actions class="justify-end">
         <v-btn
+          type="submit"
+          form="app-config-form"
           color="primary"
           :loading="saving"
           :disabled="!valid"
-          @click="saveConfig"
         >
           <v-icon left>mdi-content-save</v-icon>
           Save App Config
@@ -111,6 +127,7 @@ const DEFAULT_FORM = {
   currencyDecimalPlaces: 2,
   timeOfUse: true,
   splitDemandByTouPeriod: true,
+  useTouUnitCost: true,
   isActive: true,
 };
 

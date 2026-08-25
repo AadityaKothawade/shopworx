@@ -54,7 +54,7 @@
           </div>
           <div class="bd-charge-amount">
             {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-            {{ $currencySymbol }}
+            <!-- {{ $currencySymbol }} -->
           </div>
         </div>
       </template>
@@ -87,7 +87,7 @@
             </div>
             <div class="bd-charge-amount">
               {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
-              {{ $currencySymbol }}
+              <!-- {{ $currencySymbol }} -->
             </div>
           </div>
         </template>
@@ -209,11 +209,15 @@
 import { mapActions, mapGetters } from 'vuex';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
-import { getDefaultPercentageDependencies } from '../../utils/chargeMaster';
+import {
+  getDefaultPercentageDependencies,
+  normalizePercentageAppliesTo,
+} from '../../utils/chargeMaster';
 import {
   calculateTimeOfUseBillingRate,
   calculateTimeOfUseTotalCalculated,
 } from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillBreakdownDisplay',
@@ -324,7 +328,8 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isTimeOfUseBillingMode(this.billingMode);
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
     },
 
     billingUnitCostValue() {
@@ -605,20 +610,14 @@ export default {
         return null;
       }
 
-      if (normalizedCategory.includes('ON_PEAK') || normalizedCategory.includes('ONPEAK')) {
-        return 'onPeak';
-      }
+      const lines = normalizedType === 'UNIT' ? this.timeOfUseUnits : this.timeOfUseDemand;
+      const matchingLine = Object.entries(lines || {}).find(([, line]) => {
+        const lineCategory = String(line?.categoryCode || line?.category_code || '').toUpperCase();
+        return lineCategory === normalizedCategory;
+      });
 
-      if (normalizedCategory.includes('OFF_PEAK') || normalizedCategory.includes('OFFPEAK')) {
-        return 'offPeak';
-      }
-
-      if (normalizedCategory.includes('SUNDAY') || normalizedCategory.includes('SATURDAY_SUNDAY')) {
-        return 'sunday';
-      }
-
-      if (normalizedType === 'UNIT' && normalizedCategory.includes('MISC')) {
-        return 'misc';
+      if (matchingLine) {
+        return matchingLine[0];
       }
 
       return null;
@@ -834,20 +833,7 @@ export default {
     },
 
     normalizePercentageAppliesTo(appliesTo) {
-      if (Array.isArray(appliesTo)) {
-        return appliesTo.filter(Boolean);
-      }
-
-      if (typeof appliesTo === 'string') {
-        try {
-          const parsed = JSON.parse(appliesTo);
-          return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
-        } catch (error) {
-          return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
-        }
-      }
-
-      return [];
+      return normalizePercentageAppliesTo(appliesTo);
     },
 
     getDisplayChargeAmount(category, savedAmount = 0) {

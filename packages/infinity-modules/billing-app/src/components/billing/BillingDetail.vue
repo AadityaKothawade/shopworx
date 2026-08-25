@@ -95,86 +95,88 @@
     </v-card>
 
     <!-- Consumption Data -->
-    <v-card class="mb-4">
-      <v-card-title class="subtitle-1 success--text">
+    <v-card class="mb-4 consumption-card">
+      <v-card-title class="subtitle-1 success--text compact-card-title">
         <v-icon left>mdi-lightning-bolt</v-icon>
         Consumption Data
       </v-card-title>
 
-      <v-card-text>
-        <v-row>
+      <v-card-text class="compact-card-text">
+        <v-row dense>
           <v-col v-if="showInitialReading" cols="12" :md="consumptionMetricColumnWidth">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="success">mdi-gauge-empty</v-icon>
-                <div class="text-h4 success--text mt-2">{{ formatNumber(billingRecord.consumptionData.initialReading) }}</div>
-                <div class="text-subtitle-2">Initial Reading (kWh)</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="success">mdi-gauge-empty</v-icon>
+              <div>
+                <div class="text-caption grey--text">Initial Reading</div>
+                <div class="text-subtitle-1 success--text">{{ formatNumber(billingRecord.consumptionData.initialReading) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
           <v-col v-if="showFinalReading" cols="12" :md="consumptionMetricColumnWidth">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="success">mdi-gauge-full</v-icon>
-                <div class="text-h4 success--text mt-2">{{ formatNumber(billingRecord.consumptionData.finalReading) }}</div>
-                <div class="text-subtitle-2">Final Reading (kWh)</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="success">mdi-gauge-full</v-icon>
+              <div>
+                <div class="text-caption grey--text">Final Reading</div>
+                <div class="text-subtitle-1 success--text">{{ formatNumber(billingRecord.consumptionData.finalReading) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
           <v-col cols="12" :md="consumptionMetricColumnWidth">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="primary">mdi-lightning-bolt</v-icon>
-                <div class="text-h4 primary--text mt-2">{{ formatNumber(billingRecord.consumptionData.totalConsumption) }}</div>
-                <div class="text-subtitle-2">Calculated Consumption (kWh)</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="primary">mdi-lightning-bolt</v-icon>
+              <div>
+                <div class="text-caption grey--text">Calculated Consumption</div>
+                <div class="text-subtitle-1 primary--text">{{ formatNumber(billingRecord.consumptionData.totalConsumption) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
           <v-col cols="12" :md="consumptionMetricColumnWidth">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="orange">mdi-file-document</v-icon>
-                <div class="text-h4 orange--text mt-2">{{ formatNumber(billingRecord.actualKwhFromBill || 0) }}</div>
-                <div class="text-subtitle-2">Actual kWh from Bill</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="orange">mdi-file-document</v-icon>
+              <div>
+                <div class="text-caption grey--text">Actual kWh from Bill</div>
+                <div class="text-subtitle-1 orange--text">{{ formatNumber(billingRecord.actualKwhFromBill || 0) }} kWh</div>
+              </div>
+            </div>
           </v-col>
         </v-row>
 
-        <v-row class="mt-2">
+        <v-row dense class="mt-1">
           <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="info">mdi-flash</v-icon>
-                <div class="text-h4 info--text mt-2">{{ formatNumber(displayKvaDemand) }}</div>
-                <div class="text-subtitle-2">{{ demandLabel }}</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="info">mdi-flash</v-icon>
+              <div>
+                <div class="text-caption grey--text">{{ demandLabel }}</div>
+                <div class="text-subtitle-1 info--text">{{ formatNumber(displayKvaDemand) }}</div>
+              </div>
+            </div>
           </v-col>
 
           <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="purple">mdi-calculator</v-icon>
-                <div class="text-h4 purple--text mt-2">{{ formatNumber(perUnitCharge, 2) }}</div>
-                <div class="text-subtitle-2">Per Unit Charge ({{ $currencySymbol }}/kWh)</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="purple">mdi-calculator</v-icon>
+              <div>
+                <div class="text-caption grey--text">Per Unit Charge</div>
+                <div class="text-subtitle-1 purple--text">{{ formatNumber(perUnitCharge, 2) }} {{ $currencySymbol }}/kWh</div>
+              </div>
+            </div>
           </v-col>
         </v-row>
 
         <!-- Average Daily Consumption -->
-        <v-row class="mt-4">
+        <v-row dense class="mt-1">
           <v-col cols="12">
             <v-alert
               type="info"
               outlined
+              dense
+              class="mb-0"
             >
-              <div class="text-subtitle-2">Average Daily Consumption</div>
-              <div class="text-h6">{{ averageDailyConsumption }} kWh/day</div>
+              Average Daily Consumption:
+              <strong>{{ averageDailyConsumption }} kWh/day</strong>
             </v-alert>
           </v-col>
         </v-row>
@@ -259,6 +261,7 @@ import BillBreakdownDisplay from './BillBreakdownDisplay.vue';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import { calculateTimeOfUseTotalCalculated } from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillingDetail',
@@ -337,7 +340,8 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isTimeOfUseBillingMode(this.billingMode);
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
     },
 
     demandLabel() {
@@ -839,5 +843,24 @@ export default {
 <style scoped>
 .v-card--outlined {
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.compact-card-title {
+  min-height: 44px;
+  padding: 10px 16px 4px;
+}
+
+.compact-card-text {
+  padding: 8px 16px 12px;
+}
+
+.compact-metric {
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  display: flex;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 12px;
 }
 </style>

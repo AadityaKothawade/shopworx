@@ -446,8 +446,11 @@ export default {
     },
     isTimeOfUseMode() { return isTimeOfUseBillingMode(this.billingMode); },
     shouldUseUnitCostForBilling() {
-      return this.isTimeOfUseMode
-        || this.calculatedBill?.calculationMode === 'TIME_OF_USE';
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && (
+          this.isTimeOfUseMode
+          || this.calculatedBill?.calculationMode === 'TIME_OF_USE'
+        );
     },
     usesCalculatedDemandCharge() {
       const cc = this.calculatedBill?.calculatedCharges || {};
@@ -472,21 +475,13 @@ export default {
     // TOU unit lines from cost categories
     touUnitLines() {
       const lines = buildTimeOfUseUnitLines(this.costCategories);
-      return lines.length ? lines : [
-        { key: 'onPeak', label: 'ON PEAK' },
-        { key: 'offPeak', label: 'OFF PEAK' },
-        { key: 'sunday', label: 'SAT/SUN' },
-        { key: 'misc', label: 'MISC' },
-      ];
+      this.ensureTouReadings(lines);
+      return lines;
     },
     // TOU demand lines
     touDemandLines() {
       const lines = buildTimeOfUseDemandLines(this.costCategories);
-      return (lines.length ? lines : [
-        { key: 'onPeak', categoryCode: 'ON_PEAK_DEMAND_CHARGE', label: 'ON PEAK' },
-        { key: 'offPeak', categoryCode: 'OFF_PEAK_DEMAND_CHARGE', label: 'OFF PEAK' },
-        { key: 'sunday', categoryCode: 'SUNDAY_DEMAND_CHARGE', label: 'SUNDAY' },
-      ]).map((line) => ({ ...line, rate: this.getTouDemandRate(line) }));
+      return lines.map((line) => ({ ...line, rate: this.getTouDemandRate(line) }));
     },
     // TOU consumption totals
     touTotalUnits() {
@@ -577,6 +572,14 @@ export default {
 
     syncManualConsumption() { /* triggers calculatedConsumption reactive */ },
 
+    ensureTouReadings(lines = []) {
+      lines.forEach((line) => {
+        if (!this.touReadings[line.key]) {
+          this.$set(this.touReadings, line.key, { initial: 0, final: 0, units: 0 });
+        }
+      });
+    },
+
     syncTouLine(key) {
       const r = this.touReadings[key];
       const f = parseFloat(r.final) || 0;
@@ -590,8 +593,8 @@ export default {
     },
 
     resetTouReadings() {
-      ['onPeak', 'offPeak', 'sunday', 'misc'].forEach((k) => {
-        this.$set(this.touReadings, k, { initial: 0, final: 0, units: 0 });
+      this.touUnitLines.forEach((line) => {
+        this.$set(this.touReadings, line.key, { initial: 0, final: 0, units: 0 });
       });
     },
 
@@ -672,6 +675,8 @@ export default {
         this.touUnitLines.forEach((line) => {
           const r = this.touReadings[line.key] || {};
           touUnits[line.key] = {
+            categoryCode: line.categoryCode,
+            label: line.label,
             initialReading: parseFloat(r.initial) || 0,
             finalReading: parseFloat(r.final) || 0,
             units: parseFloat(r.units) || 0,
@@ -712,6 +717,8 @@ export default {
           const existingLine = existingDemand[line.key] || {};
           demand[line.key] = {
             ...existingLine,
+            categoryCode: line.categoryCode,
+            label: line.label,
             kw: parseFloat(existingLine.kw) || 0,
             rate: line.rate || existingLine.rate || 0,
           };
@@ -755,6 +762,8 @@ export default {
           billingMode: this.billingMode,
           tariffMode: this.isTimeOfUseMode ? 'TIME_OF_USE' : 'STANDARD',
           tariffData: this.buildTariffData(),
+          activeCategories: this.costCategories,
+          rates: this.allRates,
         });
 
         const consumptionDataForSave = this.buildConsumptionDataForSave();
@@ -929,7 +938,7 @@ export default {
       }
       const kvaDemand = parseFloat(this.manualData.kvaDemand) || 0;
       return kvaDemand > 0
-        ? { onPeak: { kw: kvaDemand, categoryCode: 'ON_PEAK_DEMAND_CHARGE' } }
+        ? {}
         : {};
     },
   },

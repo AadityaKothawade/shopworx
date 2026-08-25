@@ -60,28 +60,232 @@
         </div>
 
         <!-- Period selector (edit mode — pre-populated) -->
-        <BillingPeriodSelector
-          ref="periodSelector"
-          :edit-mode="true"
-          :initial-data="periodSelectorData"
-          @consumption-data-retrieved="onConsumptionDataRetrieved"
-          @show-message="showMessage"
-        />
+        <div class="field-section-label">Billing Period</div>
+        <v-row dense>
+          <v-col cols="12" sm="6">
+            <v-menu v-model="startDateMenu" :close-on-content-click="false"
+              transition="scale-transition" offset-y min-width="auto">
+              <template #activator="{ on, attrs }">
+                <v-text-field
+                  :value="formattedStartDate"
+                  label="Start Date"
+                  prepend-inner-icon="mdi-calendar"
+                  readonly dense outlined hide-details
+                  v-bind="attrs" v-on="on"
+                />
+              </template>
+              <v-date-picker v-model="period.startDate" @input="onPeriodInput('start')" />
+            </v-menu>
+          </v-col>
+          <v-col cols="12" sm="6">
+            <v-menu v-model="endDateMenu" :close-on-content-click="false"
+              transition="scale-transition" offset-y min-width="auto">
+              <template #activator="{ on, attrs }">
+                <v-text-field
+                  :value="formattedEndDate"
+                  label="End Date"
+                  prepend-inner-icon="mdi-calendar"
+                  readonly dense outlined hide-details
+                  v-bind="attrs" v-on="on"
+                />
+              </template>
+              <v-date-picker v-model="period.endDate" @input="onPeriodInput('end')" />
+            </v-menu>
+          </v-col>
+        </v-row>
+
+        <div class="field-section-label mt-4">Consumption Source</div>
+        <v-radio-group v-model="dataEntryMode" row hide-details class="mt-0 mb-2">
+          <v-radio label="Automatic" value="automatic"
+            :disabled="!period.startDate || !period.endDate" />
+          <v-radio label="Manual" value="manual" />
+        </v-radio-group>
+
+        <v-btn
+          v-if="dataEntryMode === 'automatic'"
+          small color="primary" class="mb-2"
+          :disabled="!period.startDate || !period.endDate || loadingConsumption"
+          :loading="loadingConsumption"
+          @click="fetchConsumptionData"
+        >
+          <v-icon left small>mdi-download</v-icon>
+          Fetch Consumption Data
+        </v-btn>
 
         <!-- Manual data form -->
-        <div v-if="consumptionData" class="mt-4">
-          <v-divider class="mb-4" />
-          <ManualDataEntryForm
-            ref="manualDataForm"
-            :edit-mode="true"
-            :initial-data="manualDataFormData"
-            :billing-period="consumptionData.billingPeriod"
-            :consumption-data="consumptionData"
-            :show-validation-status="false"
-            @data-updated="onManualDataUpdated"
-            @show-message="showMessage"
+        <template v-if="dataEntryMode === 'manual' && !isTimeOfUseMode">
+          <v-row dense>
+            <v-col cols="12" sm="4">
+              <v-text-field
+                v-model.number="manualReading.initial"
+                label="Initial Reading (kWh)"
+                type="number" step="0.1"
+                dense outlined hide-details
+              />
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-text-field
+                v-model.number="manualReading.final"
+                label="Final Reading (kWh)"
+                type="number" step="0.1"
+                dense outlined hide-details
+              />
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-text-field
+                :value="calculatedConsumption"
+                label="Total (kWh)"
+                readonly dense outlined hide-details
+              />
+            </v-col>
+          </v-row>
+          <div class="d-flex justify-end mt-2">
+            <v-btn small color="primary"
+              :disabled="calculatedConsumption < 0 || !period.startDate || !period.endDate"
+              @click="confirmManualConsumption">
+              <v-icon left small>mdi-check</v-icon>Confirm
+            </v-btn>
+          </div>
+        </template>
+
+        <template v-if="dataEntryMode === 'manual' && isTimeOfUseMode">
+          <v-simple-table dense class="tou-table mb-2">
+            <template #default>
+              <thead>
+                <tr>
+                  <th>Period</th><th>Initial</th><th>Final</th><th class="text-right">Units</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="line in touUnitLines" :key="line.key">
+                  <td class="text-caption font-weight-medium">{{ line.label }}</td>
+                  <td>
+                    <v-text-field
+                      v-model.number="manualData.timeOfUseUnits[line.key].initialReading"
+                      type="number" step="0.01"
+                      dense outlined hide-details class="tou-input"
+                      @input="syncTouLine(line.key)"
+                    />
+                  </td>
+                  <td>
+                    <v-text-field
+                      v-model.number="manualData.timeOfUseUnits[line.key].finalReading"
+                      type="number" step="0.01"
+                      dense outlined hide-details class="tou-input"
+                      @input="syncTouLine(line.key)"
+                    />
+                  </td>
+                  <td class="text-right text-caption font-weight-bold">
+                    {{ formatTouUnits(line.key) }}
+                  </td>
+                </tr>
+              </tbody>
+            </template>
+          </v-simple-table>
+          <div class="text-caption grey--text text-right mb-2">
+            Total: <strong>{{ formattedTouTotal }} kWh</strong>
+          </div>
+        </template>
+
+        <v-alert v-if="consumptionData" dense text type="success"
+          class="mb-0 mt-2 py-1" style="font-size:0.8rem;">
+          <v-icon left small>mdi-check-circle</v-icon>
+          {{ formattedTotalConsumption }} kWh confirmed
+          <span class="ml-2 grey--text">
+            ({{ consumptionData.dataSource === 'automatic' ? 'Auto' : 'Manual' }}
+            Â· {{ billingDurationDays }}d)
+          </span>
+        </v-alert>
+
+        <v-alert v-if="consumptionError" dense type="error"
+          dismissible class="mt-2" @input="consumptionError = null">
+          {{ consumptionError }}
+        </v-alert>
+
+        <template v-if="consumptionData">
+          <v-divider class="my-4" />
+          <div class="field-section-label">Bill Details</div>
+          <v-row dense>
+            <v-col cols="12" sm="6" v-if="showSingleKvaDemandInput">
+              <v-text-field
+                v-model.number="manualData.kvaDemand"
+                label="kVA Demand"
+                type="number" step="0.01" min="0"
+                suffix="kVA" dense outlined hide-details
+                @input="markDraftForRecalculation"
+              />
+            </v-col>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                v-model.number="manualData.actualBillAmount"
+                label="Actual Bill Amount"
+                type="number" step="0.01" min="0"
+                :suffix="$currencySymbol" dense outlined hide-details
+                @input="markDraftForRecalculation"
+              />
+            </v-col>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                v-model.number="manualData.actualKwhFromBill"
+                label="Actual kWh from Bill"
+                type="number" step="0.1" min="0"
+                suffix="kWh" dense outlined hide-details
+                @input="markDraftForRecalculation"
+              />
+            </v-col>
+            <v-col cols="12" sm="6" v-if="showManualKvaDemandCharges">
+              <v-text-field
+                v-model.number="manualData.kvaDemandCharges"
+                label="kVA Demand Charges"
+                type="number" step="0.01" min="0"
+                :suffix="$currencySymbol" dense outlined hide-details
+                @input="markDraftForRecalculation"
+              />
+            </v-col>
+          </v-row>
+
+          <template v-if="showTimeOfUseDemandSplit">
+            <div class="field-section-label mt-4">Maximum Demand</div>
+            <v-simple-table dense class="tou-table mb-1">
+              <template #default>
+                <thead>
+                  <tr>
+                    <th>Period</th><th>kW</th><th class="text-right">Charge</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="line in touDemandLines" :key="line.key">
+                    <td class="text-caption font-weight-medium">
+                      {{ line.label }}
+                      <span class="grey--text ml-1">@{{ formatRate(line.rate) }}</span>
+                    </td>
+                    <td>
+                      <v-text-field
+                        v-model.number="manualData.timeOfUseDemand[line.key].kw"
+                        type="number" step="0.01" min="0"
+                        dense outlined hide-details class="tou-input"
+                        @input="syncDemandLine(line.key, line.rate)"
+                      />
+                    </td>
+                    <td class="text-right text-caption font-weight-bold">
+                      {{ formatDemandCharge(line.key) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </template>
+            </v-simple-table>
+            <div class="text-caption grey--text text-right mb-2">
+              Total demand charges:
+              <strong>{{ formattedTouDemandTotal }} {{ $currencySymbol }}</strong>
+            </div>
+          </template>
+
+          <v-textarea
+            v-model="manualData.notes"
+            label="Notes (optional)"
+            rows="2" dense outlined hide-details class="mt-3"
           />
-        </div>
+        </template>
 
         <v-divider class="mt-4" />
         <div class="d-flex justify-end pa-3">
@@ -140,6 +344,16 @@
 
     </template>
 
+    <div style="display:none">
+      <BillingPeriodSelector
+        ref="periodSelector"
+        :edit-mode="true"
+        :initial-data="periodSelectorData"
+        @consumption-data-retrieved="onConsumptionDataRetrieved"
+        @show-message="showMessage"
+      />
+    </div>
+
     <!-- Success Dialog -->
     <v-dialog v-model="showSuccessDialog" max-width="480">
       <v-card>
@@ -168,7 +382,6 @@
 /* eslint-disable max-len */
 import { mapState, mapActions, mapGetters } from 'vuex';
 import BillingPeriodSelector from '../components/billing/BillingPeriodSelector.vue';
-import ManualDataEntryForm from '../components/billing/ManualDataEntryForm.vue';
 import BillBreakdownDisplay from '../components/billing/BillBreakdownDisplay.vue';
 import BillSaveComponent from '../components/billing/BillSaveComponent.vue';
 import costCategoryMixin from '../mixins/costCategoryMixin';
@@ -182,7 +395,6 @@ export default {
 
   components: {
     BillingPeriodSelector,
-    ManualDataEntryForm,
     BillBreakdownDisplay,
     BillSaveComponent,
   },
@@ -201,6 +413,13 @@ export default {
     return {
       currentStep: '1',
       editStep: 1,
+      period: { startDate: null, endDate: null },
+      startDateMenu: false,
+      endDateMenu: false,
+      dataEntryMode: 'manual',
+      loadingConsumption: false,
+      consumptionError: null,
+      manualReading: { initial: 0, final: 0 },
       originalRecord: null,
       consumptionData: null,
       manualData: {
@@ -225,6 +444,86 @@ export default {
   computed: {
     ...mapState('billing', ['loading', 'error']),
     ...mapGetters('billing', ['isEditMode']),
+
+    formattedStartDate() {
+      return this.period.startDate ? this.$formatDate(this.period.startDate) : '';
+    },
+
+    formattedEndDate() {
+      return this.period.endDate ? this.$formatDate(this.period.endDate) : '';
+    },
+
+    billingDurationDays() {
+      if (!this.period.startDate || !this.period.endDate) return 0;
+      const diff = Math.abs(new Date(this.period.endDate) - new Date(this.period.startDate));
+      return Math.floor(diff / 86400000) + 1;
+    },
+
+    calculatedConsumption() {
+      const initial = parseFloat(this.manualReading.initial) || 0;
+      const final = parseFloat(this.manualReading.final) || 0;
+      return final - initial;
+    },
+
+    formattedTotalConsumption() {
+      return (parseFloat(this.consumptionData?.totalConsumption) || 0).toLocaleString();
+    },
+
+    touUnitLines() {
+      const labels = {
+        onPeak: 'ON PEAK',
+        offPeak: 'OFF PEAK',
+        sunday: 'SAT/SUN',
+        misc: 'MISC',
+      };
+      return Object.keys(this.manualData.timeOfUseUnits || {})
+        .map((key) => ({ key, label: labels[key] || key.toUpperCase() }));
+    },
+
+    touDemandLines() {
+      const labels = {
+        onPeak: 'ON PEAK',
+        offPeak: 'OFF PEAK',
+        sunday: 'SUNDAY',
+      };
+      return Object.entries(this.manualData.timeOfUseDemand || {})
+        .map(([key, line]) => ({
+          key,
+          label: labels[key] || key.toUpperCase(),
+          rate: parseFloat(line?.rate) || 0,
+        }));
+    },
+
+    touTotalUnits() {
+      return Object.values(this.manualData.timeOfUseUnits || {})
+        .reduce((sum, line) => sum + (parseFloat(line?.units) || 0), 0);
+    },
+
+    formattedTouTotal() {
+      return this.touTotalUnits.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+
+    formattedTouDemandTotal() {
+      return this.timeOfUseDemandChargeTotal.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+
+    showSingleKvaDemandInput() {
+      return !this.isTimeOfUseMode || !this.shouldSplitDemandByTouPeriod;
+    },
+
+    showManualKvaDemandCharges() {
+      return !this.isTimeOfUseMode && !this.usesCalculatedDemandCharge;
+    },
+
+    showTimeOfUseDemandSplit() {
+      return this.isTimeOfUseMode && this.shouldSplitDemandByTouPeriod;
+    },
 
     periodSelectorData() {
       const billingPeriod = this.consumptionData?.billingPeriod || this.originalRecord?.billingPeriod;
@@ -267,7 +566,7 @@ export default {
       const unitCostForBilling = this.calculateUnitCostForBilling(this.calculatedBill);
       const calculatedCharges = {
         ...this.calculatedBill.calculatedCharges,
-        totalCalculated: this.isTimeOfUseMode
+        totalCalculated: this.shouldUseBillingUnitCost
           ? calculateTimeOfUseTotalCalculated(this.calculatedBill)
           : this.calculatedBill.calculatedCharges?.totalCalculated,
       };
@@ -299,7 +598,7 @@ export default {
 
       const calculatedCharges = {
         ...this.calculatedBill.calculatedCharges,
-        totalCalculated: this.isTimeOfUseMode
+        totalCalculated: this.shouldUseBillingUnitCost
           ? calculateTimeOfUseTotalCalculated(this.calculatedBill)
           : this.calculatedBill.calculatedCharges?.totalCalculated,
       };
@@ -324,7 +623,11 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return this.isTimeOfUseMode || this.calculatedBill?.calculationMode === 'TIME_OF_USE';
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && (
+          this.isTimeOfUseMode
+          || this.calculatedBill?.calculationMode === 'TIME_OF_USE'
+        );
     },
 
     stepNumber() {
@@ -464,6 +767,14 @@ export default {
       this.originalRecord = record;
       this.consumptionData = this.buildRecordConsumptionData(record);
       this.manualData = this.buildManualDataFromRecord(record);
+      this.period = {
+        startDate: this.consumptionData?.billingPeriod?.startDate || null,
+        endDate: this.consumptionData?.billingPeriod?.endDate || null,
+      };
+      this.manualReading = {
+        initial: parseFloat(this.consumptionData?.initialReading) || 0,
+        final: parseFloat(this.consumptionData?.finalReading) || 0,
+      };
     },
 
     getTimeOfUseUnitsFrom(data = {}) {
@@ -683,6 +994,111 @@ export default {
       this.calculatedBill = null;
     },
 
+    onPeriodInput(menu) {
+      if (menu === 'start') {
+        this.startDateMenu = false;
+      } else {
+        this.endDateMenu = false;
+      }
+
+      if (this.consumptionData) {
+        this.consumptionData = {
+          ...this.consumptionData,
+          billingPeriod: { ...this.period },
+        };
+        this.markDraftForRecalculation();
+      }
+    },
+
+    async fetchConsumptionData() {
+      if (!this.period.startDate || !this.period.endDate || !this.$refs.periodSelector) {
+        return;
+      }
+
+      this.loadingConsumption = true;
+      this.consumptionError = null;
+
+      try {
+        this.$refs.periodSelector.billingPeriod = {
+          startDate: this.period.startDate,
+          endDate: this.period.endDate,
+        };
+        await this.$refs.periodSelector.fetchAutomaticConsumptionData();
+      } catch (error) {
+        this.consumptionError = error.message || 'Failed to fetch consumption data';
+      } finally {
+        this.loadingConsumption = false;
+      }
+    },
+
+    confirmManualConsumption() {
+      const consumptionData = {
+        totalConsumption: this.isTimeOfUseMode ? this.touTotalUnits : this.calculatedConsumption,
+        initialReading: this.isTimeOfUseMode ? null : (parseFloat(this.manualReading.initial) || 0),
+        finalReading: this.isTimeOfUseMode ? null : (parseFloat(this.manualReading.final) || 0),
+        billingPeriod: { ...this.period },
+        dataSource: 'manual',
+        touBreakdown: this.manualData.timeOfUseUnits || {},
+        demandBreakdown: this.manualData.timeOfUseDemand || {},
+      };
+
+      this.onConsumptionDataRetrieved({
+        billingPeriod: { ...this.period },
+        consumptionData,
+      });
+    },
+
+    syncTouLine(key) {
+      const line = this.manualData.timeOfUseUnits?.[key];
+      if (!line) return;
+
+      const final = parseFloat(line.finalReading) || 0;
+      const initial = parseFloat(line.initialReading) || 0;
+      const units = Math.max(final - initial, 0);
+
+      this.$set(this.manualData.timeOfUseUnits, key, {
+        ...line,
+        units,
+        difference: units,
+      });
+      this.confirmManualConsumption();
+    },
+
+    syncDemandLine(key, rate) {
+      const line = this.manualData.timeOfUseDemand?.[key] || {};
+      this.$set(this.manualData.timeOfUseDemand, key, {
+        ...line,
+        kw: parseFloat(line.kw) || 0,
+        rate,
+      });
+      this.markDraftForRecalculation();
+    },
+
+    formatTouUnits(key) {
+      const units = parseFloat(this.manualData.timeOfUseUnits?.[key]?.units) || 0;
+      return units.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+
+    formatRate(rate) {
+      return (parseFloat(rate) || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
+      });
+    },
+
+    formatDemandCharge(key) {
+      const line = this.manualData.timeOfUseDemand?.[key] || {};
+      const kw = Math.max(parseFloat(line.kw) || 0, 0);
+      const rate = parseFloat(line.rate) || 0;
+      return (kw * rate).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+
     async loadRecord() {
       // Validate ID prop
       if (!this.id || this.id.trim() === '') {
@@ -844,7 +1260,7 @@ export default {
     },
 
     calculateUnitCostForBilling() {
-      if (!this.isTimeOfUseMode) {
+      if (!this.shouldUseBillingUnitCost) {
         return 0;
       }
 
@@ -880,7 +1296,7 @@ export default {
 
       const kvaDemand = parseFloat(this.manualData.kvaDemand) || 0;
       return kvaDemand > 0
-        ? { onPeak: { kw: kvaDemand, categoryCode: 'ON_PEAK_DEMAND_CHARGE' } }
+        ? {}
         : {};
     },
 
@@ -954,5 +1370,22 @@ export default {
 </script>
 
 <style scoped>
-/* no custom styles needed */
+.field-section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.45);
+  margin-bottom: 6px;
+}
+
+.tou-table {
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 4px;
+}
+
+.tou-input {
+  max-width: 120px;
+  margin: 2px auto;
+}
 </style>

@@ -3,6 +3,7 @@ import {
   STANDARD_TARIFF_PERCENTAGE_CODES,
   getDefaultPercentageDependencies,
   getChargeDefinition,
+  normalizePercentageAppliesTo,
 } from './chargeMaster';
 
 function calculateBillingDays(billingPeriod = {}) {
@@ -66,23 +67,7 @@ function isBaseChargeCategory(category = {}) {
 
 function getPercentageAppliesTo(category = {}) {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
-
-  if (Array.isArray(appliesTo)) {
-    return appliesTo.filter(Boolean);
-  }
-
-  if (typeof appliesTo === 'string') {
-    try {
-      const parsed = JSON.parse(appliesTo);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(Boolean);
-      }
-    } catch (error) {
-      return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
-    }
-  }
-
-  return [];
+  return normalizePercentageAppliesTo(appliesTo);
 }
 
 function isDailyRate(rate = {}) {

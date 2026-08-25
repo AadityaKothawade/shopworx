@@ -105,7 +105,7 @@
       </v-row>
 
       <!-- Error Display -->
-      <v-row v-if="error">
+      <v-row v-if="error && !saved">
         <v-col cols="12">
           <v-alert
             type="error"
@@ -276,6 +276,11 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
+    },
+
+    isTimeOfUseMode() {
       return isTimeOfUseBillingMode(this.billingMode);
     },
 
@@ -304,7 +309,7 @@ export default {
     },
 
     formattedSaveTime() {
-      return this.saveTime ? new Date(this.saveTime).toLocaleString() : 'N/A';
+      return this.saveTime ? this.saveTime.toLocaleString() : 'N/A';
     },
 
     // Variance calculations
@@ -462,7 +467,7 @@ export default {
     buildPersistedRecordData(source = this.currentBillData) {
       const billData = source || {};
       const manualData = this.editMode ? (this.manualData || {}) : {};
-      const isTimeOfUseMode = this.shouldUseBillingUnitCost;
+      const { isTimeOfUseMode } = this;
       const shouldPersistSplitDemand = isTimeOfUseMode && this.shouldSplitDemandByTouPeriod();
       const timeOfUseDemand = shouldPersistSplitDemand
         ? (manualData.timeOfUseDemand
@@ -536,7 +541,7 @@ export default {
         timeOfUseDemand,
         oilSurchargeRate,
         serviceCharge,
-        unitCostForBilling,
+        unitCostForBilling: this.shouldUseBillingUnitCost ? unitCostForBilling : 0,
         calculationMode: billData.calculationMode,
         variance,
         ratesUsed: billData.ratesUsed || [],
@@ -632,7 +637,8 @@ export default {
         }
 
         this.savedRecordId = savedRecord.id || savedRecord._id;
-        this.saveTime = savedRecord.updatedAt || savedRecord.createdAt;
+        this.saveTime = new Date();
+        this.error = null;
         this.saved = true;
       } catch (error) {
         console.error('Error saving billing record:', error);

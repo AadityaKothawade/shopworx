@@ -71,12 +71,20 @@ export const BILLING_ELEMENTS = [
         tagOrder: 6,
       },
       {
+        tagName: 'use_tou_unit_cost',
+        emgTagType: 'Boolean',
+        tagDescription: 'Use TOU Unit Cost',
+        required: true,
+        hide: false,
+        tagOrder: 7,
+      },
+      {
         tagName: 'is_active',
         emgTagType: 'Boolean',
         tagDescription: 'Is Active',
         required: true,
         hide: false,
-        tagOrder: 7,
+        tagOrder: 8,
       },
     ],
   },
@@ -370,7 +378,7 @@ export const BILLING_ELEMENTS = [
     tags: [
       {
         tagName: 'billing_period_start',
-        emgTagType: 'Double',
+        emgTagType: 'Long',
         tagDescription: 'Billing Period Start',
         required: true,
         hide: false,
@@ -378,7 +386,7 @@ export const BILLING_ELEMENTS = [
       },
       {
         tagName: 'billing_period_end',
-        emgTagType: 'Double',
+        emgTagType: 'Long',
         tagDescription: 'Billing Period End',
         required: true,
         hide: false,

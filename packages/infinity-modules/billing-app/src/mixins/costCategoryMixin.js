@@ -4,7 +4,6 @@
  */
 
 import { mapGetters } from 'vuex';
-import { CostCategory } from '../types';
 import { getCostCategoryColor, getCostCategoryIcon } from '../utils/costCategoryIcons';
 
 export default {
@@ -24,17 +23,15 @@ export default {
      * Uses Master Data labels first and falls back to the code label.
      */
     costCategoryOptions() {
-      if (this.costCategories.length > 0) {
-        return this.costCategories.map((category) => ({
+      return [...this.costCategories]
+        .sort((a, b) => (
+          Number(a.calculation_order || a.order || 0)
+          - Number(b.calculation_order || b.order || 0)
+        ))
+        .map((category) => ({
           text: this.getMasterCategoryLabel(category),
           value: category.category_code || category.code,
         }));
-      }
-
-      return Object.values(CostCategory).map((category) => ({
-        text: this.formatCostCategory(category),
-        value: category,
-      }));
     },
   },
 

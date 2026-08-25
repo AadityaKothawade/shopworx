@@ -95,12 +95,20 @@ export function calculateTimeOfUseTotalCalculated(billData = {}) {
   return roundCurrencyValue(units * rate);
 }
 
-function createInlineRate(id, costCategory, rate, effectiveFrom, effectiveTo, description = '') {
+function createInlineRate(
+  id,
+  costCategory,
+  rate,
+  effectiveFrom,
+  effectiveTo,
+  description = '',
+  rateType = 'FIXED',
+) {
   return {
     id,
     costCategory,
     rate,
-    rateType: 'FIXED',
+    rateType,
     effectiveFrom,
     effectiveTo,
     createdBy: 'system',
@@ -110,9 +118,23 @@ function createInlineRate(id, costCategory, rate, effectiveFrom, effectiveTo, de
   };
 }
 
+function getPercentageBaseAmount(appliesTo = [], calculatedCharges = {}, defaultBaseAmount = 0) {
+  const dependencyTotal = appliesTo.reduce((sum, categoryCode) => (
+    sum + (parseFloat(calculatedCharges[categoryCode]) || 0)
+  ), 0);
+
+  return dependencyTotal > 0 ? dependencyTotal : defaultBaseAmount;
+}
+
 export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tariffData = {}) {
   const unitLines = tariffData.unitLines || consumptionData.touBreakdown || {};
   const demandLines = tariffData.demandLines || consumptionData.demandBreakdown || {};
+  const percentageCategories = Array.isArray(tariffData.percentageCategories)
+    ? tariffData.percentageCategories
+    : [];
+  const useUnitCostForBilling = tariffData.useUnitCostForBilling !== false;
+  const includeOilSurcharge = tariffData.includeOilSurcharge === true;
+  const includeServiceCharge = tariffData.includeServiceCharge === true;
   const oilSurchargeRate = parseFloat(tariffData.oilSurchargeRate) || 0;
   const serviceCharge = parseFloat(tariffData.serviceCharge) || 0;
   const periodStart = consumptionData.billingPeriod?.startDate || new Date();
@@ -120,30 +142,19 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
 
   const calculatedCharges = {};
   const ratesUsed = [];
-  const lineLabels = {
-    onPeak: 'On Peak',
-    offPeak: 'Off Peak',
-    sunday: 'Saturday/Sunday',
-    misc: 'Misc Units',
-  };
-  const unitCategoryMap = {
-    onPeak: 'ON_PEAK_UNIT_CHARGE',
-    offPeak: 'OFF_PEAK_UNIT_CHARGE',
-    sunday: 'SUNDAY_UNIT_CHARGE',
-    misc: 'MISC_UNIT_CHARGE',
-  };
-  const demandCategoryMap = {
-    onPeak: 'ON_PEAK_DEMAND_CHARGE',
-    offPeak: 'OFF_PEAK_DEMAND_CHARGE',
-    sunday: 'SUNDAY_DEMAND_CHARGE',
-  };
   const unitResult = Object.entries(unitLines).reduce((result, [key, line]) => {
     const units = parseFloat(line?.units) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = units * rate;
-    const category = line?.categoryCode
-      || unitCategoryMap[key]
-      || `${String(key).toUpperCase()}_UNIT_CHARGE`;
+    const category = line?.categoryCode;
+    const lineLabel = line?.label || key;
+
+    if (!category) {
+      return {
+        ...result,
+        totalUnits: result.totalUnits + units,
+      };
+    }
 
     return {
       totalUnitCharges: result.totalUnitCharges + amount,
@@ -160,7 +171,7 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
           rate,
           periodStart,
           periodEnd,
-          `${lineLabels[key] || key} unit charge`,
+          `${lineLabel} unit charge`,
         ),
       ],
     };
@@ -182,9 +193,12 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
     const kw = parseFloat(line?.kw) || 0;
     const rate = parseFloat(line?.rate) || 0;
     const amount = kw * rate;
-    const category = line?.categoryCode
-      || demandCategoryMap[key]
-      || `${String(key).toUpperCase()}_DEMAND_CHARGE`;
+    const category = line?.categoryCode;
+    const lineLabel = line?.label || key;
+
+    if (!category) {
+      return result;
+    }
 
     return {
       totalDemandCharges: result.totalDemandCharges + amount,
@@ -200,7 +214,7 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
           rate,
           periodStart,
           periodEnd,
-          `${lineLabels[key] || key} demand charge`,
+          `${lineLabel} demand charge`,
         ),
       ],
     };
@@ -216,15 +230,51 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
   calculatedCharges.TOTAL_DEMAND_CHARGES = (
     demandResult.totalDemandCharges
   );
-  calculatedCharges.OIL_SURCHARGE = (
-    unitResult.totalUnits * oilSurchargeRate
-  );
-  calculatedCharges.SERVICE_CHARGE = serviceCharge;
+  const oilSurchargeAmount = includeOilSurcharge
+    ? unitResult.totalUnits * oilSurchargeRate
+    : 0;
+  const serviceChargeAmount = includeServiceCharge ? serviceCharge : 0;
+
+  if (includeOilSurcharge) {
+    calculatedCharges.OIL_SURCHARGE = oilSurchargeAmount;
+  }
+
+  if (includeServiceCharge) {
+    calculatedCharges.SERVICE_CHARGE = serviceChargeAmount;
+  }
 
   const grossCalculated = unitResult.totalUnitCharges
     + demandResult.totalDemandCharges
-    + calculatedCharges.OIL_SURCHARGE
-    + serviceCharge;
+    + oilSurchargeAmount
+    + serviceChargeAmount;
+  const effectivePercentageCategories = useUnitCostForBilling ? [] : percentageCategories;
+  const percentageTotal = effectivePercentageCategories.reduce((sum, category) => {
+    const categoryCode = category.categoryCode || category.category_code;
+    const rate = parseFloat(category.rate);
+    if (!categoryCode || Number.isNaN(rate)) {
+      return sum;
+    }
+
+    const baseAmount = getPercentageBaseAmount(
+      category.percentageAppliesTo || category.percentage_applies_to || [],
+      calculatedCharges,
+      grossCalculated,
+    );
+    const amount = roundCurrencyValue((baseAmount * rate) / 100);
+    calculatedCharges[categoryCode] = amount;
+    ratesUsed.push(createInlineRate(
+      `time-of-use-percentage-${categoryCode}`,
+      categoryCode,
+      rate,
+      periodStart,
+      periodEnd,
+      'Percentage charge',
+      'PERCENTAGE',
+    ));
+
+    return sum + amount;
+  }, 0);
+  const directCalculatedAmount = roundCurrencyValue(grossCalculated + percentageTotal);
   const unitCostForBilling = calculateTimeOfUseBillingRate({
     subtotal: grossCalculated,
     calculatedCharges: {
@@ -242,18 +292,22 @@ export function calculateTimeOfUseBill(consumptionData = {}, kvaDemand = 0, tari
   calculatedCharges.TOTAL_UNITS = unitResult.totalUnits;
   calculatedCharges.GROSS_CALCULATED = grossCalculated;
   calculatedCharges.BILLING_UNIT_COST = unitCostForBilling;
-  calculatedCharges.totalCalculated = billingAdjustedAmount;
+  calculatedCharges.totalCalculated = useUnitCostForBilling
+    ? billingAdjustedAmount
+    : directCalculatedAmount;
 
-  ratesUsed.push(createInlineRate(
-    'time-of-use-oil-surcharge',
-    'OIL_SURCHARGE',
-    oilSurchargeRate,
-    periodStart,
-    periodEnd,
-    'Oil surcharge',
-  ));
+  if (includeOilSurcharge) {
+    ratesUsed.push(createInlineRate(
+      'time-of-use-oil-surcharge',
+      'OIL_SURCHARGE',
+      oilSurchargeRate,
+      periodStart,
+      periodEnd,
+      'Oil surcharge',
+    ));
+  }
 
-  if (unitCostForBilling > 0) {
+  if (useUnitCostForBilling && unitCostForBilling > 0) {
     ratesUsed.push(createInlineRate(
       'time-of-use-billing-unit-cost',
       'BILLING_UNIT_COST',

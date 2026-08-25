@@ -1,13 +1,14 @@
 <template>
   <div>
     <!-- Header with Filters -->
-    <v-card class="mb-4">
-      <v-card-title>
+    <v-card class="mb-3 filter-card">
+      <v-card-title class="filter-card-title">
         <v-icon left>mdi-history</v-icon>
         {{ $t('billing.history.title') }}
         <v-spacer />
         <v-btn
           color="primary"
+          small
           @click="refreshData"
           :loading="loading"
         >
@@ -16,9 +17,9 @@
         </v-btn>
       </v-card-title>
 
-      <v-card-text>
+      <v-card-text class="filter-card-text">
         <!-- Filters -->
-        <v-row>
+        <v-row dense align="end">
           <v-col cols="12" md="3">
             <v-menu
               v-model="startDateMenu"
@@ -35,6 +36,8 @@
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
+                  dense
+                  hide-details
                   @click:clear="filters.startDate = null"
                   v-bind="attrs"
                   v-on="on"
@@ -63,6 +66,8 @@
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
+                  dense
+                  hide-details
                   @click:clear="filters.endDate = null"
                   v-bind="attrs"
                   v-on="on"
@@ -82,6 +87,8 @@
               :label="$t('billing.history.varianceStatus')"
               prepend-icon="mdi-compare"
               clearable
+              dense
+              hide-details
             />
           </v-col>
 
@@ -92,6 +99,8 @@
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
+              dense
+              hide-details
             />
           </v-col>
 
@@ -102,12 +111,14 @@
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
+              dense
+              hide-details
             />
           </v-col>
         </v-row>
 
         <!-- Search Bar -->
-        <v-row>
+        <v-row dense align="center" class="mt-3">
           <v-col cols="12" md="8">
             <v-text-field
               v-model="searchText"
@@ -116,13 +127,15 @@
               clearable
               outlined
               dense
+              hide-details
               :placeholder="$t('billing.history.searchPlaceholder')"
               @input="performSearch"
             />
           </v-col>
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="4" class="filter-actions">
             <v-btn
               color="success"
+              small
               @click="exportAllRecords"
               :disabled="filteredBillingRecords.length === 0"
             >
@@ -132,6 +145,7 @@
             <v-btn
               color="info"
               class="ml-2"
+              small
               @click="exportSummary"
               :disabled="filteredBillingRecords.length === 0"
             >
@@ -141,11 +155,12 @@
           </v-col>
         </v-row>
 
-        <v-row>
+        <v-row dense>
           <v-col cols="12" class="text-right">
             <v-btn
               color="grey"
               text
+              small
               @click="clearFilters"
             >
               {{ $t('billing.actions.clearFilters') }}
@@ -153,6 +168,7 @@
             <v-btn
               color="primary"
               class="ml-2"
+              small
               @click="applyFilters"
             >
               {{ $t('billing.actions.applyFilters') }}
@@ -858,6 +874,20 @@ export default {
 </script>
 
 <style scoped>
+.filter-card-title {
+  min-height: 48px;
+  padding: 10px 16px 6px;
+}
+
+.filter-card-text {
+  padding: 8px 16px 12px;
+}
+
+.filter-actions {
+  align-items: center;
+  display: flex;
+}
+
 .table-action-group {
   display: inline-flex;
   align-items: center;
