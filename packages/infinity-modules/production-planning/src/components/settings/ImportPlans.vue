@@ -133,6 +133,7 @@ export default {
   computed: {
     ...mapState('webApp', ['appSchema']),
     ...mapState('user', ['me', 'licenses']),
+    ...mapState('productionPlanning', ['parts']),
     ...mapGetters('productionPlanning', ['partMatrixTags']),
     isCnc() {
       return this.licenses.length === 1 && this.licenses[0].assetId === 9;
@@ -161,10 +162,12 @@ export default {
         emgTagType: 'string',
       });
     }
+    this.fetchParts();
   },
   methods: {
     ...mapMutations('helper', ['setAlert']),
     ...mapActions('productionPlanning', [
+      'fetchParts',
       'fetchPartMatrix',
       'fetchLastPlan',
       'getScheduledEnd',
@@ -356,6 +359,13 @@ export default {
         ...{ [this.mappedTags[key] || key]: obj[key] },
       }), {});
     },
+    getPartNetweight(partname) {
+      const part = this.parts && this.parts.find((item) => item.partname === partname);
+      if (part && part.netweight !== undefined && part.netweight !== null && part.netweight !== '') {
+        return parseFloat(part.netweight);
+      }
+      return '';
+    },
     async validateData() {
       this.missingData = this.missingRequiredData();
       this.invalidDataTypes = this.validateDataType();
@@ -402,6 +412,9 @@ export default {
     },
     async validatePartMatrix() {
       const res = [];
+      if (!this.parts || !this.parts.length) {
+        await this.fetchParts();
+      }
       await Promise.all(this.records.map(async (rec, index) => {
         const partMatrixList = await this.fetchPartMatrix({ partname: rec.partname });
         if (partMatrixList && partMatrixList.length) {
@@ -422,6 +435,7 @@ export default {
               acc[cur.tagName] = selectedMatrix[cur.tagName];
               return acc;
             }, {});
+            const netweight = this.getPartNetweight(rec.partname);
             let sortindex = 0;
             if (index === 0) {
               sortindex = await this.setSortIndex();
@@ -431,6 +445,7 @@ export default {
             this.records[index] = {
               ...rec,
               ...partMatrix,
+              netweight,
               sortindex,
               assetid: selectedMatrix.assetid,
               activecavity: partMatrix.cavity,
