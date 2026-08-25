@@ -1063,6 +1063,12 @@ export default {
       let payload = [{
         ...partMatrix,
         ...this.plan,
+        netweight: this.selectedPart
+          && this.selectedPart.netweight !== undefined
+          && this.selectedPart.netweight !== null
+          && this.selectedPart.netweight !== ''
+          ? parseFloat(this.selectedPart.netweight)
+          : '',
         customer: this.selectedCustomer || this.plan.customer || '',
         color: this.selectedColor,
         scheduledstart: new Date(this.plan.scheduledstart).getTime(),
