@@ -411,31 +411,12 @@ export default {
 
     timeOfUseUnitLines() {
       const lines = buildTimeOfUseUnitLines(this.costCategories);
-      return lines.length ? lines : [
-        {
-          key: 'onPeak', categoryCode: 'ON_PEAK_UNIT_CHARGE', label: 'ON PEAK', rate: 4.1025,
-        },
-        {
-          key: 'offPeak', categoryCode: 'OFF_PEAK_UNIT_CHARGE', label: 'OFF PEAK', rate: 2.5849,
-        },
-        {
-          key: 'sunday', categoryCode: 'SUNDAY_UNIT_CHARGE', label: 'SAT/SUNDAY', rate: 2.5849,
-        },
-        {
-          key: 'misc', categoryCode: 'MISC_UNIT_CHARGE', label: 'MISC UNITS', rate: 3.3437,
-        },
-      ];
+      return lines;
     },
 
     timeOfUseDemandLines() {
       const lines = buildTimeOfUseDemandLines(this.costCategories);
-      const fallbackLines = [
-        { key: 'onPeak', categoryCode: 'ON_PEAK_DEMAND_CHARGE', label: 'ON PEAK' },
-        { key: 'offPeak', categoryCode: 'OFF_PEAK_DEMAND_CHARGE', label: 'OFF PEAK' },
-        { key: 'sunday', categoryCode: 'SUNDAY_DEMAND_CHARGE', label: 'SUNDAY MAX DEMAND' },
-      ];
-
-      return (lines.length ? lines : fallbackLines).map((line) => ({
+      return lines.map((line) => ({
         ...line,
         rate: this.getCurrentTimeOfUseDemandRate(line),
       }));
@@ -727,15 +708,9 @@ export default {
         }
 
         this.timeOfUseDemandRatesLoadingKey = loadKey;
-        const rateCategories = {
-          onPeak: ['ON_PEAK_DEMAND_CHARGE'],
-          offPeak: ['OFF_PEAK_DEMAND_CHARGE'],
-          sunday: ['SUNDAY_DEMAND_CHARGE'],
-        };
-
-        const ratePairs = Object.entries(rateCategories).map(([key, categoryCodes]) => [
-          key,
-          this.getEffectiveRateValueFromState(categoryCodes, billingDate),
+        const ratePairs = this.timeOfUseDemandLines.map((line) => [
+          line.key,
+          this.getEffectiveRateValueFromState([line.categoryCode], billingDate),
         ]);
 
         const rateMap = Object.fromEntries(ratePairs);

@@ -23,6 +23,7 @@
               v-model="selectedCategory"
               :items="costCategoryOptions"
               label="Select Cost Category for Analysis"
+              no-data-text="Not available"
               outlined
               dense
               @change="analyzeCategory"

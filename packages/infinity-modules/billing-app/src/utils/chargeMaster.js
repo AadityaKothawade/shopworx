@@ -166,8 +166,51 @@ export function hasAnyChargeCode(records = [], codes = []) {
   return codes.some((code) => activeCodes.has(code));
 }
 
+function formatChargeLabel(code = '') {
+  return String(code || '')
+    .toLowerCase()
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function toLineKey(code = '') {
+  const words = String(code || '')
+    .toLowerCase()
+    .replace(/_charge$/, '')
+    .split('_')
+    .filter(Boolean);
+
+  return words.map((word, index) => (
+    index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)
+  )).join('');
+}
+
+function inferChargeDefinition(code = '') {
+  if (!code) return null;
+  if (code.endsWith('_UNIT_CHARGE')) {
+    return {
+      label: formatChargeLabel(code),
+      chargeType: 'unit',
+      lineKey: toLineKey(code),
+      unit: 'kWh',
+    };
+  }
+
+  if (code.endsWith('_DEMAND_CHARGE')) {
+    return {
+      label: formatChargeLabel(code),
+      chargeType: 'demand',
+      lineKey: toLineKey(code),
+      unit: 'kW',
+    };
+  }
+
+  return null;
+}
+
 export function getChargeDefinition(code = '') {
-  return CHARGE_FIELD_CONFIG[code] || null;
+  return CHARGE_FIELD_CONFIG[code] || inferChargeDefinition(code);
 }
 
 export function buildTimeOfUseUnitLines(records = []) {
@@ -175,7 +218,12 @@ export function buildTimeOfUseUnitLines(records = []) {
     .map((category) => {
       const code = getChargeCategoryCode(category);
       const config = getChargeDefinition(code);
-      if (!config || config.chargeType !== 'unit' || !TIME_OF_USE_UNIT_CODES.includes(code)) {
+      if (
+        !config
+        || config.chargeType !== 'unit'
+        || code === 'OIL_SURCHARGE'
+        || (!TIME_OF_USE_UNIT_CODES.includes(code) && !code.endsWith('_UNIT_CHARGE'))
+      ) {
         return null;
       }
 
@@ -194,7 +242,14 @@ export function buildTimeOfUseDemandLines(records = []) {
     .map((category) => {
       const code = getChargeCategoryCode(category);
       const config = getChargeDefinition(code);
-      if (!config || config.chargeType !== 'demand' || !TIME_OF_USE_DEMAND_CODES.includes(code)) {
+      if (
+        !config
+        || config.chargeType !== 'demand'
+        || (
+          !TIME_OF_USE_DEMAND_CODES.includes(code)
+          && (!code.endsWith('_DEMAND_CHARGE') || code === 'KVA_DEMAND_CHARGE')
+        )
+      ) {
         return null;
       }
 
@@ -243,4 +298,26 @@ export function getDefaultPercentageDependencies(categoryCode = '') {
   }
 
   return [];
+}
+
+export function normalizePercentageAppliesTo(value) {
+  if (Array.isArray(value)) {
+    return value.filter(Boolean);
+  }
+
+  if (typeof value !== 'string') {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+  } catch (error) {
+    return value
+      .replace(/^\[/, '')
+      .replace(/\]$/, '')
+      .split(',')
+      .map((item) => item.trim().replace(/^["']|["']$/g, ''))
+      .filter(Boolean);
+  }
 }

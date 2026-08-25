@@ -27,6 +27,7 @@
                 label="Cost Category *"
                 :rules="costCategoryRules"
                 :disabled="isEditMode"
+                no-data-text="Not available"
                 outlined
                 :hint="costCategoryHint"
                 persistent-hint

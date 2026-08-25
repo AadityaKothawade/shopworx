@@ -276,6 +276,11 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
+    },
+
+    isTimeOfUseMode() {
       return isTimeOfUseBillingMode(this.billingMode);
     },
 
@@ -462,7 +467,7 @@ export default {
     buildPersistedRecordData(source = this.currentBillData) {
       const billData = source || {};
       const manualData = this.editMode ? (this.manualData || {}) : {};
-      const isTimeOfUseMode = this.shouldUseBillingUnitCost;
+      const { isTimeOfUseMode } = this;
       const shouldPersistSplitDemand = isTimeOfUseMode && this.shouldSplitDemandByTouPeriod();
       const timeOfUseDemand = shouldPersistSplitDemand
         ? (manualData.timeOfUseDemand
@@ -536,7 +541,7 @@ export default {
         timeOfUseDemand,
         oilSurchargeRate,
         serviceCharge,
-        unitCostForBilling,
+        unitCostForBilling: this.shouldUseBillingUnitCost ? unitCostForBilling : 0,
         calculationMode: billData.calculationMode,
         variance,
         ratesUsed: billData.ratesUsed || [],

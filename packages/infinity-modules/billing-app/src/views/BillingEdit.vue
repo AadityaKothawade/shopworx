@@ -566,7 +566,7 @@ export default {
       const unitCostForBilling = this.calculateUnitCostForBilling(this.calculatedBill);
       const calculatedCharges = {
         ...this.calculatedBill.calculatedCharges,
-        totalCalculated: this.isTimeOfUseMode
+        totalCalculated: this.shouldUseBillingUnitCost
           ? calculateTimeOfUseTotalCalculated(this.calculatedBill)
           : this.calculatedBill.calculatedCharges?.totalCalculated,
       };
@@ -598,7 +598,7 @@ export default {
 
       const calculatedCharges = {
         ...this.calculatedBill.calculatedCharges,
-        totalCalculated: this.isTimeOfUseMode
+        totalCalculated: this.shouldUseBillingUnitCost
           ? calculateTimeOfUseTotalCalculated(this.calculatedBill)
           : this.calculatedBill.calculatedCharges?.totalCalculated,
       };
@@ -623,7 +623,11 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return this.isTimeOfUseMode || this.calculatedBill?.calculationMode === 'TIME_OF_USE';
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && (
+          this.isTimeOfUseMode
+          || this.calculatedBill?.calculationMode === 'TIME_OF_USE'
+        );
     },
 
     stepNumber() {
@@ -1256,7 +1260,7 @@ export default {
     },
 
     calculateUnitCostForBilling() {
-      if (!this.isTimeOfUseMode) {
+      if (!this.shouldUseBillingUnitCost) {
         return 0;
       }
 
@@ -1292,7 +1296,7 @@ export default {
 
       const kvaDemand = parseFloat(this.manualData.kvaDemand) || 0;
       return kvaDemand > 0
-        ? { onPeak: { kw: kvaDemand, categoryCode: 'ON_PEAK_DEMAND_CHARGE' } }
+        ? {}
         : {};
     },
 

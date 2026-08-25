@@ -22,6 +22,7 @@ import { calculateStandardTariffBill } from '../utils/standardTariffBilling';
 import {
   TIME_OF_USE_DEMAND_CODES,
   TIME_OF_USE_UNIT_CODES,
+  normalizePercentageAppliesTo,
 } from '../utils/chargeMaster';
 
 const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
@@ -44,7 +45,7 @@ const getApiBaseUrl = () => {
     return configuredBaseUrl;
   }
 
-  return 'http://repo.shopworx.io:1015';
+  return '';
 };
 
 const API_CONFIG = {
@@ -102,21 +103,7 @@ const sanitizeApiPayload = (payload = {}, allowedFields = new Set()) => Object.f
 
 const getPercentageAppliesTo = (category = {}) => {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
-
-  if (Array.isArray(appliesTo)) {
-    return appliesTo;
-  }
-
-  if (typeof appliesTo === 'string') {
-    try {
-      const parsed = JSON.parse(appliesTo);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
-    }
-  }
-
-  return [];
+  return normalizePercentageAppliesTo(appliesTo);
 };
 
 const getRateCategoryCode = (rate = {}) => (
@@ -689,6 +676,7 @@ export class RealBillingAppConfigService {
       currencyDecimalPlaces: parseInt(record.currency_decimal_places, 10) || 2,
       timeOfUse: record.time_of_use === true,
       splitDemandByTouPeriod: record.split_demand_by_tou_period === true,
+      useTouUnitCost: record.use_tou_unit_cost !== false,
       isActive: record.is_active !== false,
       createdAt: record.created_at ? DateUtils.fromUTCTimestamp(record.created_at) : null,
       updatedAt: record.updated_at ? DateUtils.fromUTCTimestamp(record.updated_at) : null,
@@ -703,6 +691,7 @@ export class RealBillingAppConfigService {
       currency_decimal_places: parseInt(config.currencyDecimalPlaces, 10) || 2,
       time_of_use: config.timeOfUse === true,
       split_demand_by_tou_period: config.splitDemandByTouPeriod === true,
+      use_tou_unit_cost: config.useTouUnitCost !== false,
       is_active: config.isActive !== false,
     };
   }
@@ -1447,9 +1436,11 @@ export class RealBillingCalculationService {
           const value = parseFloat(rate?.rate);
           return Number.isNaN(value) ? null : value;
         };
-        const applyLineRates = (lines = {}, rateCodesByKey = {}) => Object.fromEntries(
+        const applyLineRates = (lines = {}) => Object.fromEntries(
           Object.entries(lines).map(([key, line]) => {
-            const rateValue = getEffectiveRateValue(...(rateCodesByKey[key] || []));
+            const rateValue = getEffectiveRateValue(
+              ...[line?.categoryCode].filter(Boolean),
+            );
 
             return [
               key,
@@ -1462,25 +1453,41 @@ export class RealBillingCalculationService {
         );
         const unitLines = applyLineRates(
           options.tariffData?.unitLines || consumptionData.touBreakdown || {},
-          {
-            onPeak: ['ON_PEAK_UNIT_CHARGE'],
-            offPeak: ['OFF_PEAK_UNIT_CHARGE'],
-            sunday: ['SUNDAY_UNIT_CHARGE'],
-            misc: ['MISC_UNIT_CHARGE'],
-          },
         );
         const demandLines = applyLineRates(
           options.tariffData?.demandLines || consumptionData.demandBreakdown || {},
-          {
-            onPeak: ['ON_PEAK_DEMAND_CHARGE'],
-            offPeak: ['OFF_PEAK_DEMAND_CHARGE'],
-            sunday: ['SUNDAY_DEMAND_CHARGE'],
-          },
         );
         const oilSurchargeRate = getEffectiveRateValue(
           'OIL_SURCHARGE',
         );
         const serviceCharge = getEffectiveRateValue('SERVICE_CHARGE');
+        const hasOilSurcharge = calculationCategories.some(
+          (category) => category.category_code === 'OIL_SURCHARGE',
+        );
+        const hasServiceCharge = calculationCategories.some(
+          (category) => category.category_code === 'SERVICE_CHARGE',
+        );
+        const percentageCategories = calculationCategories
+          .map((category) => {
+            const categoryCode = category.category_code;
+            const rate = rates[categoryCode];
+            const rateType = String(rate?.rate_type || rate?.rateType || '').toUpperCase();
+            const baseChargeValue = category.is_base_charge ?? category.isBaseCharge;
+            const isBaseCharge = typeof baseChargeValue === 'string'
+              ? baseChargeValue.toLowerCase() === 'true'
+              : baseChargeValue === true;
+
+            if (isBaseCharge && rateType !== 'PERCENTAGE') {
+              return null;
+            }
+
+            return rate ? {
+              categoryCode,
+              rate: rate.rate,
+              percentageAppliesTo: getPercentageAppliesTo(category),
+            } : null;
+          })
+          .filter(Boolean);
 
         return calculateTimeOfUseBill(consumptionData, parsedKvaDemand, {
           ...options.tariffData,
@@ -1488,6 +1495,10 @@ export class RealBillingCalculationService {
           demandLines,
           oilSurchargeRate: oilSurchargeRate ?? (parseFloat(options.tariffData?.oilSurchargeRate) || 0),
           serviceCharge: serviceCharge ?? (parseFloat(options.tariffData?.serviceCharge) || 0),
+          includeOilSurcharge: hasOilSurcharge,
+          includeServiceCharge: hasServiceCharge,
+          percentageCategories,
+          useUnitCostForBilling: appConfig.getBillingCapabilities().useTouUnitCost === true,
         });
       }
 
@@ -1508,18 +1519,20 @@ export class RealBillingCalculationService {
       const tariffData = options.tariffData || {};
       const timeOfUseUnits = tariffData.unitLines || consumptionData.touBreakdown || {};
       const demandBreakdown = tariffData.demandLines || consumptionData.demandBreakdown || {};
-      const unitConsumptionByCategory = {
-        ON_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.onPeak?.units) || 0,
-        OFF_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.offPeak?.units) || 0,
-        SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
-        SATURDAY_SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
-        MISC_UNIT_CHARGE: parseFloat(timeOfUseUnits.misc?.units) || 0,
-      };
-      const demandByCategory = {
-        ON_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.onPeak?.kw) || parsedKvaDemand,
-        OFF_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.offPeak?.kw) || 0,
-        SUNDAY_DEMAND_CHARGE: parseFloat(demandBreakdown.sunday?.kw) || 0,
-      };
+      const unitConsumptionByCategory = Object.values(timeOfUseUnits)
+        .reduce((unitsByCategory, line = {}) => {
+          if (line.categoryCode) {
+            unitsByCategory[line.categoryCode] = parseFloat(line.units) || 0;
+          }
+          return unitsByCategory;
+        }, {});
+      const demandByCategory = Object.values(demandBreakdown)
+        .reduce((demandByCategoryCode, line = {}) => {
+          if (line.categoryCode) {
+            demandByCategoryCode[line.categoryCode] = parseFloat(line.kw) || 0;
+          }
+          return demandByCategoryCode;
+        }, {});
       const sortedCategories = [...calculationCategories].sort(
         (a, b) => (parseInt(a.calculation_order, 10) || 0) - (parseInt(b.calculation_order, 10) || 0),
       );

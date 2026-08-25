@@ -37,6 +37,7 @@
           :items="costCategoryOptions"
           label="Filter by Cost Category"
           clearable
+          no-data-text="Not available"
           outlined
           dense
         ></v-select>

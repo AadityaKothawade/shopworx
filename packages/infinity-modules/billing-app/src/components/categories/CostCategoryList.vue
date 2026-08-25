@@ -478,6 +478,7 @@
 import { mapGetters } from 'vuex';
 import { CostCategoriesService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
+import { normalizePercentageAppliesTo } from '../../utils/chargeMaster';
 
 export default {
   name: 'CostCategoryList',
@@ -722,27 +723,7 @@ export default {
     },
 
     normalizePercentageAppliesTo(value) {
-      if (Array.isArray(value)) {
-        return value.filter(Boolean);
-      }
-
-      if (typeof value === 'string') {
-        try {
-          const parsed = JSON.parse(value);
-          return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
-        } catch (error) {
-          const categoryCodes = this.costCategories.map((cat) => cat.category_code);
-          const matchedCodes = categoryCodes.filter((categoryCode) => (
-            value.includes(categoryCode)
-          ));
-
-          return matchedCodes.length
-            ? matchedCodes
-            : value.split(',').map((item) => item.trim()).filter(Boolean);
-        }
-      }
-
-      return [];
+      return normalizePercentageAppliesTo(value);
     },
 
     getCategoryPayload() {

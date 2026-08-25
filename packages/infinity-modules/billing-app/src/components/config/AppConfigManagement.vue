@@ -86,6 +86,16 @@
                 :disabled="!form.timeOfUse"
               />
             </v-col>
+
+            <v-col cols="12" md="4">
+              <v-switch
+                v-model="form.useTouUnitCost"
+                label="Use TOU Unit Cost"
+                color="primary"
+                inset
+                :disabled="!form.timeOfUse"
+              />
+            </v-col>
           </v-row>
         </v-form>
       </v-card-text>
@@ -117,6 +127,7 @@ const DEFAULT_FORM = {
   currencyDecimalPlaces: 2,
   timeOfUse: true,
   splitDemandByTouPeriod: true,
+  useTouUnitCost: true,
   isActive: true,
 };
 

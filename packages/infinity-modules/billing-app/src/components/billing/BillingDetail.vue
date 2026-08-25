@@ -261,6 +261,7 @@ import BillBreakdownDisplay from './BillBreakdownDisplay.vue';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import { calculateTimeOfUseTotalCalculated } from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillingDetail',
@@ -339,7 +340,8 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isTimeOfUseBillingMode(this.billingMode);
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
     },
 
     demandLabel() {
