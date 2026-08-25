@@ -332,7 +332,7 @@
     "poProductionDashboard": "整体生产信息",
     "poPredictionDashboard": "整体预测信息",
     "rstProcessDashboard": "处理仪表板",
-    "partstatusManagement": "产品状态"
+    "liveMachine": "资产实时视图"
   },
   "account": {
     "account": "账户",

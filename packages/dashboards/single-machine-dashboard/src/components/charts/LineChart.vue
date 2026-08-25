@@ -223,7 +223,8 @@ export default {
       this.updatedseriesData(this.chart, this.seriesData);
     },
     updateCategories(chart, val) {
-      chart.xAxis[0].setCategories(val);
+      if (!chart || !chart.xAxis || !chart.xAxis[0]) return;
+      chart.xAxis[0].setCategories(val || []);
     },
     updateplotLineData(chart, val) {
       this.updatePlotLine(chart, val, this.axisvalue.plotLineLabel || '');
@@ -259,7 +260,8 @@ export default {
       });
     },
     updatedseriesData(chart, val) {
-      chart.series[0].setData(val);
+      if (!chart || !chart.series || !chart.series[0]) return;
+      chart.series[0].setData(val || []);
       this.updateAxis(chart, this.min);
     },
     updateAxis(chart, min) {

@@ -1,19 +1,12 @@
 import moment from 'moment';
 import {
-  getFirstDefinedValue,
-  getFirstPositiveNumber,
   toFiniteNumber,
   toNumberOrZero,
 } from './number.util';
 
 export const getEfficiencyValue = (production = {}, fallback = 0) => {
-  const actualQuantity = toFiniteNumber(
-    production.actualquantity ?? production.produced,
-  );
-
-  const targetQuantity = toFiniteNumber(
-    production.timeTarget ?? production.stdproduction,
-  );
+  const actualQuantity = toFiniteNumber(production.actualquantity);
+  const targetQuantity = toFiniteNumber(production.timeTarget);
 
   if (actualQuantity !== null && targetQuantity && targetQuantity > 0) {
     return (actualQuantity / targetQuantity) * 100;
@@ -30,36 +23,27 @@ export const getEfficiencyValue = (production = {}, fallback = 0) => {
   return fallback;
 };
 
-export const getTotalResinWeight = (actualQuantity, netWeight) => {
+export const getTotalResinWeight = (actualQuantity, netWeight, resinSource = null) => {
+  const anetWeightSum = toFiniteNumber(resinSource?.anetwt_sum);
+  const cycleCount = toFiniteNumber(resinSource?.sctm_count);
+  const quantity = toFiniteNumber(resinSource?.qty);
+
+  if (anetWeightSum !== null && cycleCount && quantity !== null) {
+    const resin = Math.round((((anetWeightSum / cycleCount) * quantity) / 1000));
+    return resin;
+  }
+
   if (!actualQuantity || !netWeight) {
     return '-';
   }
-
   return Math.round(((actualQuantity * netWeight) / 1000) * 1000) / 1000;
 };
 
-export const getPlanningEtaTimestamp = (plan, state = {}) => {
-  const plannedQty = toNumberOrZero(getFirstDefinedValue(
-    plan?.plannedquantity,
-    0,
-  ));
-  const actualQty = toNumberOrZero(getFirstDefinedValue(
-    plan?.actualquantity,
-    plan?.planWiseActual,
-    state.productionstatus?.actualquantity,
-    state.productionstatus?.planWiseActual,
-    0,
-  ));
-  const standardCycleTime = toNumberOrZero(getFirstDefinedValue(
-    plan?.stdcycletime,
-    state.productionstatus?.stdcycletime,
-    0,
-  ));
-  const activeCavity = toNumberOrZero(getFirstDefinedValue(
-    plan?.activecavity,
-    state.productionstatus?.activecavity,
-    1,
-  )) || 1;
+export const getPlanningEtaTimestamp = (plan) => {
+  const plannedQty = toNumberOrZero(plan?.plannedquantity);
+  const actualQty = toNumberOrZero(plan?.planWiseActual);
+  const standardCycleTime = toNumberOrZero(plan?.stdcycletime);
+  const activeCavity = toNumberOrZero(plan?.activecavity) || 1;
   const remainingQty = Math.max(plannedQty - actualQty, 0);
   const etaSeconds = (remainingQty * standardCycleTime) / activeCavity;
 
@@ -88,37 +72,9 @@ export const getEtaReadFromSources = (remainingDuration, plan = {}, state = {}) 
   return etaSeconds > 0 ? formatEtaDateTime(now + (etaSeconds * 1000)) : '-';
 };
 
-export const getPlanningNetWeight = (plan = {}, fallback = 0) => getFirstPositiveNumber(
-  plan?.netweight,
-  plan?.netWeight,
-  fallback,
-  0,
+export const getPlanningNetWeight = (plan = {}, fallback = 0) => (
+  toNumberOrZero(plan?.snetwt) || toNumberOrZero(fallback)
 );
-
-export const getCurrentDateScrapTotal = (records = [], currentDate, machineName, partname) => {
-  const reportDate = currentDate
-    ? moment(currentDate.toString(), 'YYYYMMDD').format('D-M-YYYY')
-    : '';
-
-  if (!reportDate || !machineName || !partname || partname === '-') {
-    return '-';
-  }
-
-  const totalRejected = (records || [])
-    .filter((item) => (
-      item?.date === reportDate
-      && item?.machinename === machineName
-      && item?.partname === partname
-    ))
-    .reduce((sum, item) => sum + toNumberOrZero(getFirstDefinedValue(
-      item?.rejected,
-      item?.rejectionqty,
-      item?.totalrejection,
-      0,
-    )), 0);
-
-  return totalRejected > 0 ? totalRejected : 0;
-};
 
 export const getCavityStatus = (activeCavity, cavityTotal) => {
   if (!activeCavity && !cavityTotal) {

@@ -1,13 +1,53 @@
 import { getFirstPositiveNumber } from './number.util';
 
-const LINE_STATION_SUFFIX_REGEX = /[-_](in|mid|out|final)$/i;
+export const getMachineLineName = (machine = {}) => (
+  machine.linename || machine.machinename
+);
 
-export const stripLineStationSuffix = (name) => (
-  name || ''
-).replace(LINE_STATION_SUFFIX_REGEX, '');
+export const getSelectedLineMachines = (machines = [], state = {}) => {
+  if (!machines.length) {
+    return [];
+  }
+
+  if (!state.isLineDashboard) {
+    return [
+      machines.find((machine) => machine.machinename === state.machineName) || machines[0],
+    ];
+  }
+
+  const selectedLine = state.machineName;
+  const lineMachines = machines.filter((machine) => (
+    machine.linename === selectedLine
+  ));
+  // console.log('selected machines Arrray');
+  // console.table((lineMachines.length ? lineMachines : [machines[0]]).map((machine) => ({
+  //   machinename: machine.machinename,
+  //   linename: machine.linename,
+  //   sequence: machine.sequence,
+  //   isproduction: machine.isproduction,
+  //   isdowntime: machine.isdowntime,
+  //   isrejection: machine.isrejection,
+  //   machinestatus: machine.machinestatus,
+  //   productionCount: machine.production?.length || 0,
+  // })));
+  return lineMachines.length ? lineMachines : [machines[0]];
+};
+
+export const getSelectedDashboardMachines = (machines = [], state = {}) => {
+  const lineMachines = getSelectedLineMachines(machines, state);
+  const firstMachine = lineMachines[0];
+  const productionMachine = lineMachines.find((machine) => machine.isproduction === true)
+   || firstMachine;
+  return {
+    statusMachine: lineMachines.find((machine) => machine.isdowntime === true) || firstMachine,
+    productionMachine,
+    rejectionMachine: lineMachines.find((machine) => machine.isrejection === true)
+      || productionMachine,
+  };
+};
 
 export const getStationMachineName = (lineName, stationName, machineData) => {
-  const fallbackMachineName = `${stripLineStationSuffix(lineName)}-${stationName}`;
+  const fallbackMachineName = `${lineName}-${stationName}`;
   const stationMachine = (machineData || []).find((machine) => (
     machine.machinename
     && machine.machinename.toLowerCase() === fallbackMachineName.toLowerCase()
@@ -29,48 +69,12 @@ export const getObjectOrEmpty = (value) => (
   value && typeof value === 'object' && !Array.isArray(value) ? value : {}
 );
 
-export const normalizeMachineName = (machineName, isLineDashboard = false) => {
-  const value = `${machineName || ''}`.trim();
-
-  return isLineDashboard ? stripLineStationSuffix(value) : value;
-};
-
-export const normalizeAsmValue = (value) => `${value ?? ''}`
-  .trim()
-  .toLowerCase()
-  .replace(/[\s_-]/g, '');
+export const normalizeMachineName = (machineName) => `${machineName || ''}`.trim();
 
 export const isSameMachineName = (left, right, isLineDashboard) => (
   normalizeMachineName(left, isLineDashboard).toLowerCase()
   === normalizeMachineName(right, isLineDashboard).toLowerCase()
 );
-
-export const isSameShift = (eventData, state) => {
-  const currentShift = normalizeAsmValue(state.currentShift);
-  const eventShift = normalizeAsmValue(eventData.shift);
-  const eventShiftName = normalizeAsmValue(eventData.shiftName);
-
-  if (!eventShift && !eventShiftName) {
-    return true;
-  }
-
-  return !!currentShift && (currentShift === eventShift || currentShift === eventShiftName);
-};
-
-export const isSameDate = (eventData, state) => {
-  if (eventData.type === 'plan') {
-    return true;
-  }
-
-  const currentDate = normalizeAsmValue(state.currentDate);
-  const eventDate = normalizeAsmValue(eventData.date);
-
-  if (!eventDate) {
-    return true;
-  }
-
-  return !!currentDate && !!eventDate && Number(currentDate) === Number(eventDate);
-};
 
 export const findMachineIndex = (machines, machinename, isLineDashboard) => {
   const exactIndex = (machines || []).findIndex((machine) => (
@@ -85,14 +89,6 @@ export const findMachineIndex = (machines, machinename, isLineDashboard) => {
     isSameMachineName(machine.machinename, machinename, isLineDashboard)
   ));
 };
-
-export const isEventForSelectedMachine = (data, state) => (
-  data && data.machinename && isSameMachineName(
-    data.machinename,
-    state.machineName,
-    state.isLineDashboard,
-  )
-);
 
 export const getCurrentMachine = (state, eventMachineName) => {
   const index = findMachineIndex(
@@ -138,7 +134,6 @@ export const applyNoPlanStatus = (machine, machineStatus = []) => {
   const status = (machineStatus || []).find((item) => (
     item.machinename === machine.machinename
   ));
-  console.log('applyNoPlanStatus', machine.machinename, status);
   if (!status) {
     return machine;
   }

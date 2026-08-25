@@ -147,7 +147,8 @@
     "rejection": "Rejection",
     "oee": "Oee",
     "masters": "Masters",
-    "admin": "Admin"
+    "admin": "Admin",
+    "liveMachine": "Asset LiveView"
   },
   "account": {
     "account": "Account",

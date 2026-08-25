@@ -51,12 +51,11 @@
               `"
             >
               <div
-                class="font-weight-medium"
+                :class="['font-weight-medium', legendValueTextClass]"
                 :style="`
                   font-size: calc(${scale} * ${legendValueSize}rem);
                   line-height: 1.05;
                   margin-bottom: 1px;
-                  color: ${legendValueColor};
                 `"
               >
                 {{ legend.y }}%
@@ -176,16 +175,10 @@ export default {
       if (this.legends.length > 9) return 0.65;
       return 0.8;
     },
-    legendValueColor() {
-      const isDark = this.activeTheme === 'dark';
-      if (isDark) return '#FFFFFF';
-
-      const themes = this.theme && this.theme.themes;
-      const currentTheme = themes && themes[this.activeTheme]
-        ? themes[this.activeTheme]
-        : null;
-
-      return (currentTheme && currentTheme.subtitlecolor) || '#333333';
+    legendValueTextClass() {
+      return (this.theme && this.theme.isDark)
+        ? 'titlecolor--text'
+        : 'subtitlecolor--text';
     },
     noData() {
       return !this.legends || !this.legends.some((legend) => Number(legend.y) > 0);

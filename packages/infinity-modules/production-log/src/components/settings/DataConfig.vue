@@ -54,10 +54,12 @@ export default {
     ]),
     dataConfiguration() {
       let columns = [];
-      const schemaDetails = this.appSchema.filter((schema) => schema.assetId === this.assetId);
-      if (schemaDetails && schemaDetails.length && schemaDetails[0].productionDataConfig
-        && schemaDetails[0].productionDataConfig.length) {
-        columns = schemaDetails[0].productionDataConfig;
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => schema.assetId === this.assetId)
+        : null;
+      if (schemaDetails && Array.isArray(schemaDetails.productionDataConfig)
+        && schemaDetails.productionDataConfig.length) {
+        columns = [...schemaDetails.productionDataConfig];
       }
       const rejectiontypeavailable = columns.filter((c) => c.value === 'rejectiontypeshift');
       if (rejectiontypeavailable.length === 0) {
@@ -70,21 +72,32 @@ export default {
     ...mapMutations('productionLog', ['setLoading']),
     ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
     async ignoreColumn(item, index) {
-      const updatedSchema = [...this.appSchema];
-      const schemaLength = updatedSchema.length;
-      // eslint-disable-next-line
-      for (let i = 0; i < schemaLength; i++) {
-        if (updatedSchema[i].assetId === this.assetId) {
-          if (!updatedSchema[i].productionDataConfig) {
-            updatedSchema[i].productionDataConfig = [];
-          }
-          updatedSchema[i].productionDataConfig[index] = item;
+      const updatedSchema = Array.isArray(this.appSchema)
+        ? JSON.parse(JSON.stringify(this.appSchema))
+        : [];
+      const schemaIndex = updatedSchema.findIndex((schema) => schema.assetId === this.assetId);
+      if (schemaIndex === -1) {
+        updatedSchema.push({
+          assetId: this.assetId,
+          productionDataConfig: [],
+        });
+      } else {
+        const schemaDetails = updatedSchema[schemaIndex];
+        if (!Array.isArray(schemaDetails.productionDataConfig)) {
+          schemaDetails.productionDataConfig = [];
         }
+        schemaDetails.productionDataConfig[index] = item;
+      }
+      if (schemaIndex === -1) {
+        updatedSchema[updatedSchema.length - 1].productionDataConfig[index] = item;
       }
       this.setLoading(true);
-      await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
-      await this.getAppSchema();
-      this.setLoading(false);
+      try {
+        await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
+        await this.getAppSchema();
+      } finally {
+        this.setLoading(false);
+      }
     },
   },
 };

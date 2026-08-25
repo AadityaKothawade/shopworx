@@ -36,10 +36,10 @@
           <v-row>
             <v-col cols="4">
               <div class="body-2">
-                {{ $t('downtime.machine') }}
+                {{ fieldName === 'linename' ? 'Line' : $t('downtime.machine') }}
               </div>
               <div class="text-uppercase title font-weight-regular mb-2">
-                {{ downtime.machinename }}
+                {{ downtime[fieldName] || downtime.machinename }}
               </div>
             </v-col>
             <v-col cols="4">
@@ -178,7 +178,13 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapMutations } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'DowntimeSplit',
@@ -211,6 +217,10 @@ export default {
   },
   computed: {
     ...mapState('downtimeLog', ['downtimeReasons']),
+    ...mapGetters('downtimeLog', ['machineFilterField']),
+    fieldName() {
+      return this.machineFilterField;
+    },
 
     sourceRecords() {
       if (this.groupRecords.length) {
@@ -625,6 +635,7 @@ export default {
         'groupRecords',
         'groupRecordIds',
         'questions',
+        'isPlanned',
       ];
 
       return Object.keys(sourceRecord).reduce(
@@ -654,7 +665,7 @@ export default {
       const durationInMs = segment.end - segment.start;
       const durationInSeconds = Math.floor(durationInMs / 1000);
 
-      return {
+      const payload = {
         ...downtimeCopy,
         reasonname,
         reasoncode,
@@ -666,6 +677,14 @@ export default {
         downtimeduration: durationInSeconds,
         timestamp: segment.start,
       };
+
+      const isPlanned = getPlannedValue(segment.selectedReason, this.downtimeReasons);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
+      return payload;
     },
 
     normalizeRecordRange(record) {

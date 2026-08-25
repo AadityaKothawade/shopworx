@@ -49,15 +49,15 @@ export default {
   },
   computed: {
     ...mapState('webApp', ['appSchema', 'activeAppId']),
-    ...mapState('downtimeLog', [
-      'assetId',
-    ]),
     dataConfiguration() {
       let columns = [];
-      const schemaDetails = this.appSchema || [];
-      if (schemaDetails && schemaDetails.length && schemaDetails[0].downtimeDataConfig
-        && schemaDetails[0].downtimeDataConfig.length) {
-        columns = schemaDetails[0].downtimeDataConfig;
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => Array.isArray(schema.downtimeDataConfig)
+          && schema.downtimeDataConfig.length)
+        : null;
+      if (schemaDetails && Array.isArray(schemaDetails.downtimeDataConfig)
+        && schemaDetails.downtimeDataConfig.length) {
+        columns = [...schemaDetails.downtimeDataConfig];
       }
       const downtimetypeavailable = columns.filter((c) => c.value === 'downtimetypeshift');
       if (downtimetypeavailable.length === 0) {
@@ -70,22 +70,34 @@ export default {
     ...mapMutations('productionLog', ['setLoading']),
     ...mapActions('webApp', ['getAppSchema', 'updateAppSchema']),
     async ignoreColumn(item, index) {
-      const updatedSchema = [...this.appSchema];
-      const schemaLength = updatedSchema.length;
-      // eslint-disable-next-line
-      for (let i = 0; i < schemaLength; i++) {
-        if (!updatedSchema[i].downtimeDataConfig) {
-          updatedSchema[i].downtimeDataConfig = [];
+      const updatedSchema = Array.isArray(this.appSchema)
+        ? JSON.parse(JSON.stringify(this.appSchema))
+        : [];
+      const schemaIndex = updatedSchema.findIndex(
+        (schema) => Array.isArray(schema.downtimeDataConfig)
+        && schema.downtimeDataConfig.length,
+      );
+      if (schemaIndex === -1) {
+        if (updatedSchema.length > 0) {
+          if (!Array.isArray(updatedSchema[0].downtimeDataConfig)) {
+            updatedSchema[0].downtimeDataConfig = [];
+          }
+          updatedSchema[0].downtimeDataConfig[index] = item;
+        } else {
+          updatedSchema.push({
+            downtimeDataConfig: [item],
+          });
         }
-        updatedSchema[i].downtimeDataConfig[index] = item;
-      }
-      if (schemaLength === 0) {
-        updatedSchema.push({ downtimeDataConfig: [item] });
+      } else {
+        updatedSchema[schemaIndex].downtimeDataConfig[index] = item;
       }
       this.setLoading(true);
-      await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
-      await this.getAppSchema();
-      this.setLoading(false);
+      try {
+        await this.updateAppSchema({ appSchema: updatedSchema, saveForAll: false });
+        await this.getAppSchema();
+      } finally {
+        this.setLoading(false);
+      }
     },
   },
 };

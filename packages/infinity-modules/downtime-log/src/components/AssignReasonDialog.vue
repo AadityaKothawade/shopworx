@@ -35,7 +35,7 @@
           >
             <template #item="{ item }">
               <tr>
-                <td>{{ item.machinename }}</td>
+                <td>{{ item[fieldName] || item.machinename }}</td>
                 <td>{{ item.shiftName }}</td>
                 <td>
                   {{ new Date(item.downtimestart).toLocaleTimeString() }}
@@ -85,6 +85,14 @@
               </v-list-item-content>
             </template>
           </v-autocomplete>
+          <v-text-field
+            dense
+            filled
+            hide-details
+            label="Remark"
+            class="mt-4"
+            v-model="remarkText"
+          ></v-text-field>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -103,7 +111,13 @@
   </v-dialog>
 </template>
 <script>
-import { mapState, mapActions, mapMutations } from 'vuex';
+import {
+  mapState,
+  mapActions,
+  mapMutations,
+  mapGetters,
+} from 'vuex';
+import { getPlannedValue } from '../utils/downtime-reason';
 
 export default {
   name: 'AssignReasonDialog',
@@ -113,13 +127,31 @@ export default {
       saving: false,
       selectedReason: null,
       selectedDepartment: null, // ADD THIS
+      remarkText: '',
       btnDisable: false,
       toggleHide: false,
       downtimes: [],
-      headers: [
+    };
+  },
+  computed: {
+    ...mapState('downtimeLog', [
+      'downtimeReasons',
+      'selectedDowntimes',
+    ]),
+    ...mapGetters('downtimeLog', ['machineFilterField']),
+    fieldName() {
+      return this.machineFilterField;
+    },
+    fieldLabel() {
+      return this.fieldName === 'linename'
+        ? 'Line'
+        : this.$t('downtime.machine');
+    },
+    headers() {
+      return [
         {
-          text: this.$t('downtime.machine'),
-          value: 'machinename',
+          text: this.fieldLabel,
+          value: this.fieldName,
         },
         {
           text: this.$t('downtime.shift'),
@@ -137,14 +169,8 @@ export default {
           text: this.$t('downtime.duration'),
           value: 'downtimeduration',
         },
-      ],
-    };
-  },
-  computed: {
-    ...mapState('downtimeLog', [
-      'downtimeReasons',
-      'selectedDowntimes',
-    ]),
+      ];
+    },
 
     // Unique departments
     departments() {
@@ -188,7 +214,21 @@ export default {
         reasoncode: this.selectedReason.reasoncode,
         category: this.selectedReason.category,
         department: this.selectedReason.department,
+
       };
+
+      const isPlanned = getPlannedValue(this.selectedReason, this.downtimeReasons);
+
+      if (isPlanned !== null) {
+        payload.isPlanned = isPlanned;
+      }
+
+      const remark = this.remarkText.trim();
+
+      if (remark) {
+        payload.remark = remark;
+      }
+
       this.selectedDowntimes.forEach(async (item) => {
         await this.updateReason({
           // eslint-disable-next-line
@@ -198,6 +238,7 @@ export default {
       });
       this.setSelectedDowntimes([]);
       this.setToggleSelection(this.toggleHide);
+      this.remarkText = '';
       this.saving = false;
       this.dialog = false;
     },

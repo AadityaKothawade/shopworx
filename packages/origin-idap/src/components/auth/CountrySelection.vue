@@ -30,6 +30,8 @@
 
 <script>
 /* eslint-disable */
+import countries from '@shopworx/assets/countries';
+
 export default {
   props: {
     countryCode: {
@@ -41,33 +43,13 @@ export default {
   },
   data() {
     return {
-      flag: 'IN',
-      countries: [
-        {
-          name: "India",
-          flag: "IN",
-          code: "+91",
-        },
-        {
-          name: "China",
-          flag: "CN",
-          code: "+86",
-        },
-        {
-          name: "Thailand",
-          flag: "TH",
-          code: "+66",
-        },
-        {
-          name: "Germany",
-          flag: "DE",
-          code: "+49",
-        },
-      ],
+      flag: countries[0].flag,
+      countries,
     };
   },
   mounted() {
-    this.flag = this.countries.find(country => country.code === this.countryCode).flag;
+    const country = this.countries.find(item => item.code === this.countryCode);
+    this.flag = country ? country.flag : this.countries[0].flag;
   },
   methods: {
     onSelectFlag(country) {

@@ -38,6 +38,10 @@ export default ({
       const { config: { filters } } = state;
       Vue.set(filters, field, value);
     },
+    removeFilter: (state, field) => {
+      const { config: { filters } } = state;
+      Vue.delete(filters, field);
+    },
     setSort: (state, { field, value }) => {
       const { config: { sort } } = state;
       Vue.set(sort, field, value);
@@ -116,7 +120,7 @@ export default ({
       let filteredRecords = records;
       Object
         .keys(filters)
-        .filter((f) => f !== 'date')
+        .filter((f) => f !== 'date' && f !== 'downtimeduration')
         .forEach((filter) => {
           const { value, operation } = filters[filter];
           const isTypeString = typeof value === 'string';

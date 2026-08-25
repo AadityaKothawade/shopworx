@@ -70,7 +70,7 @@ export default {
       'elementOnboarded',
       'lastRefreshedAt',
     ]),
-    ...mapState('webApp', ['config', 'storageLocation']),
+    ...mapState('webApp', ['config', 'storageLocation', 'activeAppId']),
     isMobile() {
       return this.$vuetify.breakpoint.xsOnly;
     },
@@ -80,12 +80,19 @@ export default {
   },
   methods: {
     ...mapMutations('webApp', ['setConfig', 'resetConfig']),
-    ...mapMutations('productionLog', ['setElementOnboarded']),
+    ...mapMutations('productionLog', [
+      'setElementOnboarded',
+      'setClosureAsset',
+      'setMachines',
+      'setProductionList',
+      'setProductionCount',
+    ]),
     ...mapMutations('helper', ['setExtendedHeader']),
     ...mapActions('helper', ['getSchemaAndLabel']),
     ...mapActions('productionLog', [
       'getDataOnboardingState',
       'getElementOnboardingState',
+      'fetchMachines',
       'fetchOperators',
       'fetchRejectionReasons',
       'fetchReworkReasons',
@@ -99,6 +106,21 @@ export default {
     },
     gotToSettings() {
       this.$router.push({ name: 'productionLogSettings' });
+    },
+    async refreshAppContext() {
+      this.setClosureAsset(null);
+      this.setMachines([]);
+      this.setProductionList([]);
+      this.setProductionCount(0);
+      await this.fetchMachines();
+      await this.fetchProductionList();
+    },
+  },
+  watch: {
+    async activeAppId(val, oldVal) {
+      if (val && val !== oldVal) {
+        await this.refreshAppContext();
+      }
     },
   },
 };

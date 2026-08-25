@@ -5,7 +5,7 @@
     item-value="value"
     item-text="name"
     v-if="isMobile"
-    :label="$t('production.machine')"
+    :label="fieldLabel"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"
@@ -16,7 +16,7 @@
     outlined
     item-value="value"
     item-text="name"
-    :label="$t('production.machine')"
+    :label="fieldLabel"
     v-model="machine"
     :items="machines"
     prepend-inner-icon="mdi-crosshairs"
@@ -30,17 +30,26 @@ import {
   mapActions,
 } from 'vuex';
 
-const FIELD_NAME = 'machinename';
-
 export default {
   name: 'MachineSelection',
   computed: {
     ...mapGetters('webApp', ['filters']),
-    ...mapGetters('productionLog', ['machineList']),
+    ...mapGetters('productionLog', ['machineList', 'machineFilterField']),
+    fieldName() {
+      return this.machineFilterField;
+    },
+    fieldLabel() {
+      return this.fieldName === 'linename' ? 'Line' : this.$t('production.machine');
+    },
+    allLabel() {
+      return this.fieldName === 'linename'
+        ? 'All Lines'
+        : this.$t('production.allMachines');
+    },
     isMachineFilterInactive() {
       return !Object
         .keys(this.filters)
-        .includes(FIELD_NAME);
+        .includes(this.fieldName);
     },
     isMobile() {
       return this.$vuetify.breakpoint.smAndDown;
@@ -49,7 +58,7 @@ export default {
       let machines = [];
       if (this.machineList && this.machineList.length) {
         machines = [{
-          name: this.$t('production.allMachines'),
+          name: this.allLabel,
           value: 'All',
         }, ...this.machineList];
       }
@@ -57,7 +66,7 @@ export default {
     },
     machine: {
       get() {
-        const machineFilter = this.filters && this.filters[FIELD_NAME];
+        const machineFilter = this.filters && this.filters[this.fieldName];
         if (machineFilter) {
           return machineFilter.value;
         }
@@ -70,6 +79,7 @@ export default {
   },
   created() {
     if (this.machines && this.machines.length) {
+      this.clearOppositeFilter();
       if (this.isMachineFilterInactive) {
         this.setMachineFilter(this.machines[0].value);
       }
@@ -78,11 +88,18 @@ export default {
     }
   },
   methods: {
-    ...mapMutations('webApp', ['setFilter']),
+    ...mapMutations('webApp', ['setFilter', 'removeFilter']),
     ...mapActions('productionLog', ['fetchMachines']),
+    clearOppositeFilter() {
+      const oppositeField = this.fieldName === 'linename' ? 'machinename' : 'linename';
+      if (this.filters && this.filters[oppositeField]) {
+        this.removeFilter(oppositeField);
+      }
+    },
     setMachineFilter(val) {
+      this.clearOppositeFilter();
       this.setFilter({
-        field: FIELD_NAME,
+        field: this.fieldName,
         value: {
           value: val,
           operation: 'eq',
@@ -93,6 +110,7 @@ export default {
   watch: {
     machines(val) {
       if (val && val.length) {
+        this.clearOppositeFilter();
         if (this.isMachineFilterInactive) {
           this.setMachineFilter(val[0].value);
         }

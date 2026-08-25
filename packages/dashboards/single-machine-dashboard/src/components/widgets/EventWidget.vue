@@ -89,6 +89,8 @@ export default {
       'machinedata',
       'summaryData',
       'nextplandata',
+      'downtimeDepartments',
+      'downtimeReasons',
     ]),
     ...mapState('singleMachineDashboard/todayEvent', ['todayDowntimeData', 'plannedEvent']),
     ...mapGetters('singleMachineDashboard', ['businessDayStartTimestamp']),
@@ -102,12 +104,6 @@ export default {
       return this.shiftStartTimestamp ? this.shiftStartTimestamp + 86400000 : null;
     },
 
-    machineStatus() {
-      return `${this.machinedata?.machinestatus
-        || this.summaryData?.machinestatus
-        || ''}`.trim().toUpperCase();
-    },
-
     eventData() {
       if (!this.shiftStartTimestamp) {
         return [];
@@ -118,19 +114,28 @@ export default {
       const timelineEnd = this.shiftEndTimestamp || now;
       const eventEnd = Math.min(Math.max(now, timelineStart), timelineEnd);
 
-      const reasonColors = this.config?.dashboard?.departmentcolors || {};
-
+      const downtimeReasons = this.downtimeReasons || [];
       const records = (this.todayDowntimeData || [])
         .map((item) => {
           const start = Number(item.downtimestart || 0);
           const downtimeEnd = Number(item.downtimeend || 0);
           const end = downtimeEnd || now;
-          const reasonValue = item.department || 'Down';
+          const reasonKey = `${item.reasonname || item.reasoncode || ''}`.trim().toLowerCase();
+          const downtimeReason = downtimeReasons.find((reason) => (
+            reasonKey
+            && (
+              `${reason?.reasonname || ''}`.trim().toLowerCase() === reasonKey
+              || `${reason?.reasoncode || ''}`.trim().toLowerCase() === reasonKey
+            )
+          ));
+          const reasonValue = `${downtimeReason?.department || ''}`.trim();
 
           return {
             start,
             end,
-            reason: reasonValue === '-' ? 'No Reason' : reasonValue,
+            reason: !reasonValue || reasonValue === '-' || reasonValue === 'Down' || reasonValue === 'Empty'
+              ? 'No Reason'
+              : reasonValue,
           };
         })
         .filter((record) => record.start && record.end && record.end > record.start)
@@ -148,7 +153,7 @@ export default {
         }
 
         if (downtimeStart > cursor) {
-          segments.push(...this.getGapSegments(cursor, downtimeStart, reasonColors));
+          segments.push(...this.getGapSegments(cursor, downtimeStart));
         }
 
         const segmentStart = Math.max(cursor, downtimeStart);
@@ -159,7 +164,7 @@ export default {
             end: downtimeEnd,
             reason: record.reason,
             duration: downtimeEnd - segmentStart,
-            color: reasonColors[record.reason] || reasonColors.Down || '#C62828',
+            color: this.reasonColor(record.reason),
           });
         }
 
@@ -167,14 +172,14 @@ export default {
       });
 
       if (cursor < eventEnd) {
-        segments.push(...this.getGapSegments(cursor, eventEnd, reasonColors));
+        segments.push(...this.getGapSegments(cursor, eventEnd));
       }
 
       if (eventEnd < timelineEnd) {
         segments.push({
           start: eventEnd,
           end: timelineEnd,
-          reason: 'Empty',
+          reason: 'No Reason',
           duration: timelineEnd - eventEnd,
           color: this.emptySegmentColor,
           empty: true,
@@ -235,20 +240,19 @@ export default {
     },
 
     visibleEventReasons() {
-      const configuredReasons = Object.keys(
-        this.config?.dashboard?.departmentcolors || {},
-      ).filter(
-        (reason) => (this.durationByReason[reason] || 0) >= 0,
-      );
-
+      const departments = this.downtimeDepartments || [];
+      const defaults = ['Running', 'No Reason'].filter((reason) => (
+        !departments.includes(reason)
+      ));
       const extraReasons = Object.keys(this.durationByReason).filter(
         (reason) => (
-          !configuredReasons.includes(reason)
+          !departments.includes(reason)
+          && !defaults.includes(reason)
           && this.durationByReason[reason] > 0
         ),
       );
 
-      return configuredReasons.concat(extraReasons);
+      return defaults.concat(departments).concat(extraReasons);
     },
 
     emptySegmentColor() {
@@ -374,68 +378,18 @@ export default {
       return mergedSegments;
     },
 
-    getPlanningCoverageSegments(start, end) {
-      return (this.plannedEvent || [])
-        .filter((segment) => !segment.empty)
-        .map((segment) => ({
-          start: Math.max(start, Number(segment.displayStart || segment.pStart || 0)),
-          end: Math.min(end, Number(segment.displayEnd || segment.pEnd || 0)),
-        }))
-        .filter((segment) => segment.start < segment.end)
-        .sort((left, right) => left.start - right.start);
-    },
-
-    getGapSegments(start, end, reasonColors = {}) {
+    getGapSegments(start, end) {
       if (end <= start) {
         return [];
       }
 
-      if (this.machineStatus !== 'NOPLAN') {
-        return [{
-          start,
-          end,
-          reason: 'Running',
-          duration: end - start,
-          color: reasonColors.Running || '#038F33',
-        }];
-      }
-
-      const segments = [];
-      let cursor = start;
-
-      this.getPlanningCoverageSegments(start, end).forEach((planSegment) => {
-        if (planSegment.start > cursor) {
-          segments.push({
-            start: cursor,
-            end: planSegment.start,
-            reason: 'No Plan',
-            duration: planSegment.start - cursor,
-            color: reasonColors['No Plan'] || '#808080',
-          });
-        }
-
-        segments.push({
-          start: Math.max(cursor, planSegment.start),
-          end: planSegment.end,
-          reason: 'PLANNING',
-          duration: planSegment.end - Math.max(cursor, planSegment.start),
-          color: reasonColors.PLANNING || '#8E44AD',
-        });
-
-        cursor = Math.max(cursor, planSegment.end);
-      });
-
-      if (cursor < end) {
-        segments.push({
-          start: cursor,
-          end,
-          reason: 'No Plan',
-          duration: end - cursor,
-          color: reasonColors['No Plan'] || '#808080',
-        });
-      }
-
-      return segments.filter((segment) => segment.duration > 0);
+      return [{
+        start,
+        end,
+        reason: 'Running',
+        duration: end - start,
+        color: this.reasonColor('Running'),
+      }];
     },
 
     hasReadableLabel(segment) {
@@ -485,7 +439,15 @@ export default {
 
     reasonColor(reason) {
       const reasonColors = this.config?.dashboard?.departmentcolors || {};
-      return reasonColors[reason] || reasonColors.Down || '#C62828';
+      if (reasonColors[reason]) {
+        return reasonColors[reason];
+      }
+
+      const departments = this.downtimeDepartments || [];
+      const departmentIndex = departments.indexOf(reason);
+      const index = departmentIndex > -1 ? departmentIndex : departments.length;
+      const sequenceColors = this.config?.dashboard?.departmentSequenceColors || [];
+      return sequenceColors[index % sequenceColors.length] || '#C62828';
     },
 
     chipStyle(bgColor) {
@@ -506,8 +468,8 @@ export default {
     },
 
     getDuration(reason) {
-      const duration = (this.eventData || [])
-        .filter((item) => item.reason === reason)
+      const duration = (this.renderEventData || [])
+        .filter((item) => !item.empty && item.reason === reason)
         .reduce((sum, item) => sum + item.duration, 0);
 
       return (duration / 3600000).toFixed(2);
@@ -615,7 +577,7 @@ export default {
   overflow: hidden;
   gap: 2px;
   flex-shrink: 0;
-  min-height: 15px;
+  min-height: 18px;
 }
 
 .event-chip {
@@ -625,7 +587,7 @@ export default {
   padding: 0 4px;
   border-radius: 3px;
   white-space: nowrap;
-  font-size: 9px;
-  line-height: 15px;
+  font-size: 12px;
+  line-height: 18px;
 }
 </style>

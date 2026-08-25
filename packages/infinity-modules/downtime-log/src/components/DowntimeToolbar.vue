@@ -63,14 +63,20 @@ export default {
       'filteredDowntimeCount',
     ]),
     ...mapGetters('webApp', ['filters', 'filteredRecords']),
+    ...mapGetters('downtimeLog', ['machineFilterField']),
     ...mapGetters('helper', ['locale']),
+    fieldName() {
+      return this.machineFilterField;
+    },
     machine() {
       let machine = '';
-      if (this.filters && this.filters.machinename) {
-        if (this.filters.machinename.value === 'All') {
-          machine = this.$t('downtime.allMachines');
+      if (this.filters && this.filters[this.fieldName]) {
+        if (this.filters[this.fieldName].value === 'All') {
+          machine = this.fieldName === 'linename'
+            ? 'All Lines'
+            : this.$t('downtime.allMachines');
         } else {
-          machine = this.filters.machinename.value;
+          machine = this.filters[this.fieldName].value;
         }
       }
       return machine;

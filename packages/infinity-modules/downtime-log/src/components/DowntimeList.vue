@@ -28,11 +28,11 @@
           disable-pagination
           :show-select="toggleSelection"
         >
-          <!-- Machine -->
-          <template #item.machinename="{ item }">
+          <!-- Machine / Line -->
+          <template v-slot:[`item.${machineFieldName}`]="{ item }">
             <div class="d-flex align-center">
               <span>
-                {{ item.machinename }}
+                {{ item[machineFieldName] || item.machinename }}
               </span>
             </div>
           </template>
@@ -72,12 +72,19 @@
               :title="item.breakName"
             ></v-icon>
             <v-icon
-              v-if="item.isHoliday"
+              v-else-if="item.isHoliday"
               v-text="'$holidays'"
               color="accent"
               :title="item.holidayName"
             ></v-icon>
-            <span v-if="!item.isBreak && !item.isHoliday">-</span>
+            <v-icon
+              v-else-if="hasDowntimeReason(item)
+                && item.elementName === 'downtime'
+                && item.isPlanned === true"
+              v-text="'$downtime'"
+              color="accent"
+            ></v-icon>
+            <span v-else>-</span>
           </template>
 
           <!-- eslint-disable-next-line -->
@@ -152,8 +159,30 @@ export default {
       remarkText: '',
       editRow: null,
       updatingRemark: false,
-      headers: [
-        { text: this.$t('downtime.machine'), value: 'machinename' },
+    };
+  },
+  computed: {
+    ...mapState('downtimeLog', [
+      'loading',
+      'error',
+      'downtimeList',
+      'selectedDowntimes',
+      'toggleSelection',
+    ]),
+    ...mapState('webApp', ['appSchema']),
+    ...mapGetters('webApp', ['groupedRecords', 'sort', 'sortedRecords']),
+    ...mapGetters('downtimeLog', ['downtime', 'machineFilterField']),
+    machineFieldName() {
+      return this.machineFilterField;
+    },
+    machineFieldLabel() {
+      return this.machineFieldName === 'linename'
+        ? 'Line'
+        : this.$t('downtime.machine');
+    },
+    headers() {
+      return [
+        { text: this.machineFieldLabel, value: this.machineFieldName },
         { text: this.$t('downtime.downtimeStart'), value: 'downtimestart' },
         { text: this.$t('downtime.downtimeEnd'), value: 'downtimeend' },
         { text: this.$t('downtime.duration'), value: 'downtimeduration' },
@@ -178,31 +207,20 @@ export default {
           value: 'remark',
           sortable: false,
         },
-      ],
-
-    };
-  },
-  computed: {
-    ...mapState('downtimeLog', [
-      'loading',
-      'error',
-      'downtimeList',
-      'selectedDowntimes',
-      'toggleSelection',
-    ]),
-    ...mapState('webApp', ['appSchema']),
-    ...mapGetters('webApp', ['groupedRecords', 'sort', 'sortedRecords']),
-    ...mapGetters('downtimeLog', ['downtime']),
+      ];
+    },
     downtimetypeIsShift() {
       let downtimetype = false;
-      const schemaDetails = this.appSchema;
+      const schemaDetails = Array.isArray(this.appSchema)
+        ? this.appSchema.find((schema) => Array.isArray(schema.downtimeDataConfig)
+          && schema.downtimeDataConfig.length)
+        : null;
       if (
         schemaDetails
-        && schemaDetails.length
-        && schemaDetails[0].downtimeDataConfig
-        && schemaDetails[0].downtimeDataConfig.length
+        && Array.isArray(schemaDetails.downtimeDataConfig)
+        && schemaDetails.downtimeDataConfig.length
       ) {
-        const dataConfig = schemaDetails[0].downtimeDataConfig.find(
+        const dataConfig = schemaDetails.downtimeDataConfig.find(
           (item) => item.value === 'downtimetypeshift',
         );
         if (dataConfig) {
@@ -226,7 +244,7 @@ export default {
      * Keeps the original shift/group structure.
      *
      * Inside every shift, records are grouped when:
-     * 1. machinename is the same
+     * 1. machine/line name is the same
      * 2. reason is the same
      * 3. actualdowntimestart is the same
      * 4. planned/break/holiday context is the same
@@ -237,6 +255,9 @@ export default {
         return {};
       }
 
+      const filters = this.$store.getters['webApp/filters'];
+      const durationFilter = filters && filters.downtimeduration;
+
       return Object.keys(this.downtime).reduce((result, groupKey) => {
         const groupData = this.downtime[groupKey];
 
@@ -244,11 +265,32 @@ export default {
           ? groupData.values
           : [];
 
+        let processedValues = this.shouldGroupDowntime
+          ? this.groupRecords(records)
+          : this.createIndividualRecords(records);
+
+        // Apply duration filter AFTER grouping so grouped durations are used
+        if (durationFilter && typeof durationFilter.value === 'number' && durationFilter.value > 0) {
+          const thresholdSeconds = durationFilter.value;
+          processedValues = processedValues.filter((record) => {
+            const durationSec = Number(record.downtimeduration) || 0;
+            // Skip in-progress records
+            if (record.status === 'inProgress') {
+              return true;
+            }
+            if (durationFilter.operation === 'gte') {
+              return durationSec >= thresholdSeconds;
+            }
+            if (durationFilter.operation === 'lte') {
+              return durationSec <= thresholdSeconds;
+            }
+            return true;
+          });
+        }
+
         result[groupKey] = {
           ...groupData,
-          values: this.shouldGroupDowntime
-            ? this.groupRecords(records)
-            : this.createIndividualRecords(records),
+          values: processedValues,
         };
 
         return result;
@@ -309,7 +351,7 @@ export default {
           this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.totalGroupedDowntimeCount);
         } else {
-          this.setFilteredDowntimeCount(null);
+          this.setFilteredDowntimeCount(count);
           this.setDowntimeCount(this.downtimeList.length);
         }
       },
@@ -331,7 +373,7 @@ export default {
     /**
      * Group continuous downtime records using:
      *
-     * actualdowntimestart + machinename + reason + planned context
+     * actualdowntimestart + machine/line name + reason + planned context
      * + adjacent time ranges
      *
      * Break and holiday context is included in the key so planned rows
@@ -364,10 +406,12 @@ export default {
           end,
           actualStart,
         }) => {
-          const machineName = String(record.machinename || '').trim();
+          const machineName = String(
+            record[this.machineFieldName] || record.machinename || '',
+          ).trim();
           /*
            * Do not group when:
-           * - machine name is unavailable
+           * - machine/line name is unavailable
            * - actual downtime start, downtime start, or downtime end is unavailable
            */
           if (
@@ -392,7 +436,7 @@ export default {
           }
 
           /*
-           * Normalize machine name to avoid differences caused by casing.
+           * Normalize the display name to avoid differences caused by casing.
            *
            * Example:
            * "Transfer 500" and "transfer 500"
@@ -765,6 +809,10 @@ export default {
       return records.some(
         (record) => record.status === 'inProgress',
       );
+    },
+
+    hasDowntimeReason(item) {
+      return !!String(item.reasonname || '').trim();
     },
 
     startEdit(item) {

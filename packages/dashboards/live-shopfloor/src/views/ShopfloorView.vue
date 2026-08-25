@@ -5,7 +5,7 @@
     </portal>
     <portal to="dashboard-footer">
       <span class="headline font-weight-medium">
-        {{ now }} | {{ currentShift }}
+       {{ selectedCellKey}} | {{ now }} | {{ currentShift }}
       </span>
     </portal>
     <v-container
@@ -27,7 +27,7 @@
           <v-window-item
             v-for="(screenData, screen) in screens"
             :key="screen"
-            style="height: 100%"
+            style="height: 100%; width: 100%;"
           >
             <div
               v-if="isPreviewLayout"
@@ -59,6 +59,7 @@
               gap: '12px',
               padding: '4px',
               boxSizing: 'border-box',
+              width: '100%',
               alignContent: 'start'
             }">
               <div
@@ -208,6 +209,7 @@ export default {
     ...mapState('shopfloor', [
       'currentShift',
       'selectedView',
+      'selectedCell',
       'currentTime',
       'devices',
       'machineStatus',
@@ -232,6 +234,9 @@ export default {
     shopfloorTitleKey() {
       return `shopfloorDashboard.title${this.selectedView || 'shift'}`;
     },
+    selectedCellKey() {
+      return `${this.selectedCell || 'Selected All'}`;
+    },
     isPreviewLayout() {
       return this.isTV || this.isFullscreen;
     },
@@ -255,6 +260,18 @@ export default {
     },
     previewMinimumScale() {
       return 0.68;
+    },
+    previewMaxCols() {
+      return 3;
+    },
+    previewMaxRows() {
+      return 3;
+    },
+    normalMaxCols() {
+      return 2;
+    },
+    normalMaxRows() {
+      return 1;
     },
     previewCardStyle() {
       return {
@@ -302,6 +319,8 @@ export default {
         this.previewCardWidth = previewMetrics.cardWidth;
         this.previewScale = previewMetrics.scale;
       } else {
+        rows = Math.min(rows, this.normalMaxRows);
+        cols = Math.min(cols, this.normalMaxCols);
         this.previewCardWidth = this.previewBaseWidth;
         this.previewScale = 1;
       }
@@ -327,14 +346,16 @@ export default {
       const scaleHeight = Math.max(availableHeight - this.previewBottomClearance, 0);
       const readableWidth = this.previewBaseWidth * this.previewMinimumScale;
       const readableHeight = this.previewBaseHeight * this.previewMinimumScale;
-      const cols = Math.max(
+      const dynamicCols = Math.max(
         Math.floor((availableWidth + this.previewGap) / (readableWidth + this.previewGap)),
         1,
       );
-      const rows = Math.max(
+      const dynamicRows = Math.max(
         Math.floor((availableHeight + this.previewGap) / (readableHeight + this.previewGap)),
         1,
       );
+      const cols = Math.min(dynamicCols, this.previewMaxCols);
+      const rows = Math.min(dynamicRows, this.previewMaxRows);
       const cellWidth = (availableWidth - (this.previewGap * (cols - 1))) / cols;
       const cellHeight = (scaleHeight - (this.previewGap * (rows - 1))) / rows;
       const scale = Math.min(

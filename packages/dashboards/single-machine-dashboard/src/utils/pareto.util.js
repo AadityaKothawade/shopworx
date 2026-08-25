@@ -5,16 +5,6 @@ const normalizeValue = (value) => `${value ?? ''}`
   .toLowerCase()
   .replace(/[\s_-]/g, '');
 
-const getFirstDefinedFieldValue = (record, fields = [], fallback = null) => {
-  const foundField = fields.find((field) => {
-    const value = record?.[field];
-
-    return value !== undefined && value !== null && `${value}`.trim() !== '';
-  });
-
-  return foundField ? record?.[foundField] : fallback;
-};
-
 const filterByMachineName = (records = [], machineName = '') => {
   if (!machineName) {
     return records;
@@ -32,9 +22,11 @@ const filterByMachineName = (records = [], machineName = '') => {
 
   const normalizedMachineName = normalizeValue(machineName);
 
-  return records.filter((record) => (
+  const filteredRecords = records.filter((record) => (
     normalizeValue(record?.machinename) === normalizedMachineName
   ));
+
+  return filteredRecords;
 };
 
 export const buildParetoData = (records = [], options = {}) => {
@@ -48,10 +40,18 @@ export const buildParetoData = (records = [], options = {}) => {
   const filteredRecords = filterByMachineName(records, machineName);
 
   const aggregated = filteredRecords.reduce((allCategories, record) => {
-    const categoryValue = getFirstDefinedFieldValue(record, categoryFields, 'Unknown');
+    const categoryField = categoryFields.find((field) => {
+      const value = record?.[field];
+      return value !== undefined && value !== null && `${value}`.trim() !== '';
+    });
+    const categoryValue = categoryField ? record?.[categoryField] : 'Unknown';
     const category = `${categoryValue || 'Unknown'}`.trim() || 'Unknown';
+    const valueField = valueFields.find((field) => {
+      const recordValue = record?.[field];
+      return recordValue !== undefined && recordValue !== null && `${recordValue}`.trim() !== '';
+    });
     const numericValue = toFiniteNumber(
-      getFirstDefinedFieldValue(record, valueFields, 0),
+      valueField ? record?.[valueField] : 0,
     );
     const value = numericValue === null ? 0 : numericValue * valueMultiplier;
 

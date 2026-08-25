@@ -43,6 +43,7 @@ export default {
   computed: {
     ...mapState('singleMachineDashboard', [
       'currentTime',
+      'isLineDashboard',
       'inProgressData',
       'label',
       'config',
@@ -91,25 +92,39 @@ export default {
       const tagName = this.widgetData.colsToDisplay.primary;
       const minOffset = this.cycleTimeConfig.minOffset || 0;
       const maxOffset = this.cycleTimeConfig.maxOffset || 0;
-      const standardCycleTimeRaw = Number(
-        this.inProgressData?.stdcycletime
-        ?? this.productionstatus?.stdcycletime
-        ?? this.productionstatus?.cycletime
-        ?? 0,
-      ) || 0;
+      const planningStdCycleTime = Number(this.inProgressData?.stdcycletime) || 0;
+      let standardCycleTimeRaw = 0;
+      if (this.isLineDashboard) {
+        standardCycleTimeRaw = planningStdCycleTime > 0
+          ? 3600 / planningStdCycleTime
+          : 0;
+      } else {
+        standardCycleTimeRaw = Number(
+          this.inProgressData?.stdcycletime ?? 0,
+        ) || 0;
+      }
       if (standardCycleTimeRaw > 0) {
         this.lastValidPlotLineData = standardCycleTimeRaw;
       }
       this.plotLineData = standardCycleTimeRaw > 0
         ? standardCycleTimeRaw
-        : this.lastValidPlotLineData || 1;
-      const sourceData = Array.isArray(newData) && newData.length
-        ? newData
-        : this.buildFallbackCycleTimeData(tagName.seriesname, this.plotLineData);
+        : this.lastValidPlotLineData || 0;
+      let sourceData = [];
+      if (Array.isArray(newData) && newData.length) {
+        sourceData = newData;
+      } else if (!this.isLineDashboard) {
+        sourceData = this.buildFallbackCycleTimeData(tagName.seriesname, 0);
+      }
 
       for (let index = 0; index < sourceData.length; index += 1) {
-        this.seriesData.push(Number(sourceData[index][tagName.seriesname]) || 0);
-        this.categories.push(moment(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').format('HH:mm'));
+        const rawValue = sourceData[index][tagName.seriesname];
+        if (rawValue !== undefined && rawValue !== null && `${rawValue}`.trim() !== '') {
+          this.seriesData.push(Number(rawValue) || 0);
+          this.categories.push(moment.utc(sourceData[index].createdTimestamp, 'DD-MM-YYYY:HH:mm:ss').local().format('HH:mm'));
+        }
+      }
+      if (this.seriesData.length && this.seriesData.every((value) => value === 0)) {
+        this.seriesData = [];
       }
       const plotLineDisplayValue = Number(this.plotLineData).toFixed(2);
       this.axisLabel = {
@@ -125,7 +140,7 @@ export default {
     },
     buildFallbackCycleTimeData(seriesName, cycleTime) {
       const now = Number(this.currentTime) || Date.now();
-      const fallbackCycleTime = Number(cycleTime) || 1;
+      const fallbackCycleTime = Number(cycleTime) || 0;
 
       return Array.from({ length: 6 }, (_, index) => ({
         [seriesName]: fallbackCycleTime,
