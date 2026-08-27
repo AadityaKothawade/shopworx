@@ -62,6 +62,8 @@
     "downtimeEnd": "Downtime end",
     "duration": "Duration",
     "reason": "Reason",
+    "department": "Department",
+    "category": "Category",
     "isPlanned": "Is planned",
     "action": "Action",
     "lastRefreshed": "Last refreshed at:",

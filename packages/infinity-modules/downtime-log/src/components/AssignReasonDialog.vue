@@ -55,8 +55,15 @@
               </tr>
             </template>
           </v-data-table>
-          <v-select dense outlined clearable label="Department" :items="departments"
-            v-model="selectedDepartment" class="mt-4" />
+          <v-select
+            dense
+            outlined
+            clearable
+            :label="reasonGroupLabel"
+            :items="reasonGroups"
+            v-model="selectedReasonGroup"
+            class="mt-4"
+          />
           <v-autocomplete
             dense
             filled
@@ -118,6 +125,7 @@ import {
   mapGetters,
 } from 'vuex';
 import { getPlannedValue } from '../utils/downtime-reason';
+import { getDowntimeReasonGroupField } from '../utils/downtime-schema';
 
 export default {
   name: 'AssignReasonDialog',
@@ -126,7 +134,7 @@ export default {
       dialog: false,
       saving: false,
       selectedReason: null,
-      selectedDepartment: null, // ADD THIS
+      selectedReasonGroup: null,
       remarkText: '',
       btnDisable: false,
       toggleHide: false,
@@ -134,6 +142,7 @@ export default {
     };
   },
   computed: {
+    ...mapState('webApp', ['appSchema']),
     ...mapState('downtimeLog', [
       'downtimeReasons',
       'selectedDowntimes',
@@ -146,6 +155,12 @@ export default {
       return this.fieldName === 'linename'
         ? 'Line'
         : this.$t('downtime.machine');
+    },
+    reasonGroupField() {
+      return getDowntimeReasonGroupField(this.appSchema);
+    },
+    reasonGroupLabel() {
+      return this.$t(`downtime.${this.reasonGroupField}`);
     },
     headers() {
       return [
@@ -172,16 +187,30 @@ export default {
       ];
     },
 
-    // Unique departments
-    departments() {
-      return [...new Set(this.downtimeReasons.map((r) => r.department))];
+    // Unique grouping values
+    reasonGroups() {
+      const groups = new Map();
+
+      this.downtimeReasons.forEach((reason) => {
+        const value = String(reason[this.reasonGroupField] || '').trim();
+
+        if (value) {
+          const normalizedValue = value.toLowerCase();
+          if (!groups.has(normalizedValue)) {
+            groups.set(normalizedValue, value);
+          }
+        }
+      });
+
+      return [...groups.values()];
     },
 
-    // Filtered reasons based on department
+    // Filtered reasons based on the configured grouping field
     filteredReasons() {
-      if (!this.selectedDepartment) return this.downtimeReasons;
+      if (!this.selectedReasonGroup) return this.downtimeReasons;
       return this.downtimeReasons.filter(
-        (r) => r.department === this.selectedDepartment,
+        (r) => String(r[this.reasonGroupField] || '').trim().toLowerCase()
+          === String(this.selectedReasonGroup || '').trim().toLowerCase(),
       );
     },
   },
@@ -229,13 +258,11 @@ export default {
         payload.remark = remark;
       }
 
-      this.selectedDowntimes.forEach(async (item) => {
-        await this.updateReason({
-          // eslint-disable-next-line
-          id: item._id,
-          payload,
-        });
-      });
+      await Promise.all(this.selectedDowntimes.map((item) => this.updateReason({
+        // eslint-disable-next-line
+        id: item._id,
+        payload,
+      })));
       this.setSelectedDowntimes([]);
       this.setToggleSelection(this.toggleHide);
       this.remarkText = '';
@@ -244,8 +271,9 @@ export default {
     },
   },
   watch: {
-    selectedDepartment() {
+    selectedReasonGroup() {
       this.selectedReason = null;
+      this.btnDisable = true;
     },
   },
 };
