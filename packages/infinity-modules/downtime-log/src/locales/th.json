@@ -62,6 +62,8 @@
     "downtimeEnd": "เวลาหยุดสิ้นสุดที่",
     "duration": "ระยะเวลา",
     "reason": "เหตุผล",
+    "department": "แผนก",
+    "category": "หมวดหมู่",
     "isPlanned": "ได้วางแผนหรือไม่",
     "action": "สิ่งที่ทำได้",
     "lastRefreshed": "รีเฟรชครั้งสุดท้ายเมื่อ:",

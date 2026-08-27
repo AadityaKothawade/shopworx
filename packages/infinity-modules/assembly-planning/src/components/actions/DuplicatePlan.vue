@@ -565,6 +565,7 @@ export default {
       this.plan = {
         assetid: 0,
         partname: '',
+        netweight: '',
         linename: '',
         activecavity: 1,
         machinedetails: [],
@@ -628,6 +629,7 @@ export default {
         // eslint-disable-next-line
         assetid: plan.assetid,
         partname: plan.partname,
+        netweight: plan.netweight || '',
         model: plan.model,
         variant: plan.variant,
         customer: plan.customer,
@@ -820,6 +822,12 @@ export default {
           }
           this.plan.assetid = firstMatrix.assetid || this.selectedPart.assetid;
           this.plan.partname = firstMatrix.partname;
+          this.plan.netweight = this.selectedPart
+            && this.selectedPart.netweight !== undefined
+            && this.selectedPart.netweight !== null
+            && this.selectedPart.netweight !== ''
+            ? parseFloat(this.selectedPart.netweight)
+            : plan.netweight || '';
           this.plan.linename = firstMatrix.linename || this.selectedLine;
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
@@ -845,6 +853,12 @@ export default {
       if (this.selectedPart && this.selectedLine) {
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
+        this.plan.netweight = this.selectedPart
+          && this.selectedPart.netweight !== undefined
+          && this.selectedPart.netweight !== null
+          && this.selectedPart.netweight !== ''
+          ? parseFloat(this.selectedPart.netweight)
+          : plan.netweight || '';
         this.plan.linename = this.selectedLine;
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;

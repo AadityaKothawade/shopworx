@@ -19,16 +19,16 @@
     <!-- 🔹 Popup -->
     <v-card class="pa-3">
 
-      <!-- Department -->
-    <v-select
-      dense
-      outlined
-      clearable
-      label="Department"
-      :items="departments"
-      v-model="selectedDepartment"
-      class="mt-4"
-    />
+      <!-- Reason group -->
+      <v-select
+        dense
+        outlined
+        clearable
+        :label="reasonGroupLabel"
+        :items="reasonGroups"
+        v-model="selectedReasonGroup"
+        class="mt-4"
+      />
 
       <!-- Reasons -->
       <v-autocomplete
@@ -66,6 +66,7 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import { getPlannedValue } from '../utils/downtime-reason';
+import { getDowntimeReasonGroupField } from '../utils/downtime-schema';
 
 export default {
   name: 'AssignDowntime',
@@ -80,27 +81,47 @@ export default {
   data() {
     return {
       loading: false,
-      selectedDepartment: null,
+      selectedReasonGroup: null,
       menu: false, // ✅ CONTROL MENU
     };
   },
-  mounted() {
-    this.selectedDepartment = this.downtime.department || null;
-  },
   computed: {
+    ...mapState('webApp', ['appSchema']),
     ...mapState('downtimeLog', ['downtimeReasons']),
 
-    // ✅ Unique departments
-    departments() {
-      return [...new Set(this.downtimeReasons.map((r) => r.department))];
+    reasonGroupField() {
+      return getDowntimeReasonGroupField(this.appSchema);
+    },
+
+    reasonGroupLabel() {
+      return this.$t(`downtime.${this.reasonGroupField}`);
+    },
+
+    // ✅ Unique group values
+    reasonGroups() {
+      const groups = new Map();
+
+      this.downtimeReasons.forEach((reason) => {
+        const value = String(reason[this.reasonGroupField] || '').trim();
+
+        if (value) {
+          const normalizedValue = value.toLowerCase();
+          if (!groups.has(normalizedValue)) {
+            groups.set(normalizedValue, value);
+          }
+        }
+      });
+
+      return [...groups.values()];
     },
 
     // ✅ Filter reasons
     filteredReasons() {
-      if (!this.selectedDepartment) return this.downtimeReasons;
+      if (!this.selectedReasonGroup) return this.downtimeReasons;
 
       return this.downtimeReasons.filter(
-        (r) => r.department === this.selectedDepartment,
+        (r) => String(r[this.reasonGroupField] || '').trim().toLowerCase()
+          === String(this.selectedReasonGroup || '').trim().toLowerCase(),
       );
     },
 
@@ -159,6 +180,21 @@ export default {
 
   methods: {
     ...mapActions('downtimeLog', ['updateReason']),
+  },
+  watch: {
+    downtime: {
+      immediate: true,
+      deep: true,
+      handler() {
+        this.selectedReasonGroup = this.downtime[this.reasonGroupField] || null;
+      },
+    },
+    reasonGroupField: {
+      immediate: true,
+      handler() {
+        this.selectedReasonGroup = this.downtime[this.reasonGroupField] || null;
+      },
+    },
   },
 };
 </script>
