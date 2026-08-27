@@ -614,6 +614,7 @@ export default {
       this.plan = {
         assetid: 0,
         partname: '',
+        netweight: '',
         linename: '',
         activecavity: 1,
         machinedetails: [],
@@ -680,6 +681,7 @@ export default {
         variant: plan.variant,
         customer: plan.customer,
         partname: plan.partname,
+        netweight: plan.netweight || '',
         linename: plan.linename,
         moldname: plan.moldname || '',
         toolname: plan.toolname || '',
@@ -868,6 +870,12 @@ export default {
           }
           this.plan.assetid = firstMatrix.assetid || this.selectedPart.assetid;
           this.plan.partname = firstMatrix.partname;
+          this.plan.netweight = this.selectedPart
+            && this.selectedPart.netweight !== undefined
+            && this.selectedPart.netweight !== null
+            && this.selectedPart.netweight !== ''
+            ? parseFloat(this.selectedPart.netweight)
+            : plan.netweight || '';
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
           this.plan.customer = this.selectedCustomer
@@ -893,6 +901,12 @@ export default {
       if (this.selectedPart && this.selectedLine) {
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
+        this.plan.netweight = this.selectedPart
+          && this.selectedPart.netweight !== undefined
+          && this.selectedPart.netweight !== null
+          && this.selectedPart.netweight !== ''
+          ? parseFloat(this.selectedPart.netweight)
+          : plan.netweight || '';
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
         this.plan.customer = this.selectedCustomer
@@ -1044,6 +1058,12 @@ export default {
         partname: this.selectedPart && this.selectedPart.partname
           ? this.selectedPart.partname
           : payload.partname,
+        netweight: this.selectedPart
+          && this.selectedPart.netweight !== undefined
+          && this.selectedPart.netweight !== null
+          && this.selectedPart.netweight !== ''
+          ? parseFloat(this.selectedPart.netweight)
+          : payload.netweight || '',
         linename: this.selectedLine || payload.linename,
         moldname: this.selectedEquipment || payload.moldname || '',
         toolname: payload.toolname || '',

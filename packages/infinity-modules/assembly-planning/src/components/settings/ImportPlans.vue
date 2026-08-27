@@ -135,6 +135,11 @@ export default {
         tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
         required: true,
         emgTagType: 'date',
+      }, {
+        tagName: 'netweight',
+        tagDescription: 'Net Weight',
+        required: false,
+        emgTagType: 'float',
       }],
       linePartMoldCustomerMasterTags: [{
         tagName: 'linename',
@@ -167,6 +172,11 @@ export default {
         tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
         required: true,
         emgTagType: 'date',
+      }, {
+        tagName: 'netweight',
+        tagDescription: 'Net Weight',
+        required: false,
+        emgTagType: 'float',
       }],
     };
   },
@@ -473,6 +483,15 @@ export default {
           if (selectedMatrix && selectedMatrix.length) {
             const planDetails = {
               activecavity: 1,
+              netweight: rec.netweight !== undefined
+                && rec.netweight !== null
+                && rec.netweight !== ''
+                ? rec.netweight
+                : (selectedMatrix[0].netweight !== undefined
+                  && selectedMatrix[0].netweight !== null
+                  && selectedMatrix[0].netweight !== ''
+                  ? selectedMatrix[0].netweight
+                  : ''),
               machinedetails: this.isLinePartMoldCustomerMode
                 ? buildPlanMachineDetails({
                   selectedMatrix,
@@ -535,12 +554,20 @@ export default {
       const res = [];
       this.tags.forEach((t) => {
         const matchedRecords = this.records.map((rec) => rec[t.tagName]);
+        const presentRecords = matchedRecords.filter((rec) => (
+          rec !== null
+          && rec !== undefined
+          && rec !== ''
+        ));
+        if (!presentRecords.length) {
+          return;
+        }
         if (
           t.emgTagType.toLowerCase() === 'int'
           || t.emgTagType.toLowerCase() === 'long'
           || t.emgTagType.toLowerCase() === 'duration'
         ) {
-          const invalid = matchedRecords.some((rec) => rec % 1 !== 0);
+          const invalid = presentRecords.some((rec) => rec % 1 !== 0);
           if (invalid) {
             res.push(`${t.tagDescription}(Number)`);
           }
@@ -548,13 +575,13 @@ export default {
           t.emgTagType.toLowerCase() === 'float'
           || t.emgTagType.toLowerCase() === 'double'
         ) {
-          const invalid = matchedRecords.some((rec) => Number.isNaN(rec - parseFloat(rec)));
+          const invalid = presentRecords.some((rec) => Number.isNaN(rec - parseFloat(rec)));
           if (invalid) {
             res.push(`${t.tagDescription}(Decimal)`);
           }
         } else if (t.emgTagType.toLowerCase() === 'boolean') {
           const truthyValues = ['true', 'false', true, false];
-          const invalid = matchedRecords.some((rec) => {
+          const invalid = presentRecords.some((rec) => {
             if (rec) {
               return !truthyValues.includes(rec.toLowerCase());
             }
@@ -573,7 +600,7 @@ export default {
             }
             return false;
           };
-          const invalid = matchedRecords.some((rec) => !isDateTime(rec));
+          const invalid = presentRecords.some((rec) => !isDateTime(rec));
           if (invalid) {
             res.push(`${t.tagDescription}`);
           }
