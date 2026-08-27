@@ -875,7 +875,7 @@ export default {
             && this.selectedPart.netweight !== null
             && this.selectedPart.netweight !== ''
             ? parseFloat(this.selectedPart.netweight)
-            : plan.netweight || '';
+            : this.plan.netweight || '';
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
           this.plan.customer = this.selectedCustomer
@@ -906,7 +906,7 @@ export default {
           && this.selectedPart.netweight !== null
           && this.selectedPart.netweight !== ''
           ? parseFloat(this.selectedPart.netweight)
-          : plan.netweight || '';
+          : this.plan.netweight || '';
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;
         this.plan.customer = this.selectedCustomer

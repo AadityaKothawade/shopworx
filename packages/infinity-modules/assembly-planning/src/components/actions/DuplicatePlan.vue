@@ -827,7 +827,7 @@ export default {
             && this.selectedPart.netweight !== null
             && this.selectedPart.netweight !== ''
             ? parseFloat(this.selectedPart.netweight)
-            : plan.netweight || '';
+            : this.plan.netweight || '';
           this.plan.linename = firstMatrix.linename || this.selectedLine;
           this.plan.model = firstMatrix.model;
           this.plan.variant = firstMatrix.variant;
@@ -858,7 +858,7 @@ export default {
           && this.selectedPart.netweight !== null
           && this.selectedPart.netweight !== ''
           ? parseFloat(this.selectedPart.netweight)
-          : plan.netweight || '';
+          : this.plan.netweight || '';
         this.plan.linename = this.selectedLine;
         this.plan.model = this.selectedModel;
         this.plan.variant = this.selectedVariant;

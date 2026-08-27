@@ -481,17 +481,18 @@ export default {
           });
           selectedMatrix = selectedMatrix.sort((a, b) => a.sequence - b.sequence);
           if (selectedMatrix && selectedMatrix.length) {
+            const getNetweight = (value) => (
+              value !== undefined
+              && value !== null
+              && value !== ''
+                ? value
+                : ''
+            );
+            const recordNetweight = getNetweight(rec.netweight);
+            const matrixNetweight = getNetweight(selectedMatrix[0].netweight);
             const planDetails = {
               activecavity: 1,
-              netweight: rec.netweight !== undefined
-                && rec.netweight !== null
-                && rec.netweight !== ''
-                ? rec.netweight
-                : (selectedMatrix[0].netweight !== undefined
-                  && selectedMatrix[0].netweight !== null
-                  && selectedMatrix[0].netweight !== ''
-                  ? selectedMatrix[0].netweight
-                  : ''),
+              netweight: recordNetweight || matrixNetweight,
               machinedetails: this.isLinePartMoldCustomerMode
                 ? buildPlanMachineDetails({
                   selectedMatrix,
