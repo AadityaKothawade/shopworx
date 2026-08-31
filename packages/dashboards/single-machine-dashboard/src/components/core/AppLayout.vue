@@ -102,30 +102,17 @@ export default {
       const margin = this.gridMargin[1];
       // total vertical margin = (noOfRows + 1) gaps
       const totalMargin = (noOfRows + 1) * margin;
-      const rowH = Math.max(60, (containerHeight - totalMargin) / noOfRows);
+      const rowH = Math.max(1, (containerHeight - totalMargin) / noOfRows);
       this.SET_ROW_HEIGHT(rowH);
     },
 
     responsiveColNum(configCols) {
-      const bp = this.$vuetify.breakpoint.name;
-      if (bp === 'xs') return 1;
-      if (bp === 'sm') return Math.min(2, configCols);
       return configCols;
     },
-    responsiveW(widget, configCols) {
-      const bp = this.$vuetify.breakpoint.name;
-      if (bp === 'xs') return 1;
-      if (bp === 'sm') {
-        return Math.min(widget.w, Math.min(2, configCols));
-      }
+    responsiveW(widget) {
       return widget.w;
     },
-    responsiveX(widget, configCols) {
-      const bp = this.$vuetify.breakpoint.name;
-      if (bp === 'xs') return 0;
-      if (bp === 'sm') {
-        return widget.x % Math.min(2, configCols);
-      }
+    responsiveX(widget) {
       return widget.x;
     },
 

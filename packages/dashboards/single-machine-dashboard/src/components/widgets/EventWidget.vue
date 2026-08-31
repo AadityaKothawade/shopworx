@@ -48,14 +48,15 @@
         </span>
       </div>
 
-      <div class="chips-row">
+      <div class="chips-row" :style="chipsRowStyle">
         <span
           v-for="reason in visibleEventReasons"
           :key="reason"
           class="event-chip"
           :style="chipStyle(reasonColor(reason))"
         >
-          {{ reason }}: {{ getDuration(reason) }} Hrs
+          <span class="event-chip-label">{{ reason }}</span>
+          <span class="event-chip-duration">{{ getDuration(reason) }} Hrs</span>
         </span>
       </div>
     </v-card-text>
@@ -251,8 +252,13 @@ export default {
           && this.durationByReason[reason] > 0
         ),
       );
-
       return defaults.concat(departments).concat(extraReasons);
+    },
+
+    chipsRowStyle() {
+      return {
+        '--event-chip-columns': Math.ceil(this.visibleEventReasons.length / 2) || 1,
+      };
     },
 
     emptySegmentColor() {
@@ -572,22 +578,38 @@ export default {
 }
 
 .chips-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--event-chip-columns, 5), minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   overflow: hidden;
-  gap: 2px;
-  flex-shrink: 0;
-  min-height: 18px;
+  gap: 3px;
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 .event-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  flex-shrink: 0;
-  padding: 0 4px;
+  justify-content: center;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 4px;
   border-radius: 3px;
+  text-align: center;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.event-chip-label {
+  font-size: var(--dashboard-event-chip-label-size, 13px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.event-chip-duration {
+  font-size: var(--dashboard-event-chip-duration-size, 18px);
+  font-weight: 700;
+  line-height: 1.1;
   white-space: nowrap;
-  font-size: 12px;
-  line-height: 18px;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div ref="container" class="gauge-container">
-    <highcharts :options="options" ref="gauge" />
+    <highcharts :options="options" ref="gauge" :key="uuid" />
   </div>
 </template>
 
@@ -29,8 +29,10 @@ export default {
   },
   data() {
     return {
+      uuid: 'uuid',
       chart: null,
       resizeObserver: null,
+      resizeFrame: null,
       options: {
         chart: {
           type: 'solidgauge',
@@ -70,14 +72,21 @@ export default {
               enabled: true,
               useHTML: true,
               borderWidth: 0,
-              y: -14,
+              align: 'center',
+              verticalAlign: 'middle',
+              crop: false,
+              overflow: 'allow',
+              x: 0,
+              y: -3,
               formatter() {
                 return [
-                  '<div style="text-align:center;line-height:1;">',
-                  '<span style="font-size:22px;font-weight:700;color:#fff;">',
+                  '<div style="display:inline-flex;align-items:baseline;',
+                  'justify-content:center;line-height:1;white-space:nowrap;">',
+                  '<span style="font-size:28px;font-weight:700;color:#fff;">',
                   this.y,
                   '</span>',
-                  '<span style="font-size:12px;color:rgba(255,255,255,0.65);">%</span>',
+                  '<span style="font-size:14px;color:rgba(255,255,255,0.65);',
+                  'margin-left:1px;">%</span>',
                   '</div>',
                 ].join('');
               },
@@ -109,6 +118,9 @@ export default {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
     }
+    if (this.resizeFrame) {
+      cancelAnimationFrame(this.resizeFrame);
+    }
   },
   watch: {
     actual(val) {
@@ -116,7 +128,7 @@ export default {
     },
     '$vuetify.breakpoint.name': {
       handler() {
-        this.resizeChart(this.chart);
+        this.refreshChart();
       },
     },
     isDark() {
@@ -139,10 +151,36 @@ export default {
       });
       this.resizeObserver.observe(container);
     },
+    createUUID() {
+      this.uuid = `${Date.now()}-${Math.random()}`;
+    },
+    refreshChart() {
+      if (this.resizeFrame) {
+        cancelAnimationFrame(this.resizeFrame);
+      }
+
+      this.resizeFrame = requestAnimationFrame(() => {
+        this.resizeFrame = null;
+        this.createUUID();
+        this.$nextTick(() => {
+          if (!this.$refs.gauge) return;
+          this.chart = this.$refs.gauge.chart;
+          this.resizeChart(this.chart);
+          this.updateValue(this.chart, this.actual);
+          this.applyTheme(this.chart);
+        });
+      });
+    },
     applyTheme(chart) {
+      if (!chart || !chart.series || !chart.series[0]) return;
+
       const lc = this.labelColor;
       const lm = this.labelMuted;
       const pb = this.paneBackground;
+      const size = Number(chart.chartWidth) || Number(chart.options.chart.width) || 130;
+      const valSize = Math.max(14, Math.round(size * 0.18));
+      const pctSize = Math.max(8, Math.round(valSize * 0.5));
+      const labelOffset = -Math.round(size * 0.02);
       chart.update({
         pane: {
           background: [{
@@ -157,13 +195,20 @@ export default {
       // Update data label colors via series update
       chart.series[0].update({
         dataLabels: {
+          align: 'center',
+          verticalAlign: 'middle',
+          crop: false,
+          overflow: 'allow',
+          x: 0,
+          y: labelOffset,
           formatter() {
             return [
-              '<div style="text-align:center;line-height:1;">',
-              `<span style="font-size:22px;font-weight:700;color:${lc};">`,
+              '<div style="display:inline-flex;align-items:baseline;',
+              'justify-content:center;line-height:1;white-space:nowrap;">',
+              `<span style="font-size:${valSize}px;font-weight:700;color:${lc};">`,
               this.y,
               '</span>',
-              `<span style="font-size:12px;color:${lm};">%</span>`,
+              `<span style="font-size:${pctSize}px;color:${lm};margin-left:1px;">%</span>`,
               '</div>',
             ].join('');
           },
@@ -171,40 +216,49 @@ export default {
       }, true, false);
     },
     resizeChart(chart) {
-      const bp = this.$vuetify.breakpoint.name;
+      if (!chart || !this.$refs.container) return;
+
       const lc = this.labelColor;
       const lm = this.labelMuted;
-      let size = 120;
-      let valSize = 20;
-      if (bp === 'xl') {
-        size = 150;
-        valSize = 24;
-      } else if (bp === 'lg') {
-        size = 135;
-        valSize = 22;
-      } else if (bp === 'md') {
-        size = 115;
-        valSize = 18;
-      } else if (bp === 'sm') {
-        size = 95;
-        valSize = 15;
-      } else {
-        size = 85;
-        valSize = 13;
-      }
-      const pctSize = Math.round(valSize * 0.58);
+      const { container } = this.$refs;
+      const parent = container.parentElement;
+      const styles = window.getComputedStyle(container);
+      const dashboardScale = Number(styles.getPropertyValue('--dashboard-scale')) || 1;
+      const maxSize = Math.min(180, Math.max(150, 180 * dashboardScale));
+      const containerWidth = container.clientWidth
+        || parent?.clientWidth
+        || maxSize;
+      const labelHeight = parent?.querySelector('.mw-gauge-label')?.offsetHeight || 0;
+      const containerHeight = parent?.clientHeight
+        ? parent.clientHeight - labelHeight - 4
+        : container.clientHeight
+        || maxSize;
+      const size = Math.max(
+        90,
+        Math.min(containerWidth * 0.9, containerHeight, maxSize),
+      );
+      const valSize = Math.max(14, Math.round(size * 0.18));
+      const pctSize = Math.max(8, Math.round(valSize * 0.5));
+      const labelOffset = -Math.round(size * 0.02);
       chart.update({
         chart: { height: size, width: size },
         plotOptions: {
           solidgauge: {
             dataLabels: {
+              align: 'center',
+              verticalAlign: 'middle',
+              crop: false,
+              overflow: 'allow',
+              x: 0,
+              y: labelOffset,
               formatter() {
                 return [
-                  '<div style="text-align:center;line-height:1;">',
+                  '<div style="display:inline-flex;align-items:baseline;',
+                  'justify-content:center;line-height:1;white-space:nowrap;">',
                   `<span style="font-size:${valSize}px;font-weight:700;color:${lc};">`,
                   this.y,
                   '</span>',
-                  `<span style="font-size:${pctSize}px;color:${lm};">`,
+                  `<span style="font-size:${pctSize}px;color:${lm};margin-left:1px;">`,
                   '%</span></div>',
                 ].join('');
               },
@@ -237,7 +291,8 @@ export default {
 <style scoped>
 .gauge-container {
   width: 100%;
-  height: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;

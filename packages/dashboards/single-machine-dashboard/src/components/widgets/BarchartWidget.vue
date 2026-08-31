@@ -36,6 +36,7 @@ export default {
     totalEnergy: '',
     tooltip: {},
     chartHeight: 100,
+    resizeObserver: null,
   }),
   computed: {
     ...mapState('singleMachineDashboard', ['energydata', 'label']),
@@ -48,10 +49,16 @@ export default {
     energydata: { immediate: true, handler() { this.processEnergyData(); } },
   },
   mounted() {
+    const cardEl = this.$refs.card.$el || this.$refs.card;
+    this.resizeObserver = new ResizeObserver(() => {
+      this.updateChartHeight();
+    });
+    this.resizeObserver.observe(cardEl);
     this.$nextTick(this.updateChartHeight);
     window.addEventListener('resize', this.updateChartHeight);
   },
   beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
     window.removeEventListener('resize', this.updateChartHeight);
   },
   methods: {

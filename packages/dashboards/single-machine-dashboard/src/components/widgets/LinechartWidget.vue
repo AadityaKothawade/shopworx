@@ -39,6 +39,7 @@ export default {
     seriesData: [],
     min: 0,
     chartHeight: 100,
+    resizeObserver: null,
   }),
   computed: {
     ...mapState('singleMachineDashboard', [
@@ -69,10 +70,16 @@ export default {
     label() { this.updateChartData(this.currentDataArray); },
   },
   mounted() {
+    const cardEl = this.$refs.card.$el || this.$refs.card;
+    this.resizeObserver = new ResizeObserver(() => {
+      this.updateChartHeight();
+    });
+    this.resizeObserver.observe(cardEl);
     this.$nextTick(this.updateChartHeight);
     window.addEventListener('resize', this.updateChartHeight);
   },
   beforeDestroy() {
+    if (this.resizeObserver) this.resizeObserver.disconnect();
     window.removeEventListener('resize', this.updateChartHeight);
   },
   methods: {

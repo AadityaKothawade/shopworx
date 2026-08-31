@@ -245,6 +245,9 @@ export default {
 /* Right: gauge */
 .mw-gauge {
   flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -254,10 +257,12 @@ export default {
 }
 
 .mw-gauge-label {
+  flex: 0 0 auto;
   color: var(--sw-muted);
   text-transform: uppercase;
   letter-spacing: 0.8px;
   text-align: center;
+  line-height: 1.15;
 }
 
 #single-machine-dashboard .machine-widget-card .mw-title--up {
