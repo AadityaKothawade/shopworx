@@ -25,12 +25,10 @@ export const getEfficiencyValue = (production = {}, fallback = 0) => {
 
 export const getTotalResinWeight = (actualQuantity, netWeight, resinSource = null) => {
   const anetWeightSum = toFiniteNumber(resinSource?.anetwt_sum);
-  const cycleCount = toFiniteNumber(resinSource?.sctm_count);
-  const quantity = toFiniteNumber(resinSource?.qty);
 
-  if (anetWeightSum !== null && cycleCount && quantity !== null) {
-    const resin = Math.round((((anetWeightSum / cycleCount) * quantity) / 1000));
-    return resin;
+  if (anetWeightSum !== null) {
+    console.log(Number((anetWeightSum / 1000000).toFixed(3)));
+    return Number((anetWeightSum / 1000000).toFixed(3));
   }
 
   if (!actualQuantity || !netWeight) {
