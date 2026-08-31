@@ -27,7 +27,6 @@ export const getTotalResinWeight = (actualQuantity, netWeight, resinSource = nul
   const anetWeightSum = toFiniteNumber(resinSource?.anetwt_sum);
 
   if (anetWeightSum !== null) {
-    console.log(Number((anetWeightSum / 1000000).toFixed(3)));
     return Number((anetWeightSum / 1000000).toFixed(3));
   }
 

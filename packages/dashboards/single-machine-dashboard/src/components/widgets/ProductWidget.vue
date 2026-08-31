@@ -340,7 +340,7 @@ export default {
       }
 
       if (name === 'resinweight') {
-        return typeof value === 'string' ? value : numeral(value).format('0,0.000');
+        return typeof value === 'string' ? value : `${numeral(value).format('0,0.000')} MT`;
       }
 
       return this.formatNumber(value);
