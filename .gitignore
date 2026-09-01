@@ -20,5 +20,4 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
-turbo-build.log 
-*.turbo
+turbo-build.log
