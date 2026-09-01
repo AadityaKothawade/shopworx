@@ -2493,7 +2493,7 @@ export class DGBillingRecordsService {
       dg_final_reading: recordData.dgConsumptionData.finalReading || 0,
       diesel_consumption: recordData.dieselConsumption,
       running_hours: recordData.runningHours,
-      efficiency_metrics: recordData.efficiencyMetrics || {},
+      efficiency_metrics: JSON.stringify(recordData.efficiencyMetrics || {}),
       created_by: recordData.createdBy,
       created_at: DateUtils.now(),
       is_active: true, // Ensure new DG records are active by default
