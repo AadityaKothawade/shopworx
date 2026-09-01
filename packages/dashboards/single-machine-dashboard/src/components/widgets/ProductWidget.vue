@@ -340,7 +340,7 @@ export default {
       }
 
       if (name === 'resinweight') {
-        return typeof value === 'string' ? value : numeral(value).format('0,0.000');
+        return typeof value === 'string' ? value : `${numeral(value).format('0,0.000')} MT`;
       }
 
       return this.formatNumber(value);
@@ -420,12 +420,13 @@ export default {
   min-height: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 3%;
   overflow: hidden;
 }
 
 .pw-metrics {
-  flex: 0 0 42%;
+  flex: 0 0 43%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -434,7 +435,7 @@ export default {
 }
 
 .pw-metrics--sm {
-  flex: 0 0 22%;
+  flex: 0 0 25%;
   gap: 8px;
 }
 
@@ -449,15 +450,14 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  overflow: hidden;
+  min-width: 0;
 }
 
 .pw-metric-value-sm {
   color: var(--sw-text);
   line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
 }
 
 .pw-grouped {

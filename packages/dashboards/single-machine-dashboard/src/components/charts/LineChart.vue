@@ -1,6 +1,6 @@
 <template>
   <div ref="container" style="width:100%;height:100%;">
-    <highcharts :options="options" ref="bar"></highcharts>
+    <highcharts :options="options" ref="bar" :key="uuid"></highcharts>
   </div>
 </template>
 <script>
@@ -8,6 +8,7 @@ export default {
   name: 'LineChart',
   data() {
     return {
+      uuid: 'uuid',
       chart: null,
       resizeObserver: null,
       options: {
@@ -78,6 +79,7 @@ export default {
             },
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               rotation: 0,
               y: -10,
               style: {
@@ -162,12 +164,21 @@ export default {
       if (this.chart) {
         this.chart.setSize(null, val, false);
       }
+      this.createUUID();
+      this.$nextTick(() => {
+        this.chart = this.$refs.bar.chart;
+        this.createChart();
+        this.applyTheme(this.chart);
+      });
     },
     '$vuetify.theme.dark': function onThemeChange() {
       this.applyTheme(this.chart);
     },
   },
   methods: {
+    createUUID() {
+      this.uuid = `${Date.now()}-${Math.random()}`;
+    },
     applyTheme(chart) {
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';

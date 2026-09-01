@@ -1,6 +1,6 @@
 <template>
   <div ref="container" style="width:100%;height:100%;">
-    <highcharts :options="options" ref="bar"></highcharts>
+    <highcharts :options="options" ref="bar" :key="uuid"></highcharts>
   </div>
 </template>
 
@@ -34,6 +34,7 @@ export default {
 
   data() {
     return {
+      uuid: 'uuid',
       chart: null,
       resizeObserver: null,
       options: {
@@ -87,6 +88,7 @@ export default {
             showInLegend: false,
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               rotation: 270,
               y: -15,
             },
@@ -99,6 +101,7 @@ export default {
             showInLegend: false,
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               rotation: 270,
               y: -15,
             },
@@ -145,6 +148,12 @@ export default {
       if (this.chart) {
         this.chart.setSize(null, val, false);
       }
+      this.createUUID();
+      this.$nextTick(() => {
+        this.chart = this.$refs.bar.chart;
+        this.createChart();
+        this.applyTheme(this.chart);
+      });
     },
     '$vuetify.theme.dark': {
       handler: 'handleThemeChange',
@@ -152,6 +161,9 @@ export default {
   },
 
   methods: {
+    createUUID() {
+      this.uuid = `${Date.now()}-${Math.random()}`;
+    },
     handleThemeChange() {
       this.applyTheme(this.chart);
     },

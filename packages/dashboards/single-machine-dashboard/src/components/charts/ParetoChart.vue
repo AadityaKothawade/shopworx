@@ -59,6 +59,7 @@ export default {
             borderWidth: 0,
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               formatter() {
                 return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
@@ -67,6 +68,7 @@ export default {
           spline: {
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               formatter() {
                 return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
@@ -131,12 +133,21 @@ export default {
     tooltip(val) { this.updatedTooptip(this.chart, val); },
     chartHeight(val) {
       if (this.chart) this.chart.setSize(null, val, false);
+      this.createUUID();
+      this.$nextTick(() => {
+        this.chart = this.$refs.bar.chart;
+        this.createChart();
+        this.applyTheme(this.chart);
+      });
     },
     '$vuetify.theme.dark': function onThemeChange() {
       this.applyTheme(this.chart);
     },
   },
   methods: {
+    createUUID() {
+      this.uuid = `${Date.now()}-${Math.random()}`;
+    },
     applyTheme(chart) {
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';

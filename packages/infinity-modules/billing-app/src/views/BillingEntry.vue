@@ -828,7 +828,7 @@ export default {
         variance: this.manualData.actualBillAmount - totalCalculated,
         ratesUsed: this.calculatedBill.ratesUsed,
         notes: this.manualData.notes || '',
-        createdBy: 'operator',
+        createdBy: appConfig.getParentUserName(),
       };
     },
 

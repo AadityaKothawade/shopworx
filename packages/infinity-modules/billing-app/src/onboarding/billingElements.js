@@ -19,7 +19,7 @@ export const BILLING_ELEMENTS = [
       uniqueTagValue: 0,
       sortQuery: '',
       status: 'ACTIVE',
-      businessTimeTagsRequired: true,
+      businessTimeTagsRequired: false,
     },
     tags: [
       {
@@ -99,7 +99,7 @@ export const BILLING_ELEMENTS = [
       uniqueTag: false,
       uniqueTagName: 'category_code',
       assetBased: false,
-      businessTimeTagsRequired: true,
+      businessTimeTagsRequired: false,
       optional: false,
     },
     tags: [
@@ -180,7 +180,7 @@ export const BILLING_ELEMENTS = [
       uniqueTag: false,
       uniqueTagName: 'cost_category',
       assetBased: false,
-      businessTimeTagsRequired: true,
+      businessTimeTagsRequired: false,
       optional: false,
     },
     tags: [
@@ -252,7 +252,7 @@ export const BILLING_ELEMENTS = [
       elementType: 'DEFAULT',
       uniqueTag: false,
       assetBased: false,
-      businessTimeTagsRequired: true,
+      businessTimeTagsRequired: false,
       optional: false,
     },
     tags: [
@@ -372,7 +372,7 @@ export const BILLING_ELEMENTS = [
       elementType: 'DEFAULT',
       uniqueTag: false,
       assetBased: false,
-      businessTimeTagsRequired: true,
+      businessTimeTagsRequired: false,
       optional: false,
     },
     tags: [

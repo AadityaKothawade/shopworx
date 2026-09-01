@@ -98,7 +98,6 @@ const getAsmRejectedQuantity = (data = {}) => toNumberOrZero(data.rqty);
 
 const patchProductionStatus = (productionStatus = {}, patch = {}) => {
   const current = productionStatus || {};
-
   return {
     machinename: patch.machinename ?? current.machinename,
     machinestatus: patch.machinestatus ?? current.machinestatus,
@@ -164,16 +163,6 @@ const markPlanningProductionStatus = (productionStatus, state) => patchProductio
   },
 );
 
-const isAsmProductionStatusCurrent = (state, machineName = state.machineName) => (
-  getProductionStatus(state)?.source === 'asm'
-  && getProductionStatus(state)?.sourceShift === state.currentShift
-  && isSameMachineName(
-    getProductionStatus(state)?.sourceMachine || getProductionStatus(state)?.machinename,
-    machineName,
-    state.isLineDashboard,
-  )
-);
-
 const isManagedProductionStatusCurrent = (state, machineName = state.machineName) => (
   ['asm', 'planning'].includes(getProductionStatus(state)?.source)
   && getProductionStatus(state)?.sourceShift === state.currentShift
@@ -190,15 +179,25 @@ const getShiftTimeTarget = (data = {}, fallback = 0) => {
   return targetQty ?? fallback;
 };
 
-const getPlanningShiftTimeTarget = (machine = {}, plan = {}, fallback = 0) => {
-  const machineData = machine || {};
+const getPlanningShiftTimeTarget = (plan = {}, fallback = 0, options = {}) => {
   const planData = plan || {};
-  const actualRunTime = toFiniteNumber(machineData.runtime);
+  const actualStart = toFiniteNumber(planData.actualstart);
+  const shiftStart = toFiniteNumber(options.shiftStart);
+  const now = toFiniteNumber(options.now);
   const standardCycleTime = toFiniteNumber(planData.stdcycletime);
   const activeCavity = toFiniteNumber(planData.activecavity);
 
-  if (actualRunTime > 0 && standardCycleTime > 0 && activeCavity > 0) {
-    return Math.floor((actualRunTime / (standardCycleTime * 1000)) * activeCavity);
+  if (
+    actualStart !== null
+    && shiftStart !== null
+    && now !== null
+    && standardCycleTime > 0
+    && activeCavity > 0
+  ) {
+    const targetStart = actualStart < shiftStart ? shiftStart : actualStart;
+    const elapsedTime = Math.max(now - targetStart, 0);
+
+    return Math.floor((elapsedTime / (standardCycleTime * 1000)) * activeCavity);
   }
 
   return fallback;
@@ -755,7 +754,12 @@ export default {
       return false;
     },
 
-    async HANDLE_ASM_PRODUCTION({ commit, dispatch, state }, data) {
+    async HANDLE_ASM_PRODUCTION({
+      commit,
+      dispatch,
+      rootGetters,
+      state,
+    }, data) {
       const eventType = data.type;
       const isAssemblyLine = state.isLineDashboard
         && state.config?.dashboard?.machineType === 'assembly';
@@ -767,7 +771,7 @@ export default {
       );
       const currentMachine = getCurrentMachine(state, data.machinename);
       const currentProduction = getCurrentProduction(currentMachine, withProductionStatus(state));
-      const updatedProduction = getUpdatedProductionFromAsm(
+      let updatedProduction = getUpdatedProductionFromAsm(
         {
           ...data,
           partname: data.partname,
@@ -775,6 +779,25 @@ export default {
         currentProduction,
         currentMachine,
       );
+      const currentPlan = state.inProgressData || {};
+      if (currentPlan.planid && currentPlan.planid === updatedProduction.planid) {
+        const shiftTimeTarget = toNumberOrZero(getPlanningShiftTimeTarget(
+          currentPlan,
+          updatedProduction.timeTarget,
+          {
+            shiftStart: rootGetters['singleMachineDashboard/shiftStartTimestamp'],
+            now: state.currentTime || Date.now(),
+          },
+        ));
+
+        if (shiftTimeTarget > 0) {
+          updatedProduction = {
+            ...updatedProduction,
+            stdproduction: shiftTimeTarget,
+            timeTarget: shiftTimeTarget,
+          };
+        }
+      }
 
       const eventWorkingTime = toFiniteNumber(data.workingTime);
       const workingTime = eventWorkingTime ?? await dispatch('GET_AVAILABLE_TIME');
@@ -1413,26 +1436,23 @@ export default {
       const netWeight = getPlanningNetWeight(currentProductionStatus);
       const actualQuantity = currentProductionStatus?.actualquantity || 0;
       const planWiseActual = planSummary?.actualquantity || 0;
-      const isCurrentAsmStatus = isAsmProductionStatusCurrent(state);
       const planActiveCavity = planRecord?.activecavity || 0;
       const planCavityTotal = planRecord?.cavity || 0;
       const activeCavity = planActiveCavity;
       const cavityTotal = planCavityTotal;
-      const currentTimeTarget = currentProductionStatus?.stdproduction
-        || currentProductionStatus?.timeTarget
-        || 0;
       const calculatedShiftTimeTarget = toNumberOrZero(getPlanningShiftTimeTarget(
-        state.machinedata,
         {
           ...planRecord,
           activecavity: activeCavity,
           cavity: cavityTotal,
         },
         0,
+        {
+          shiftStart: rootGetters['singleMachineDashboard/shiftStartTimestamp'],
+          now: state.currentTime || Date.now(),
+        },
       ));
-      const shiftTimeTarget = isCurrentAsmStatus && currentTimeTarget > 0
-        ? currentTimeTarget
-        : calculatedShiftTimeTarget;
+      const shiftTimeTarget = calculatedShiftTimeTarget;
       const targetPatch = shiftTimeTarget > 0
         ? {
           stdproduction: shiftTimeTarget,

@@ -843,7 +843,7 @@ export default {
         ratesUsed: record.ratesUsed || [],
         calculationMode: record.calculationMode || this.billingMode,
         unitCostForBilling: parseFloat(record.unitCostForBilling) || 0,
-        createdBy: record.createdBy || 'operator',
+        createdBy: record.createdBy || appConfig.getParentUserName(),
         createdAt: record.createdAt || new Date(),
       };
 
