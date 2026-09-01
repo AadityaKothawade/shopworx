@@ -212,6 +212,7 @@ export default ({
           commit('setSessionId', null);
           commit('user/setMe', null, { root: true });
           commit('user/setMySolutions', [], { root: true });
+          commit('productionLog/resetState', null, { root: true });
           commit('webApp/resetConfig', null, { root: true });
           Object.keys(storageLocation).forEach((loc) => {
             localStorage.removeItem(storageLocation[loc]);

@@ -25,7 +25,7 @@ class ApiService {
       url,
       data,
       config,
-      responseType: config.responseType || 'json'
+      responseType: config.responseType
     });
   }
 

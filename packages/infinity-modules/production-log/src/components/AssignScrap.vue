@@ -19,7 +19,8 @@
     </template>
     <v-card>
       <v-card-title primary-title>
-        {{ $t('production.scrapTitle') }} - {{ production.shift }} | {{ production.machinename }} |
+        {{ $t('production.scrapTitle') }} - {{ production.shift }} |
+        {{ machineLabel }} |
         {{ production.partname }}
         <v-spacer></v-spacer>
         <v-btn
@@ -55,6 +56,15 @@
                 :scrapReasons="scrapReasons"
                 @on-update="updateScrap"
               />
+              <v-btn
+                icon
+                small
+                color="error"
+                :disabled="updating"
+                @click="deleteScrap(item)"
+              >
+                <v-icon>mdi-delete-outline</v-icon>
+              </v-btn>
             </template>
           </v-data-table>
           <validation-observer
@@ -197,11 +207,30 @@ export default {
   },
   computed: {
     ...mapState('productionLog', [
+      'assetId',
       'scrapReasons',
       'machines',
       'productionList',
     ]),
-    ...mapGetters('productionLog', ['getShiftStart']),
+    ...mapGetters('productionLog', ['getShiftStart', 'isClosureAsset']),
+    machineLabel() {
+      return this.isClosureAsset
+        ? (this.production.linename || this.production.displayName || this.production.machinename)
+        : (this.production.displayName || this.production.machinename);
+    },
+    activeMachine() {
+      if (!this.isClosureAsset) {
+        return this.production.machinename;
+      }
+      const lineName = this.production.linename || this.production.displayName;
+      const rejectionMachine = this.machines.find((mac) => (
+        mac.linename === lineName && mac.isrejection === true
+      ));
+      return rejectionMachine ? rejectionMachine.machinename : this.production.machinename;
+    },
+    activeMachineRecord() {
+      return this.machines.find((mac) => mac.machinename === this.activeMachine) || null;
+    },
     validateScrapWeigth() {
       if (this.partInfo) {
         const netWeight = this.partInfo.netweight / 1000;
@@ -225,15 +254,17 @@ export default {
       'addScrap',
       'fetchPartInfo',
     ]),
-    ...mapActions('element', ['updateRecordById']),
+    ...mapActions('element', ['updateRecordById', 'deleteRecordById']),
     ...mapMutations('productionLog', ['setProductionList']),
     ...mapMutations('helper', ['setAlert']),
     async getScrap() {
       this.loading = true;
+      const machineName = this.activeMachine;
       this.scraps = await this.fetchScrap({
         shift: this.production.shift,
         part: this.production.partname,
         planId: this.production.planid,
+        machineName,
       });
       this.partInfo = await this.fetchPartInfo({
         partname: this.production.partname,
@@ -243,15 +274,15 @@ export default {
     async addNewScrap() {
       this.saving = true;
       const { weight, reason, remark } = this.newScrap;
-      const { assetid, linename } = this.machines
-        .find((mac) => mac.machinename === this.production.machinename);
+      const machine = this.activeMachineRecord;
+      const { assetid, linename } = machine || {};
       const payload = {
         assetid,
-        linename,
+        linename: linename || this.production.linename || this.production.displayName,
         planid: this.production.planid,
         partname: this.production.partname,
         componentclass: this.production.componentclass || '-',
-        machinename: this.production.machinename,
+        machinename: this.activeMachine,
         scrapweight: parseFloat(weight, 10),
         remark,
         ...reason,
@@ -269,7 +300,11 @@ export default {
           { ...payload, _id: id, modifiedtimestamp: this.$t('production.now') },
           ...this.scraps,
         ];
-        this.updateShiftStats(weight);
+        if (this.isClosureAsset) {
+          await this.reFetchProductionList();
+        } else {
+          this.updateShiftStats(weight);
+        }
         this.$nextTick(() => {
           this.$refs.form.reset();
         });
@@ -278,9 +313,14 @@ export default {
     },
     updateShiftStats(scrapWeight) {
       const shiftProduction = [...this.productionList];
+      const lineName = this.production.linename || this.production.displayName;
       const index = shiftProduction.findIndex((prod) => (
         prod.shift === this.production.shift
-        && prod.machinename === this.production.machinename
+        && (
+          this.isClosureAsset
+            ? prod.linename === lineName
+            : prod.machinename === this.production.machinename
+        )
         && prod.partname === this.production.partname
         && prod.planid === this.production.planid
       ));
@@ -297,6 +337,14 @@ export default {
       const { id } = item;
       let { payload } = item;
       const reason = this.scrapReasons.find((r) => r.reasonname === payload.reasonname);
+      const machine = this.activeMachineRecord;
+      payload = {
+        ...payload,
+        assetid: machine ? machine.assetid : payload.assetid,
+        linename: machine ? machine.linename : (this.production.linename
+          || this.production.displayName),
+        machinename: this.activeMachine,
+      };
       payload = { ...payload, reason };
       const updated = await this.updateRecordById({
         elementName: 'scrap',
@@ -324,6 +372,42 @@ export default {
           show: true,
           type: 'error',
           message: 'SCRAP_UPDATE',
+        });
+      }
+      this.updating = false;
+    },
+    async deleteScrap(item) {
+      const confirmDialog = this.$root && this.$root.$confirm;
+      const confirmed = await confirmDialog.open(
+        'Delete scrap',
+        'Are you sure you want to delete this scrap entry?',
+      );
+      if (!confirmed) {
+        return;
+      }
+      this.updating = true;
+      this.updated = false;
+      const scrapIds = item.scrapDetails && item.scrapDetails.length
+        ? item.scrapDetails.map((detail) => detail._id)
+        : [item._id];
+      const deleted = await Promise.all(scrapIds.map((id) => this.deleteRecordById({
+        elementName: 'scrap',
+        id,
+      })));
+      if (deleted.every(Boolean)) {
+        this.setAlert({
+          show: true,
+          type: 'success',
+          message: 'SCRAP_DELETE',
+        });
+        await this.getScrap();
+        await this.reFetchProductionList();
+        this.updated = true;
+      } else {
+        this.setAlert({
+          show: true,
+          type: 'error',
+          message: 'ERROR_DELETE_RECORD',
         });
       }
       this.updating = false;

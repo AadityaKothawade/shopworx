@@ -25,7 +25,6 @@ export default {
   computed: {
     ...mapState('shopfloor', ['allFields', 'selectedFields']),
     queries() {
-      console.log('this.$route.query', this.$route.query);
       return this.$route.query;
     },
     selected: {

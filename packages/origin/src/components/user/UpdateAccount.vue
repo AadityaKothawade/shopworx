@@ -56,22 +56,28 @@
             ></v-text-field>
           </validation-provider>
           <validation-provider
-            rules="digits:10"
             name="phone"
+            :rules="phoneRules"
             #default="{ errors }"
           >
-            <v-text-field
-              type="tel"
-              id="phone_input"
-              prefix="+91"
-              v-model="phone"
-              v-if="showPhone"
-              autocomplete="tel"
-              :disabled="loading"
-              :error-messages="errors"
-              prepend-icon="$phone"
-              :label="$t('register.account.phone')"
-            ></v-text-field>
+            <div class="d-flex align-center" v-if="showPhone">
+              <country-selection
+                :countryCode="prefix"
+                @on-select="onSelectFlag"
+                styles="margin-right: 10px;"
+              />
+              <v-text-field
+                type="tel"
+                id="phone_input"
+                v-model="phone"
+                autocomplete="tel"
+                :disabled="loading"
+                :error-messages="errors"
+                prepend-icon="$phone"
+                :prefix="prefix"
+                :label="$t('register.account.phone')"
+              ></v-text-field>
+            </div>
           </validation-provider>
         </v-card-text>
         <v-card-actions>
@@ -98,15 +104,21 @@
 
 <script>
 import { mapActions, mapState } from 'vuex';
+import countries from '@shopworx/assets/countries';
+import CountrySelection from '@shopworx/ui-components/widgets/Auth/CountrySelection.vue';
 
 export default {
   name: 'UpdateAccount',
+  components: {
+    CountrySelection,
+  },
   data() {
     return {
       email: '',
       phone: '',
       lastName: '',
       firstName: '',
+      prefix: '+91',
       loading: false,
     };
   },
@@ -136,16 +148,50 @@ export default {
       }
       return show;
     },
+    phoneRules() {
+      if (this.phone) {
+        return [
+          v => /^[0-9]{4,15}$/.test(v) || 'Phone must be valid',
+        ];
+      }
+      if (!this.email && !this.phone) {
+        return [
+          v => !!v || 'Phone or email is required',
+        ];
+      }
+    },
   },
   methods: {
     ...mapActions('user', ['updateUser']),
+    getPhoneParts(phoneNumber) {
+      if (!phoneNumber) {
+        return {
+          prefix: '+91',
+          phone: phoneNumber,
+        };
+      }
+      const country = countries
+        .slice()
+        .sort((a, b) => b.code.length - a.code.length)
+        .find(item => phoneNumber.startsWith(item.code.slice(1)));
+      if (country) {
+        return {
+          prefix: country.code,
+          phone: phoneNumber.substring(country.code.length - 1),
+        };
+      }
+      return {
+        prefix: '+91',
+        phone: phoneNumber,
+      };
+    },
     assignUser(user) {
       this.firstName = user.firstname;
       this.lastName = user.lastname;
       this.email = user.emailId;
-      this.phone = user.phoneNumber
-        ? user.phoneNumber.substring(2)
-        : user.phoneNumber;
+      const { prefix, phone } = this.getPhoneParts(user.phoneNumber);
+      this.prefix = prefix;
+      this.phone = phone;
     },
     async onUpdateAccount() {
       this.loading = true;
@@ -159,10 +205,17 @@ export default {
         payload.emailId = this.email;
       }
       if (this.phone) {
-        payload.phoneNumber = `91${this.phone}`;
+        payload.phoneNumber = `${this.prefix.slice(1)}${this.phone}`;
       }
       await this.updateUser(payload);
       this.loading = false;
+    },
+    onSelectFlag(country) {
+      this.prefix = country.code;
+      this.phone = this.phone + ' ';
+      this.$nextTick(() => {
+        this.phone = this.phone.trim();
+      });
     },
   },
 };

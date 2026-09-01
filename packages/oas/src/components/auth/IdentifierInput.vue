@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import CountrySelection from '@/components/auth/CountrySelection.vue';
+import CountrySelection from '@shopworx/ui-components/widgets/Auth/CountrySelection.vue';
 /* eslint-disable */
 export default {
   name: 'IdentifierInput',

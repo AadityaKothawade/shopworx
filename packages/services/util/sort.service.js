@@ -10,6 +10,18 @@ export const sortAlphaNum = (a, b) => {
 }
 
 export const sortArray = (sourceArray, key) => {
-  const sortByKey = (a, b) => a[key].localeCompare(b[key], 'en', { numeric: true });
-  return sourceArray.sort(sortByKey);
+  return sourceArray.sort((a, b) => {
+    const valueA = a[key];
+    const valueB = b[key];
+
+    if (typeof valueA === 'number' && typeof valueB === 'number') {
+      return valueA - valueB;
+    }
+
+    return String(valueA ? valueA : '').localeCompare(
+      String(valueB ? valueB : ''),
+      'en',
+      { numeric: true }
+    );
+  });
 };

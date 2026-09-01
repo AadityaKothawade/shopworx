@@ -82,6 +82,9 @@
     "ASSET_UPDATE": "Asset updated!",
     "CREATED_RECORD": "Record added successfully!",
     "DELETE_RECORD": "Record deleted successfully!",
+    "REJECTION_DELETE": "Rejection deleted successfully!",
+    "REWORK_DELETE": "Rework deleted successfully!",
+    "SCRAP_DELETE": "Scrap deleted successfully!",
     "ROLE_UPDATED": "Role updated successfully!",
     "USER_DELETED": "User removed successfully!",
     "DOWNTIME_UPDATE": "Downtime reason updated!",
@@ -315,6 +318,7 @@
     "shopfloorDashboard": "Shopfloor Dashboard",
     "productionImage": "Production Image",
     "liveShopfloor": "Live Shopfloor",
+    "indoramaMachineDashboard": "Indorama Machine Dashboard",
     "camsoDashboard": "Curing Dashboard",
     "carcassDashboard": "Carcass Dashboard",
     "carcassWeightVariationDashboard": "Carcass  Weight Variation Dashboard",
@@ -332,6 +336,7 @@
     "dljmUtilityDashboard": "Utility Dashboard",
     "downtimeDashboard" : "Downtime Dashboard",
     "orderManagement": "Order",
+    "billingApp": "Billing Application",
     "productionLog": "Production Log",
     "downtimeLog": "Downtime Log",
     "maintenanceSummary": "Maintenance Summary",
@@ -365,7 +370,6 @@
     "reworkOperation": "Rework",
     "packagingManagement": "Packaging",
     "packagingManagementEb08": "Packaging",
-    "partstatusManagement": "Part Status",
     "productionProcess": "Production Process",
     "formBuilder": "Form Builder",
     "eLogbook": "e-logbook",
@@ -449,7 +453,8 @@
     "cellwiseQualityDashboard": "Quality Dashboard",
     "cellwiseProductionDashboard": "Production Dashboard",
     "emsDashboard": "EMS Dashboard",
-    "kpiDashboard": "Home"
+    "kpiDashboard": "Home",
+    "liveMachine": "Asset LiveView"
   },
   "account": {
     "account": "Account",

@@ -6,6 +6,7 @@
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
+    "@shopworx/ui-components": "workspace:^",
     "@shopworx/services": "workspace:^",
     "vuex": "^3.5.1"
   },
