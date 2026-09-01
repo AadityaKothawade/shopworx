@@ -116,7 +116,9 @@
       "tireBuilding": "mdi-wrench-outline",
       "manpowerLog": "mdi-account-hard-hat",
       "productionPlanningCamso": "mdi-calendar-text-outline",
-      "customDashboard": "mdi-monitor-dashboard"
+      "customDashboard": "mdi-monitor-dashboard",
+      "billingApp":"mdi-file-document-outline"
+
     }
   },
   "theme": {

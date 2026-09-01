@@ -148,6 +148,7 @@
     "cycletime": "Cycle time",
     "delayTime": "Delay time",
     "activeCavity": "Active cavity",
+    "netWeight": "Net Weight",
     "strokes": "Strokes per part",
     "color": "Color",
     "purgedShots": "Purged quantity",

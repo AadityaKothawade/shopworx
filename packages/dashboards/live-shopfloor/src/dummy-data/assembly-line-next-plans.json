@@ -1,0 +1,23 @@
+[
+  {
+    "machinename": "Assembly Station 1",
+    "planid": "PLAN-ASM-001",
+    "partname": "Assembly Part A",
+    "status": "notStarted",
+    "sortorder": 1
+  },
+  {
+    "machinename": "Assembly Station 2",
+    "planid": "PLAN-ASM-002",
+    "partname": "Assembly Part B",
+    "status": "notStarted",
+    "sortorder": 1
+  },
+  {
+    "machinename": "Assembly Station 3",
+    "planid": "PLAN-ASM-001",
+    "partname": "Assembly Part A",
+    "status": "notStarted",
+    "sortorder": 1
+  }
+]

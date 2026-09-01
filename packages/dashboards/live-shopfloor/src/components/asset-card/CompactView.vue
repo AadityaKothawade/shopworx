@@ -7,42 +7,60 @@
     >
       <v-list-item two-line>
         <v-list-item-content>
-          <v-list-item-title class="white--text d-flex justify-space-between">
-            <span>
-              {{ machine.machinename }}
-            </span>
-            <span>
+          <v-list-item-title class="white--text d-flex justify-space-between align-center">
+            <div class="d-flex align-center flex-grow-1 mr-2" style="min-width: 0;">
+              <span class="text-truncate">
+                {{ machine.machinename }}
+              </span>
+              <v-chip
+                v-if="machine.moldchange"
+                color="warning"
+                text-color="black"
+                x-small
+                class="ml-2 flex-shrink-0 font-weight-bold blink-chip mold-change-chip"
+                label
+                title="Mold change required"
+              >
+                Mold Change
+              </v-chip>
+            </div>
+            <span class="flex-shrink-0">
               {{ showOperatorName }}
             </span>
-            <span>
+            <span class="flex-shrink-0">
               {{ machineStat === 'NOPLAN' ? '0.00%' : oeeText }}
             </span>
           </v-list-item-title>
           <v-list-item-subtitle class="white--text">
-            <v-window v-model="card" v-if="machineStat === 'NOPLAN' ?
-              false : machine.production.length">
-              <v-window-item v-for="(prod, n) in machine.production" :key="n">
-                <div class="d-flex justify-space-between align-center">
-                  <div
-                    :class="`d-inline-block text-truncate
-                    font-weight-regular ${color}--text text--lighten-4`"
-                    style="max-width: 56vw"
-                  >
-                    {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
-                  </div>
-                  <div>
-                    <span
-                      :class="`${color}--text text--lighten-4 font-weight-medium`"
+            <div class="d-flex align-center">
+              <v-window
+                v-model="card"
+                v-if="machineStat === 'NOPLAN' ? false : machine.production.length"
+                class="flex-grow-1 mr-2"
+              >
+                <v-window-item v-for="(prod, n) in machine.production" :key="n">
+                  <div class="d-flex justify-space-between align-center">
+                    <div
+                      :class="`d-inline-block text-truncate
+                      font-weight-regular ${color}--text text--lighten-4`"
+                      style="max-width: 56vw"
                     >
-                      {{ prod.produced || 0 }}</span
-                    >
-                    <span :class="`${color}--text text--lighten-4`"
-                      >/{{ prod.timeTarget }}
-                    </span>
+                      {{ prod.partname }} - {{ prod.color ? prod.color: '' }}
+                    </div>
+                    <div>
+                      <span
+                        :class="`${color}--text text--lighten-4 font-weight-medium`"
+                      >
+                        {{ prod.produced || 0 }}</span
+                      >
+                      <span :class="`${color}--text text--lighten-4`"
+                        >/{{ prod.timeTarget }}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </v-window-item>
-            </v-window>
+                </v-window-item>
+              </v-window>
+            </div>
           </v-list-item-subtitle>
         </v-list-item-content>
       </v-list-item>
@@ -282,7 +300,8 @@ export default {
     color() {
       let color = '';
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -315,7 +334,8 @@ export default {
     },
     machineStat() {
       let machinestat = '';
-      if (this.machine && this.machineStatus && this.machineStatus.length) {
+      if (this.machine && !this.machine.isAssemblyLineCard
+        && this.machineStatus && this.machineStatus.length) {
         const { machinename, machinestatus } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
         if (findMachine && Object.keys(findMachine).length) {
@@ -334,6 +354,14 @@ export default {
       return machinestat;
     },
     missedProduction() {
+      if (this.machine && this.machine.isAssemblyLineCard
+        && this.machine.missedproductioncount > 0) {
+        return {
+          count: this.machine.missedproductioncount,
+          startTime: this.machine.missedproductionstarttime || null,
+          endTime: this.machine.missedproductionlasttime || null,
+        };
+      }
       if (this.machine && this.machineStatus && this.machineStatus.length) {
         const { machinename } = this.machine;
         const findMachine = this.machineStatus.find((obj) => obj.machinename === machinename);
@@ -419,11 +447,38 @@ export default {
     },
   },
   methods: {
+    normalizeTimestamp(datetime) {
+      if (datetime === null || datetime === undefined || datetime === '') {
+        return null;
+      }
+      if (typeof datetime === 'number') {
+        return Number.isFinite(datetime) ? datetime : null;
+      }
+      if (typeof datetime === 'string') {
+        const trimmedDate = datetime.trim();
+        const numericDate = Number(trimmedDate);
+        if (Number.isFinite(numericDate)) {
+          return numericDate;
+        }
+        const parsedDate = Date.parse(trimmedDate);
+        return Number.isNaN(parsedDate) ? null : parsedDate;
+      }
+      return null;
+    },
     getStrictDistance(datetime) {
-      return timeDistance(datetime, this.currentTime);
+      const date = this.normalizeTimestamp(datetime);
+      const currentTime = this.normalizeTimestamp(this.currentTime);
+      if (!date || !currentTime) {
+        return '-';
+      }
+      return timeDistance(date, currentTime);
     },
     getDistance(datetime) {
-      return distanceInWordsToNow(datetime, { addSuffix: true });
+      const date = this.normalizeTimestamp(datetime);
+      if (!date) {
+        return '-';
+      }
+      return distanceInWordsToNow(date, { addSuffix: true });
     },
     next() {
       if (this.card + 1 === this.machine.production.length) {
@@ -488,6 +543,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+  .mold-change-chip {
+    font-size: 12px !important;
+  }
+
   .power-icon {
      font-size: 30px;
      border-radius: 20px 20px 20px 20px;

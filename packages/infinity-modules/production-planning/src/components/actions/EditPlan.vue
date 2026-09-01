@@ -784,6 +784,11 @@ export default {
       if (this.isCnc) {
         this.plan.strokes = plan.strokes || 1;
       }
+      this.plan.netweight = this.selectedPart && this.selectedPart.netweight !== undefined
+        && this.selectedPart.netweight !== null
+        && this.selectedPart.netweight !== ''
+        ? parseFloat(this.selectedPart.netweight)
+        : plan.netweight || '';
       if (this.isInjectionMolding && this.notStarted) {
         const isFamily = await this.isFamilyMold(
           `?query=moldname=="${encodeURIComponent(plan.moldname)}"`,
@@ -848,6 +853,11 @@ export default {
         this.plan.assetid = this.selectedPart.assetid;
         this.plan.partname = this.selectedPart.partname;
         this.plan.machinename = machinename;
+        this.plan.netweight = this.selectedPart && this.selectedPart.netweight !== undefined
+          && this.selectedPart.netweight !== null
+          && this.selectedPart.netweight !== ''
+          ? parseFloat(this.selectedPart.netweight)
+          : '';
         this.plan.customer = this.selectedCustomer || this.plan.customer || '';
         this.plan.stdcycletime = +stdcycletime;
         this.plan.delaytime = +delaytime;

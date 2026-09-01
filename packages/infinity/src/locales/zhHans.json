@@ -277,6 +277,7 @@
     "shopfloorDashboard": "车间看板",
     "productionImage": "产品图片",
     "liveShopfloor": "车间看板",
+    "singleMachineDashboard": "印多拉玛机器看板",
     "utilityDashboard": "能耗看板",
     "energyDashboard": "能源消耗",
     "processDashboard": "工艺看板",
@@ -331,7 +332,7 @@
     "poProductionDashboard": "整体生产信息",
     "poPredictionDashboard": "整体预测信息",
     "rstProcessDashboard": "处理仪表板",
-    "partstatusManagement": "产品状态"
+    "liveMachine": "资产实时视图"
   },
   "account": {
     "account": "账户",

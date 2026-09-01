@@ -38,6 +38,10 @@ export default ({
       const { config: { filters } } = state;
       Vue.set(filters, field, value);
     },
+    removeFilter: (state, field) => {
+      const { config: { filters } } = state;
+      Vue.delete(filters, field);
+    },
     setSort: (state, { field, value }) => {
       const { config: { sort } } = state;
       Vue.set(sort, field, value);

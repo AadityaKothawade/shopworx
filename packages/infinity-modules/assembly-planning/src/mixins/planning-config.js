@@ -23,6 +23,45 @@ const createMachineDetail = ({
   activecavity: cavity,
 });
 
+const normalizeNetweight = (value) => {
+  if (value === undefined || value === null || value === '') {
+    return '';
+  }
+
+  const parsedValue = Number(value);
+
+  return Number.isNaN(parsedValue)
+    ? value
+    : parsedValue;
+};
+
+export const resolvePartNetweight = ({
+  parts = [],
+  partname = '',
+  selectedPart = null,
+  fallback = '',
+}) => {
+  const normalizedPartName = String(partname || '').trim();
+
+  if (normalizedPartName) {
+    const masterPart = (parts || []).find((part) => (
+      String(part.partname || '').trim() === normalizedPartName
+    ));
+
+    const masterNetweight = normalizeNetweight(masterPart && masterPart.netweight);
+    if (masterNetweight !== '') {
+      return masterNetweight;
+    }
+  }
+
+  const selectedNetweight = normalizeNetweight(selectedPart && selectedPart.netweight);
+  if (selectedNetweight !== '') {
+    return selectedNetweight;
+  }
+
+  return fallback;
+};
+
 const getPlanningSchema = (store) => {
   const appSchema = store.state.webApp.appSchema || [];
   const licensedAssets = store.getters['user/licensedAssets'] || [];

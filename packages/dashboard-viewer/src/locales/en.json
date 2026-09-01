@@ -95,7 +95,8 @@
     "cellwiseDowntimeDashboard": "Downtime Dashboard",
     "cellwiseQualityDashboard": "Quality Dashboard",
     "cellwiseProductionDashboard": "Production Dashboard",
-    "emsDashboard": "EMS Dashboard"
+    "emsDashboard": "EMS Dashboard",
+    "liveMachine": "Live AssetView"
   },
   "snackbar": {
     "close": "Close",

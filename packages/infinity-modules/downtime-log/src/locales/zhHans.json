@@ -62,6 +62,8 @@
     "downtimeEnd": "停机结束",
     "duration": "期间",
     "reason": "原因",
+    "department": "部门",
+    "category": "类别",
     "isPlanned": "是计划的",
     "action": "行动",
     "lastRefreshed": "最后刷新在：",
