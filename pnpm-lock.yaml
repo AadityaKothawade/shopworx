@@ -6270,18 +6270,15 @@ importers:
       '@shopworx/log-management':
         specifier: workspace:^
         version: link:../origin-modules/log-management
-      '@shopworx/origin-report-generation':
-        specifier: workspace:^
-        version: link:../origin-modules/report-generation
       '@shopworx/pulse':
         specifier: workspace:^
         version: link:../origin-modules/pulse
+      '@shopworx/report-generation':
+        specifier: workspace:^
+        version: link:../origin-modules/report-generation
       '@shopworx/services':
         specifier: workspace:^
         version: link:../services
-      '@shopworx/ui-components':
-        specifier: workspace:^
-        version: link:../ui-components
       ag-grid-community:
         specifier: ^23.1.1
         version: 23.2.1
