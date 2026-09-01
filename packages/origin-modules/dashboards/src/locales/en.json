@@ -1,0 +1,23 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "refresh": "Refresh",
+    "filterTitle": "Search dashboards",
+    "dashboardName": "Dashboard Name",
+    "description": "Description",
+    "link": "Link",
+    "icon": "Icon",
+    "iconURL": "Icon URL",
+    "status": "Status",
+    "actions": "Actions",
+    "addDashboard": "Add Dashboard",
+    "editDashboard": "Edit Dashboard",
+    "deleteDashboard": "Delete Dashboard",
+    "deleteConfirm": "Are you sure you want to delete this dashboard?",
+    "save": "Save",
+    "cancel": "Cancel",
+    "dashboardNameRequired": "Dashboard name is required",
+    "linkRequired": "Link is required"
+  }
+}
+

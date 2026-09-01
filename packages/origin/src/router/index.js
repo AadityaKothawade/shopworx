@@ -4,8 +4,12 @@ import VueRouter from 'vue-router';
 import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
 
+import PageTracker from '@shopworx/services/api/pagetracker.service';
+
 import routes from './routes';
 import store from '../store';
+
+PageTracker.setAppName('origin');
 
 NProgress.configure({
   showSpinner: false,
@@ -21,6 +25,7 @@ const router = new VueRouter({
 
 router.beforeEach(async (to, from, next) => {
   NProgress.start();
+  if (from.name) PageTracker.onRouteLeave();
   if (!store.state.auth.sessionId) {
     store.dispatch('auth/initAuth');
   }
@@ -39,6 +44,9 @@ router.beforeEach(async (to, from, next) => {
   }
 });
 
-router.afterEach(() => NProgress.done());
+router.afterEach((to) => {
+  NProgress.done();
+  if (to.name) PageTracker.onRouteEnter(to);
+});
 
 export default router;

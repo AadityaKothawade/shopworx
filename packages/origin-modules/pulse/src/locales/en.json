@@ -1,0 +1,52 @@
+{
+  "pulse": {
+    "title": "Pulse",
+    "subtitle": "Platform health and availability",
+    "status": {
+      "HEALTHY": "Healthy",
+      "DEGRADED": "Degraded",
+      "DOWN": "Down",
+      "UP": "Up",
+      "ACTIVE": "Active",
+      "STALE": "Stale",
+      "MISSING": "Missing",
+      "UNKNOWN": "Unknown"
+    },
+    "labels": {
+      "uptime": "Uptime",
+      "lastRefresh": "Last refreshed",
+      "component": "Component",
+      "statusLabel": "Status",
+      "uptimeLabel": "Uptime",
+      "dataLogger": "Data Logger",
+      "integrations": "Integrations",
+      "monitReachable": "Infrastructure",
+      "refreshing": "Refreshing…",
+      "uptime1d": "1d %",
+      "uptime7d": "7d %",
+      "uptime30d": "30d %"
+    },
+    "groups": {
+      "platform": "Platform",
+      "database": "Database",
+      "eventAnalyzers": "Event Analyzers",
+      "sqlPreAnalyzers": "SQL Pre-Analyzers",
+      "modbusPreAnalyzers": "Modbus Pre-Analyzers",
+      "socketStreaming": "Socket / Streaming",
+      "webhooks": "Webhooks",
+      "infrastructure": "Infrastructure",
+      "networkEdge": "Network / Edge Devices",
+      "other": "Other"
+    },
+    "availability": {
+      "title": "Platform Availability",
+      "last30days": "uptime · 30 days",
+      "daysAgo": "{n} days ago",
+      "today": "Today",
+      "incidents": "Incidents (last 30 days)",
+      "noIncidents": "No incidents recorded.",
+      "ongoing": "Ongoing",
+      "duration": "Duration"
+    }
+  }
+}
