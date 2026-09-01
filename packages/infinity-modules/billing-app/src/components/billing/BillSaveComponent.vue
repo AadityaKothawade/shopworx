@@ -546,7 +546,9 @@ export default {
         variance,
         ratesUsed: billData.ratesUsed || [],
         notes: manualData.notes ?? billData.notes ?? '',
-        createdBy: billData.createdBy || this.originalRecord?.createdBy || 'operator',
+        createdBy: billData.createdBy
+          || this.originalRecord?.createdBy
+          || appConfig.getParentUserName(),
         updatedAt: billData.updatedAt || new Date(),
       };
     },

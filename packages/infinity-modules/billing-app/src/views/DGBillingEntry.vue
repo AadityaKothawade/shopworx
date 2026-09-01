@@ -361,6 +361,7 @@ import DGEfficiencyMetrics from '../components/dg/DGEfficiencyMetrics.vue';
 import BillingPeriodSelector from '../components/billing/BillingPeriodSelector.vue';
 import { DGBillingUtils } from '../types';
 import { VALIDATION_RULES } from '../config/validationConfig';
+import appConfig from '../config/appConfig';
 
 export default {
   name: 'DGBillingEntry',
@@ -593,7 +594,7 @@ export default {
             litresPerHour: 0,
           },
           notes: this.manualData.notes || '', // Ensure notes are always included
-          createdBy: 'operator',
+          createdBy: appConfig.getParentUserName(),
           createdAt: this.editingRecordId ? undefined : new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };

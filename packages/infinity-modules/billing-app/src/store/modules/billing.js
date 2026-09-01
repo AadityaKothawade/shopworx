@@ -4,6 +4,7 @@ import {
   RealShopWorxService,
   RealBillingCalculationService,
 } from '../../services/realApi';
+import appConfig from '../../config/appConfig';
 
 const initialState = {
   billingRecords: [],
@@ -133,7 +134,7 @@ const actions = {
         unitCostForBilling: (
           billResult.calculatedCharges?.BILLING_UNIT_COST || 0
         ),
-        createdBy: 'operator', // This should come from user context
+        createdBy: appConfig.getParentUserName(),
         createdAt: new Date(),
       };
 

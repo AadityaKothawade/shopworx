@@ -274,6 +274,7 @@
 
 <script>
 import { mapActions } from 'vuex';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'DGBillSaveComponent',
@@ -522,7 +523,7 @@ export default {
             runningHours: this.manualData.runningHours,
             efficiencyMetrics: this.efficiencyMetrics,
             notes: this.manualData.notes || '',
-            createdBy: this.manualData.createdBy || 'operator',
+            createdBy: this.manualData.createdBy || appConfig.getParentUserName(),
           };
 
           // Additional validation before saving - only for manual mode
