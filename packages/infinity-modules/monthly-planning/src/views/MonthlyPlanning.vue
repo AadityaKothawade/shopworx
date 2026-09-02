@@ -192,7 +192,7 @@
                 <td>{{ r.planid }}</td>
                 <td class="text-right">{{ r.produced }}</td>
                 <td class="text-right">
-                  {{ r.producedweightinkgs }}
+                  {{ producedWeightDisplay(r.producedweightinkgs) }}
                 </td>
                 <td class="text-right">{{ r.accepted }}</td>
                 <td class="text-right">{{ r.rejected }}</td>
@@ -467,6 +467,15 @@ export default {
       // Open edit - reuse the form btn by emitting event
       this.$root.$emit('edit-monthly-plan', item);
     },
+    producedWeightDisplay(value) {
+      // Source produced weight is in kg. In Kg mode show grams-equivalent
+      // (x1000), in Grams mode show the raw value, per requirement.
+      const v = parseFloat(value) || 0;
+      if (this.weightUnit === 'kgs') {
+        return Math.round(v * 1000).toLocaleString();
+      }
+      return v;
+    },
     showPartDetail(item) {
       const data = this.actualProductionData || [];
       this.partDetailRows = data.filter(
@@ -518,13 +527,17 @@ export default {
     },
     downloadPartDetail() {
       if (!this.partDetailRows.length) return;
+      const wv = (val) => {
+        const v = parseFloat(val) || 0;
+        return this.weightUnit === 'kgs' ? Math.round(v * 1000) : v;
+      };
       const headers = 'Date,Machine,Plan ID,Produced,Produced Wt (Kgs),Accepted,Rejected\n';
       const rows = this.partDetailRows.map((r) => [
         r.date,
         r.machinename,
         r.planid,
         r.produced,
-        r.producedweightinkgs,
+        wv(r.producedweightinkgs),
         r.accepted,
         r.rejected,
       ].join(',')).join('\n');
