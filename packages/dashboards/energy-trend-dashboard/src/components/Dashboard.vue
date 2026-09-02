@@ -201,7 +201,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters('energyTrendDashboard/energy', [
+    ...mapGetters('energyTrendDashboard', [
       'isAnyLoading',
       'hasAnyError',
       'lastDataFetch',
@@ -351,7 +351,7 @@ export default {
       let solarComparison = null;
 
       // Current month solar percentage (MTD) - use mtdAnalysis data
-      const mtdAnalysis = this.$store.getters['energyTrendDashboard/energy/mtdAnalysis'];
+      const mtdAnalysis = this.$store.getters['energyTrendDashboard/mtdAnalysis'];
       if (mtdAnalysis?.sourceBreakdown) {
         const { lt, dg, solar } = mtdAnalysis.sourceBreakdown;
         const totalMTDEnergy = (lt || 0) + (dg || 0) + (solar || 0);
@@ -421,7 +421,7 @@ export default {
         console.log('Initializing dashboard...');
 
         // Initialize dashboard through Vuex store
-        const result = await this.$store.dispatch('energyTrendDashboard/energy/initializeDashboard', {
+        const result = await this.$store.dispatch('energyTrendDashboard/initializeDashboard', {
           enablePolling: this.autoRefreshEnabled,
           pollingInterval: this.refreshInterval,
         });
@@ -455,7 +455,7 @@ export default {
         console.log('Manual refresh triggered');
 
         // Refresh data through Vuex store
-        await this.$store.dispatch('energyTrendDashboard/energy/refreshData');
+        await this.$store.dispatch('energyTrendDashboard/refreshData');
 
         // Update last manual refresh timestamp
         this.lastManualRefresh = new Date();
@@ -465,7 +465,7 @@ export default {
         console.error('Manual refresh error:', error);
 
         // Show error notification but don't break the UI
-        this.$store.dispatch('energyTrendDashboard/energy/handleApiError', {
+        this.$store.dispatch('energyTrendDashboard/handleApiError', {
           type: 'dashboard',
           error,
         });
@@ -482,9 +482,9 @@ export default {
       console.error('Dashboard initialization failed:', error);
 
       // Try to continue with cached data if available
-      const hasAnyData = this.$store.getters['energyTrendDashboard/energy/mtdBilling']
-                        || this.$store.getters['energyTrendDashboard/energy/liveData']
-                        || this.$store.getters['energyTrendDashboard/energy/ytdData'];
+      const hasAnyData = this.$store.getters['energyTrendDashboard/mtdBilling']
+                        || this.$store.getters['energyTrendDashboard/liveData']
+                        || this.$store.getters['energyTrendDashboard/ytdData'];
 
       if (hasAnyData) {
         console.log('Continuing with cached data');
@@ -502,7 +502,7 @@ export default {
       console.log('Cleaning up dashboard...');
 
       // Stop polling and clear resources
-      this.$store.dispatch('energyTrendDashboard/energy/cleanupDashboard');
+      this.$store.dispatch('energyTrendDashboard/cleanupDashboard');
 
       // Clear local timers
       if (this.refreshTimer) {

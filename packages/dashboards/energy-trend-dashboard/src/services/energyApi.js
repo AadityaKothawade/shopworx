@@ -125,7 +125,6 @@ class EnergyApiService {
         all: false,
       };
       const headers = sessionId ? { sessionId } : {};
-
       const payload = {
         startdate: dateRanges.dayStart,
         enddate: dateRanges.dayEnd,
@@ -135,6 +134,7 @@ class EnergyApiService {
         endyeardate: dateRanges.yearEnd,
         startbilldate: dateRanges.billStart,
         endbilldate: dateRanges.billEnd,
+        siteid: rootState.user?.activeSite || getUrlParam('siteid') || '',
       };
 
       console.log('API Request:', { endpoint, params, payload });
@@ -144,33 +144,37 @@ class EnergyApiService {
         headers,
       }));
 
-      const parsedData = this.parseApiResponse(response);
-      const dashboardData = this.transformToDashboardFormat(parsedData);
-
-      console.log('Real API - Parsed data:', parsedData);
-      console.log('Real API - Transformed dashboard data:', dashboardData);
-      console.log('Real API - YTD data structure:', dashboardData.ytd?.monthlyData);
-
-      const { dashboardData: validatedData, validation, isValid } = createDashboardResponse(dashboardData);
-
-      if (!isValid) {
-        console.warn('API Response validation warnings:', validation.errors);
-      }
-
-      console.log('Real API dashboard data:', validatedData);
-
-      return {
-        data: validatedData,
-        validation,
-        isValid,
-        timestamp: new Date(),
-        rawData: parsedData,
-        source: 'api',
-      };
+      return this.buildDashboardResponse(response, 'api');
     } catch (error) {
       console.error('Error with real API:', error);
       throw this.handleApiError(error);
     }
+  }
+
+  buildDashboardResponse(response, source = 'api') {
+    const parsedData = this.parseApiResponse(response);
+    const dashboardData = this.transformToDashboardFormat(parsedData);
+
+    console.log('Real API - Parsed data:', parsedData);
+    console.log('Real API - Transformed dashboard data:', dashboardData);
+    console.log('Real API - YTD data structure:', dashboardData.ytd?.monthlyData);
+
+    const { dashboardData: validatedData, validation, isValid } = createDashboardResponse(dashboardData);
+
+    if (!isValid) {
+      console.warn('API Response validation warnings:', validation.errors);
+    }
+
+    console.log('Real API dashboard data:', validatedData);
+
+    return {
+      data: validatedData,
+      validation,
+      isValid,
+      timestamp: new Date(),
+      rawData: parsedData,
+      source,
+    };
   }
 
   /**

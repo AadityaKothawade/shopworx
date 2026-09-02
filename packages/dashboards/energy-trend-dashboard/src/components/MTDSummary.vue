@@ -83,7 +83,7 @@ import { mapGetters } from 'vuex';
 export default {
   name: 'MTDSummary',
   computed: {
-    ...mapGetters('energyTrendDashboard/energy', [
+    ...mapGetters('energyTrendDashboard', [
       'mtdBilling',
       'mtdDiesel',
       'dieselEfficiency',
@@ -93,21 +93,21 @@ export default {
      * Check if MTD data is loading
      */
     isLoading() {
-      return this.$store.getters['energyTrendDashboard/energy/isLoading']('mtd');
+      return this.$store.getters['energyTrendDashboard/isLoading']('mtd');
     },
 
     /**
      * Check if there's an MTD error
      */
     hasError() {
-      return this.$store.getters['energyTrendDashboard/energy/hasError']('mtd');
+      return this.$store.getters['energyTrendDashboard/hasError']('mtd');
     },
 
     /**
      * Get error message for display
      */
     errorMessage() {
-      const error = this.$store.getters['energyTrendDashboard/energy/getError']('mtd');
+      const error = this.$store.getters['energyTrendDashboard/getError']('mtd');
       return error ? error.message : 'Unable to load MTD data';
     },
 

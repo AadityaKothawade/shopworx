@@ -88,7 +88,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters('energyTrendDashboard/energy', [
+    ...mapGetters('energyTrendDashboard', [
       'ytdData',
       'ytdMonthlyData',
       'currentYear',
@@ -99,21 +99,21 @@ export default {
      * Check if YTD data is loading
      */
     isLoading() {
-      return this.$store.getters['energyTrendDashboard/energy/isLoading']('ytd');
+      return this.$store.getters['energyTrendDashboard/isLoading']('ytd');
     },
 
     /**
      * Check if there's a YTD data error
      */
     hasError() {
-      return this.$store.getters['energyTrendDashboard/energy/hasError']('ytd');
+      return this.$store.getters['energyTrendDashboard/hasError']('ytd');
     },
 
     /**
      * Get error message for display
      */
     errorMessage() {
-      const error = this.$store.getters['energyTrendDashboard/energy/getError']('ytd');
+      const error = this.$store.getters['energyTrendDashboard/getError']('ytd');
       return error ? error.message : 'Unable to load YTD trends data';
     },
 

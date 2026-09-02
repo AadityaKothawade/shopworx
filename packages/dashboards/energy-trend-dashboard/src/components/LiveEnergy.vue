@@ -93,7 +93,7 @@ import { mapGetters } from 'vuex';
 export default {
   name: 'LiveEnergy',
   computed: {
-    ...mapGetters('energyTrendDashboard/energy', [
+    ...mapGetters('energyTrendDashboard', [
       'liveData',
       'liveEnergySources',
       'liveTotalEnergy',
@@ -103,21 +103,21 @@ export default {
      * Check if live data is loading
      */
     isLoading() {
-      return this.$store.getters['energyTrendDashboard/energy/isLoading']('live');
+      return this.$store.getters['energyTrendDashboard/isLoading']('live');
     },
 
     /**
      * Check if there's a live data error
      */
     hasError() {
-      return this.$store.getters['energyTrendDashboard/energy/hasError']('live');
+      return this.$store.getters['energyTrendDashboard/hasError']('live');
     },
 
     /**
      * Get error message for display
      */
     errorMessage() {
-      const error = this.$store.getters['energyTrendDashboard/energy/getError']('live');
+      const error = this.$store.getters['energyTrendDashboard/getError']('live');
       return error ? error.message : 'Unable to load live energy data';
     },
 

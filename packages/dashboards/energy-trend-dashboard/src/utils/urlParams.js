@@ -1,4 +1,4 @@
-const QUERY_PARAM_KEYS = ['sessionid'];
+const QUERY_PARAM_KEYS = ['sessionid', 'siteid'];
 
 function extractQueryString(location = window.location) {
   const searchQuery = location.search.startsWith('?')
