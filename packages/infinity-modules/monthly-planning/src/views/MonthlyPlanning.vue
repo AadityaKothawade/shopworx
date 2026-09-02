@@ -269,18 +269,17 @@ export default {
   },
   computed: {
     tableHeaders() {
-      const u = this.unitLabel;
       return [
         { text: 'Part', value: 'partname', class: 'text-center' },
         { text: 'Color', value: 'color', class: 'text-center' },
-        { text: `Quantity (${u})`, value: 'quantity', class: 'text-center' },
+        { text: 'Quantity', value: 'quantity', class: 'text-center' },
         {
           text: 'Planned Tonnage',
           value: 'productionintonnage',
           class: 'text-center',
         },
         {
-          text: `Actual Tonnage (${u})`,
+          text: 'Actual Tonnage',
           value: 'actualtonnage',
           class: 'text-center',
         },
@@ -301,9 +300,6 @@ export default {
     ...mapGetters('monthlyPlanning', [
       'filteredPlans', 'actualTonnageMap', 'actualKgMap',
     ]),
-    unitLabel() {
-      return this.weightUnit === 'grams' ? 'g' : 'Kg';
-    },
     partWeightMap() {
       // partname -> net weight (grams) from the part master.
       const m = {};
@@ -553,8 +549,7 @@ export default {
     },
     downloadTableData() {
       if (!this.groupedPlans.length) return;
-      const u = this.unitLabel;
-      const headers = `Part,Color,Quantity (${u}),Planned Tonnage,Actual Tonnage (${u}),Month,Machine\n`;
+      const headers = 'Part,Color,Quantity,Planned Tonnage,Actual Tonnage,Month,Machine\n';
       const rows = this.groupedPlans.map((r) => [
         `"${r.partname}"`,
         `"${r.color}"`,
