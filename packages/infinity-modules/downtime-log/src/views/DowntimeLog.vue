@@ -7,11 +7,23 @@
           v-text="'$info'"
         ></v-icon>
       </v-btn>
-      <!-- <v-btn icon small class="ml-2 mb-1">
-        <v-icon
-          v-text="'$settings'"
-        ></v-icon>
-      </v-btn> -->
+      <v-tooltip bottom v-if="!isMobile">
+        <template #activator="{ on, attrs }">
+          <v-btn
+            icon
+            small
+            v-on="on"
+            v-bind="attrs"
+            class="ml-2 mb-1"
+            @click="gotToSettings"
+          >
+            <v-icon
+              v-text="'$settings'"
+            ></v-icon>
+          </v-btn>
+        </template>
+        {{ $t('production.settingsTitle') }}
+      </v-tooltip>
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
           <v-btn
@@ -65,6 +77,9 @@ export default {
   computed: {
     ...mapState('downtimeLog', ['onboarded', 'lastRefreshedAt']),
     ...mapState('webApp', ['config', 'storageLocation']),
+    isMobile() {
+      return this.$vuetify.breakpoint.xsOnly;
+    },
   },
   async created() {
     this.loading = true;
@@ -96,6 +111,9 @@ export default {
     ]),
     refreshDowntimes() {
       this.fetchDowntimeList();
+    },
+    gotToSettings() {
+      this.$router.push({ name: 'downtimeLogSettings' });
     },
   },
   watch: {

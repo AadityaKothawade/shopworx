@@ -54,7 +54,8 @@
       "partMaster": "Part master",
       "assetConfig": "Asset configuration",
       "importExport": "Import & Export",
-      "importPlans": "Import plans"
+      "importPlans": "Import plans",
+      "dataConfig": "Data configuration"
     },
     "loadingTitle": "In God we trust. All others must bring data.",
     "loadingSubtitle": "Loading app configurations",

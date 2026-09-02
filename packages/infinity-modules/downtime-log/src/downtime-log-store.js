@@ -1,5 +1,6 @@
 import { set, toggle } from '@shopworx/services/util/store.helper';
 import { sortArray } from '@shopworx/services/util/sort.service';
+import { getReasonIsPlanned } from './utils/downtime-reason';
 
 export default ({
   namespaced: true,
@@ -14,6 +15,7 @@ export default ({
     error: false,
     downtimeReasons: [],
     downtimeCount: 0,
+    filteredDowntimeCount: null,
     toggleSelection: false,
     selectedDowntimes: [],
     lastRefreshedAt: null,
@@ -31,6 +33,7 @@ export default ({
     setError: set('error'),
     setDowntimeReasons: set('downtimeReasons'),
     setDowntimeCount: set('downtimeCount'),
+    setFilteredDowntimeCount: set('filteredDowntimeCount'),
     setDowntimeList: set('downtimeList'),
     setLastRefreshedAt: set('lastRefreshedAt'),
   },
@@ -160,7 +163,20 @@ export default ({
         { root: true },
       );
       if (records) {
-        commit('setDowntimeReasons', records);
+        const downtimeReasons = records.map((record) => {
+          const isPlanned = getReasonIsPlanned(record);
+
+          if (isPlanned === null) {
+            return record;
+          }
+
+          return {
+            ...record,
+            isPlanned,
+          };
+        });
+
+        commit('setDowntimeReasons', downtimeReasons);
         return true;
       }
       return false;

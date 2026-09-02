@@ -6,6 +6,89 @@ This document explains how to configure the **Myanmar Billing Mode** using maste
 
 ---
 
+# Generic Cost Category Naming Rules
+
+The billing app does not require country-specific category names for TOU billing. It reads active records from the `cost_categories` master and uses these generic naming rules.
+
+If `cost_categories` is empty, the app must not create fallback categories. Category dropdowns should show `Not available`.
+
+## Required Fields
+
+| Field | Purpose |
+|--------|---------|
+| `category_code` | Main calculation key. Must match Rate Master exactly. |
+| `category_name` | User-facing display name. |
+| `calculation_order` | Order used for display and percentage calculation sequence. |
+| `is_base_charge` | `true` for direct charges, `false` for percentage charges. |
+| `percentage_applies_to` | JSON string array of category codes used as percentage base. |
+| `is_active` | Only active categories are used. |
+
+`percentage_applies_to` must be stored as a valid JSON string:
+
+```json
+"[\"NORMAL_UNIT_CHARGE\",\"PEAK_UNIT_CHARGE\",\"OFF_PEAK_UNIT_CHARGE\"]"
+```
+
+Do not store it as:
+
+```json
+"[NORMAL_UNIT_CHARGE, PEAK_UNIT_CHARGE, OFF_PEAK_UNIT_CHARGE]"
+```
+
+## Category Code Rules
+
+| Category Pattern | Meaning | Formula |
+|------------------|---------|---------|
+| `*_UNIT_CHARGE` | TOU/unit consumption charge | `kWh units x rate` |
+| `*_DEMAND_CHARGE` | TOU demand charge | `demand x rate` |
+| `KWH_FIXED_CHARGE` | Standard kWh charge | `total kWh x rate` |
+| `KVA_DEMAND_CHARGE` or `KVA_PER_UNIT_CHARGE` | Standard demand charge | `kVA demand x rate` |
+| `SERVICE_CHARGE` | Fixed or daily service charge | fixed amount or daily amount |
+| `OIL_SURCHARGE` | Unit-based surcharge | `total kWh x rate` |
+| Any non-base percentage category | Tax/fee/VAT | configured base amount x percentage |
+
+For generic TOU, prefer descriptive country-specific category codes that end with `_UNIT_CHARGE`, for example:
+
+```text
+NORMAL_UNIT_CHARGE
+PEAK_UNIT_CHARGE
+OFF_PEAK_UNIT_CHARGE
+```
+
+The Rate Master `costCategory` must exactly match the Cost Category `category_code`.
+
+## App Config Rules
+
+| Setting | Use When |
+|---------|----------|
+| `Time Of Use` = ON | Bill has multiple unit periods such as normal, peak, off-peak. |
+| `Use TOU Unit Cost` = ON | Final TOU amount should be recalculated from a unit-cost value. |
+| `Use TOU Unit Cost` = OFF | Final TOU amount should be direct subtotal plus percentage charges. |
+| `Split Demand By TOU Period` = ON | Demand is entered separately for each TOU period. |
+
+## Vietnam TOU Example
+
+Use these Cost Categories:
+
+| Order | Category Code | Base Charge | Percentage Applies To |
+|------:|---------------|-------------|------------------------|
+| 1 | `NORMAL_UNIT_CHARGE` | Yes | `[]` |
+| 2 | `PEAK_UNIT_CHARGE` | Yes | `[]` |
+| 3 | `OFF_PEAK_UNIT_CHARGE` | Yes | `[]` |
+| 4 | `VAT` | No | `["NORMAL_UNIT_CHARGE","PEAK_UNIT_CHARGE","OFF_PEAK_UNIT_CHARGE"]` |
+
+Use these App Config settings:
+
+```text
+Time Of Use = ON
+Use TOU Unit Cost = OFF
+Split Demand By TOU Period = OFF
+```
+
+Do not create `SERVICE_CHARGE`, `OIL_SURCHARGE`, demand charge categories, or Thailand-specific categories unless the bill actually uses them.
+
+---
+
 # Billing Flow
 
 The Myanmar billing calculation follows this sequence:

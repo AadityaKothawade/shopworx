@@ -115,6 +115,8 @@ export default {
       loading: false,
       now: '',
       currentimeinterval: null,
+      dashboardBootstrapped: false,
+      dashboardUserKey: '',
     };
   },
   computed: {
@@ -123,7 +125,7 @@ export default {
     ...mapState('helper', ['isFullscreen']),
 
     dashboardTitle() {
-      const cell = this.$route.query.selectedcell;
+      const cell = this.$route.query.selectedcell || this.$route.query.cellname;
       if (cell) {
         return `Production Dashboard - ${cell}`;
       }
@@ -151,7 +153,40 @@ export default {
     $route: {
       immediate: true,
       async handler(val) {
-        await this.initializeDashboard(val.query);
+        const query = val ? val.query : {};
+        const nextQuery = { ...query };
+        let shouldReplaceQuery = false;
+        const routeCell = query.selectedcell || query.cellname;
+        const userKey = `${query.userid || ''}|${query.customerid || ''}|${query.username || ''}`;
+
+        let urlTheme = query.theme;
+        if (urlTheme !== 'dark' && urlTheme !== 'light') {
+          const localDark = localStorage.getItem('dark');
+          urlTheme = (localDark === 'false' || localDark === false) ? 'light' : 'dark';
+        }
+
+        if (query.theme !== urlTheme) {
+          nextQuery.theme = urlTheme;
+          shouldReplaceQuery = true;
+        }
+
+        if (shouldReplaceQuery) {
+          this.$router.replace({ query: nextQuery }).catch(() => {});
+          return;
+        }
+
+        const isDark = urlTheme === 'dark';
+        this.$vuetify.theme.dark = isDark;
+        if (this.theme && this.theme.isDark !== isDark) {
+          this.setTheme({ ...this.theme, isDark });
+        }
+
+        if (!this.dashboardBootstrapped || this.dashboardUserKey !== userKey) {
+          this.dashboardUserKey = userKey;
+          await this.initializeDashboard(query);
+        } else if (routeCell) {
+          this.setSelectedCell(routeCell);
+        }
       },
     },
   },
@@ -183,8 +218,11 @@ export default {
       'setDataFromJSON',
       'setConfigJson',
       'setIntervalFetch',
+      'setSelectedCell',
+      'setTheme',
     ]),
     ...mapActions('cellwiseProductionDashboard', ['getServerTime', 'getFileData', 'getMachines', 'getBusinessTime', 'allShifts']),
+
     async initializeDashboard(query) {
       this.loading = true;
 
@@ -214,6 +252,35 @@ export default {
       await this.getBusinessTime();
       await this.getMachines();
 
+      const machines = this.$store.state.cellwiseProductionDashboard.machines || [];
+      const allCells = machines.map((m) => m.machinecell).filter((c) => c && c.trim() !== '');
+      const uniqueCells = [...new Set(allCells)].sort();
+
+      if (uniqueCells.length > 0) {
+        const STORAGE_KEY = 'cellwiseProduction_selectedCell';
+        const storedCell = localStorage.getItem(STORAGE_KEY);
+        let targetCell = query.selectedcell || query.cellname;
+
+        if (!targetCell || !uniqueCells.includes(targetCell)) {
+          if (storedCell && uniqueCells.includes(storedCell)) {
+            targetCell = storedCell;
+          } else {
+            const [firstCell] = uniqueCells;
+            targetCell = firstCell;
+          }
+        }
+
+        localStorage.setItem(STORAGE_KEY, targetCell);
+        this.setSelectedCell(targetCell);
+
+        if (this.$route.query.selectedcell !== targetCell) {
+          this.$router.replace({
+            query: { ...this.$route.query, selectedcell: targetCell },
+          }).catch(() => {});
+        }
+      }
+
+      this.dashboardBootstrapped = true;
       this.loading = false;
     },
     async fetchConfig() {

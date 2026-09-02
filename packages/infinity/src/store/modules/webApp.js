@@ -116,7 +116,7 @@ export default ({
       let filteredRecords = records;
       Object
         .keys(filters)
-        .filter((f) => f !== 'date')
+        .filter((f) => f !== 'date' && f !== 'downtimeduration')
         .forEach((filter) => {
           const { value, operation } = filters[filter];
           const isTypeString = typeof value === 'string';
