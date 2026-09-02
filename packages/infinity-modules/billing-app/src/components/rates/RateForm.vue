@@ -12,7 +12,12 @@
       </v-card-title>
 
       <v-card-text>
-        <v-form ref="form" v-model="valid" @submit.prevent="save">
+        <v-form
+          id="rate-form"
+          ref="form"
+          v-model="valid"
+          @submit.prevent="save"
+        >
           <!-- Cost Category and Rate Type Row -->
           <v-row>
             <v-col cols="12" md="6">
@@ -22,18 +27,35 @@
                 label="Cost Category *"
                 :rules="costCategoryRules"
                 :disabled="isEditMode"
+                no-data-text="Not available"
                 outlined
                 :hint="costCategoryHint"
                 persistent-hint
               >
-                <template v-slot:item="{ item }">
-                  <v-list-item-icon>
-                    <v-icon :color="getCategoryColor(item.value)">
-                      {{ getCategoryIcon(item.value) }}
+                <template v-slot:selection="{ item }">
+                  <v-chip
+                    :color="getCategoryColor(item.value || item)"
+                    text-color="white"
+                    small
+                  >
+                    <v-icon left small>
+                      {{ getCategoryIcon(item.value || item) }}
                     </v-icon>
-                  </v-list-item-icon>
+                    {{ item.text || item }}
+                  </v-chip>
+                </template>
+                <template v-slot:item="{ item }">
                   <v-list-item-content>
-                    <v-list-item-title>{{ item.text }}</v-list-item-title>
+                    <v-list-item-title>
+                      <v-chip
+                        :color="getCategoryColor(item.value)"
+                        text-color="white"
+                        small
+                      >
+                        <v-icon left small>{{ getCategoryIcon(item.value) }}</v-icon>
+                        {{ item.text }}
+                      </v-chip>
+                    </v-list-item-title>
                   </v-list-item-content>
                 </template>
               </v-select>
@@ -119,7 +141,6 @@
                 <v-date-picker
                   v-model="form.effectiveFrom"
                   @input="effectiveFromMenu = false"
-                  :min="minEffectiveDate"
                 ></v-date-picker>
               </v-menu>
             </v-col>
@@ -149,7 +170,7 @@
                 <v-date-picker
                   v-model="form.effectiveTo"
                   @input="effectiveToMenu = false"
-                  :min="form.effectiveFrom || minEffectiveDate"
+                  :min="form.effectiveFrom"
                 ></v-date-picker>
               </v-menu>
             </v-col>
@@ -222,10 +243,11 @@
           Cancel
         </v-btn>
         <v-btn
+          type="submit"
+          form="rate-form"
           color="primary"
           :disabled="!valid || saving"
           :loading="saving"
-          @click="save"
         >
           {{ isEditMode ? 'Update Rate' : 'Create Rate' }}
         </v-btn>
@@ -233,7 +255,11 @@
     </v-card>
 
     <!-- Confirmation Dialog -->
-    <v-dialog v-model="confirmDialog" max-width="500px">
+    <v-dialog
+      v-model="confirmDialog"
+      max-width="500px"
+      @keydown.enter="saveConfirmed"
+    >
       <v-card>
         <v-card-title class="headline">
           {{ isEditMode ? 'Confirm Rate Update' : 'Confirm Rate Creation' }}
@@ -338,14 +364,6 @@ export default {
       return !!this.id;
     },
 
-    minEffectiveDate() {
-      // Don't allow dates in the past for new rates
-      if (!this.isEditMode) {
-        return new Date().toISOString().substr(0, 10);
-      }
-      return null;
-    },
-
     costCategoryHint() {
       return this.isEditMode
         ? 'Cost category cannot be changed when editing'
@@ -406,17 +424,6 @@ export default {
     effectiveFromRules() {
       return [
         (v) => !!v || 'Effective From date is required',
-        (v) => {
-          if (!this.isEditMode && v) {
-            const selectedDate = new Date(v);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate < today) {
-              return 'Effective From date cannot be in the past';
-            }
-          }
-          return true;
-        },
       ];
     },
 
@@ -479,8 +486,8 @@ export default {
         today.getDate(),
       );
 
-      this.form.effectiveFrom = today.toISOString().substr(0, 10);
-      this.form.effectiveTo = nextYear.toISOString().substr(0, 10);
+      this.form.effectiveFrom = this.formatDateForInput(today);
+      this.form.effectiveTo = this.formatDateForInput(nextYear);
     }
   },
   methods: {
@@ -497,8 +504,8 @@ export default {
           this.form = {
             ...rate,
             createdBy,
-            effectiveFrom: new Date(rate.effectiveFrom).toISOString().substr(0, 10),
-            effectiveTo: new Date(rate.effectiveTo).toISOString().substr(0, 10),
+            effectiveFrom: this.formatDateForInput(rate.effectiveFrom),
+            effectiveTo: this.formatDateForInput(rate.effectiveTo),
           };
           this.rateInput = this.formatNumberInput(rate.rate);
         } else {
@@ -588,6 +595,19 @@ export default {
       return formattedInteger;
     },
 
+    formatDateForInput(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return '';
+      }
+
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
+    },
+
     handleRateInput(value) {
       const rawValue = String(value || '').replace(/,/g, '');
       const sanitizedValue = rawValue
@@ -605,6 +625,8 @@ export default {
     },
 
     async saveConfirmed() {
+      if (this.saving) return;
+
       this.saving = true;
       try {
         const rateData = {

@@ -42,7 +42,7 @@ export default {
   },
 
   actions: {
-    async GET_DOWNTIME_DATA({
+    async GET_DOWNTIME_PARETO_DATA({
       commit,
       dispatch,
       rootState,
@@ -69,9 +69,10 @@ export default {
       }
 
       commit('SET_DOWNTIME_DATA', getReportData(reportData));
+      return true;
     },
 
-    async GET_SCRAP_DATA({
+    async GET_SCRAP_PARETO_DATA({
       commit,
       dispatch,
       rootState,
@@ -98,6 +99,7 @@ export default {
       }
 
       commit('SET_SCRAP_DATA', getReportData(reportData));
+      return true;
     },
   },
 };

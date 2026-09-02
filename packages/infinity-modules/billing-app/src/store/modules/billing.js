@@ -1,7 +1,12 @@
 // Import real services directly for consistency
-import { RealBillingRecordsService, RealShopWorxService, RealBillingCalculationService } from '../../services/realApi';
+import {
+  RealBillingRecordsService,
+  RealShopWorxService,
+  RealBillingCalculationService,
+} from '../../services/realApi';
+import appConfig from '../../config/appConfig';
 
-const state = {
+const initialState = {
   billingRecords: [],
   currentBill: null,
   consumptionData: null,
@@ -34,7 +39,9 @@ const mutations = {
     }
   },
   REMOVE_BILLING_RECORD(state, recordId) {
-    const index = state.billingRecords.findIndex((record) => record.id === recordId || record._id === recordId);
+    const index = state.billingRecords.findIndex((record) => (
+      record.id === recordId || record._id === recordId
+    ));
     if (index !== -1) {
       state.billingRecords.splice(index, 1);
     }
@@ -52,10 +59,8 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('📊 Fetching billing records from API...');
       // Use RealBillingRecordsService for consistency
       const records = await RealBillingRecordsService.getAllRecords();
-      console.log('✅ Billing records fetched:', records?.length || 0, 'records');
 
       // Ensure we always have an array
       const recordsArray = Array.isArray(records) ? records : [];
@@ -77,11 +82,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('📊 Fetching consumption data from API...');
       // Use RealShopWorxService for consistency
       const data = await RealShopWorxService.getConsumptionData(startDate, endDate);
       commit('SET_CONSUMPTION_DATA', data);
-      console.log('✅ Consumption data fetched successfully');
       return data;
     } catch (error) {
       console.error('❌ Error fetching consumption data:', error);
@@ -93,7 +96,14 @@ const actions = {
   },
 
   async calculateBill({ commit }, {
-    consumptionData, kvaDemand, billingDate, billingMode, tariffMode, tariffData,
+    consumptionData,
+    kvaDemand,
+    billingDate,
+    billingMode,
+    tariffMode,
+    tariffData,
+    activeCategories,
+    rates,
   }) {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
@@ -102,7 +112,13 @@ const actions = {
         consumptionData,
         kvaDemand,
         billingDate,
-        { billingMode, tariffMode, tariffData },
+        {
+          billingMode,
+          tariffMode,
+          tariffData,
+          activeCategories,
+          rates,
+        },
       );
 
       const calculatedBill = {
@@ -115,8 +131,10 @@ const actions = {
         variance: 0,
         ratesUsed: billResult.ratesUsed || [],
         calculationMode: billResult.calculationMode,
-        unitCostForBilling: billResult.calculatedCharges?.THAILAND_BILLING_UNIT_COST || 0,
-        createdBy: 'operator', // This should come from user context
+        unitCostForBilling: (
+          billResult.calculatedCharges?.BILLING_UNIT_COST || 0
+        ),
+        createdBy: appConfig.getParentUserName(),
         createdAt: new Date(),
       };
 
@@ -134,11 +152,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('💾 Saving billing record via API...');
       // Use RealBillingRecordsService for consistency
       const newRecord = await RealBillingRecordsService.createRecord(recordData);
       commit('ADD_BILLING_RECORD', newRecord);
-      console.log('✅ Billing record saved successfully');
       return newRecord;
     } catch (error) {
       console.error('❌ Error saving billing record:', error);
@@ -153,11 +169,9 @@ const actions = {
     commit('SET_LOADING', true);
     commit('SET_ERROR', null);
     try {
-      console.log('🗑️ Soft deleting billing record:', recordId);
       // Use RealBillingRecordsService for soft delete operations (sets is_active: false)
       await RealBillingRecordsService.deleteRecord(recordId);
       commit('REMOVE_BILLING_RECORD', recordId);
-      console.log('✅ Billing record soft deleted successfully');
       return true;
     } catch (error) {
       console.error('❌ Error soft deleting billing record:', error);
@@ -212,14 +226,18 @@ const getters = {
   consumptionData: (state) => state.consumptionData,
   loading: (state) => state.loading,
   error: (state) => state.error,
-  getBillingRecordById: (state) => (id) => state.billingRecords.find((record) => record.id === id || record._id === id),
+  getBillingRecordById: (state) => (id) => state.billingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
   isEditMode: (state) => state.currentBill && (state.currentBill.id || state.currentBill._id),
-  getBillingRecordForEdit: (state) => (id) => state.billingRecords.find((record) => record.id === id || record._id === id),
+  getBillingRecordForEdit: (state) => (id) => state.billingRecords.find((record) => (
+    record.id === id || record._id === id
+  )),
 };
 
 export default {
   namespaced: true,
-  state,
+  state: initialState,
   mutations,
   actions,
   getters,

@@ -41,13 +41,13 @@
     "DOWNTIMEPARETO": {
       "firstyAxisLable": "Downtime(in %)",
       "secondyAxisLable": "Downtime(in Hr)",
-      "firsttooltip": "Downtime",
+      "firsttooltip": "Downtime Hr",
       "secondtooltip": "Downtime %"
     },
     "SCRAPPARETO": {
       "firstyAxisLable": "Scrap(in kgs)",
       "secondyAxisLable": "Scrap(in %)",
-      "firsttooltip": "Scrap",
+      "firsttooltip": "Scrap kgs",
       "secondtooltip": "Scrap %",
       "barcolor": "green",
       "linecolor": "yellow"

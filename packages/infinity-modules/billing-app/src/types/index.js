@@ -194,16 +194,6 @@ export class ConsumptionData {
     meterName = null,
     availableMeters = [],
   }) {
-    console.log('🏗️ ConsumptionData constructor called with:', {
-      hourlyReadings,
-      totalConsumption,
-      initialReading,
-      finalReading,
-      billingPeriod,
-      dataSource,
-      meterName,
-    });
-
     // Only process hourly readings if they exist (for backward compatibility)
     this.hourlyReadings = Array.isArray(hourlyReadings)
       ? hourlyReadings.map((reading) => new HourlyReading(reading))
@@ -215,12 +205,6 @@ export class ConsumptionData {
     this.dataSource = dataSource; // 'automatic' or 'manual'
     this.meterName = meterName; // Name of the meter used (e.g., 'MAIN_HT_INCOMER')
     this.availableMeters = availableMeters || []; // List of available meters from API
-
-    console.log('✅ ConsumptionData created:', {
-      'this.totalConsumption': this.totalConsumption,
-      'typeof this.totalConsumption': typeof this.totalConsumption,
-      'this.dataSource': this.dataSource,
-    });
   }
 
   validate() {

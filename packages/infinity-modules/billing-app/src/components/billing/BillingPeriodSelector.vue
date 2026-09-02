@@ -56,12 +56,13 @@
                 <!-- Automatic Data Retrieval -->
                 <v-row v-if="dataEntryMode === 'automatic'">
                   <v-col cols="12">
-                    <v-alert type="info" outlined class="mb-4">
+                    <v-alert type="info" text dense class="mb-4">
                       <div class="subtitle-2">Automatic Data Retrieval</div>
                       <div>
-                        System will automatically fetch {{ isDGMode ? 'DG' : 'electricity' }} consumption data from the
-                        plant
-                        energy monitoring system for the selected period.
+                        System will automatically fetch
+                        {{ isDGMode ? 'DG' : 'electricity' }}
+                        consumption data from the plant energy monitoring
+                        system for the selected period.
                       </div>
                     </v-alert>
 
@@ -77,62 +78,53 @@
                 <!-- Manual Data Entry -->
                 <v-row v-if="dataEntryMode === 'manual'">
                   <v-col cols="12">
-                    <v-alert type="warning" outlined class="mb-4">
+                    <v-alert type="warning" text dense class="mb-4">
                       <div class="subtitle-2">Manual Data Entry</div>
                       <div>
-                        Enter {{ isDGMode ? 'DG' : 'electricity' }} meter readings manually. Ensure readings are
-                        accurate as
-                        they will be used for billing calculations.
+                        Enter {{ isDGMode ? 'DG' : 'electricity' }}
+                        meter readings manually. Ensure readings are accurate
+                        as they will be used for billing calculations.
                       </div>
                     </v-alert>
                   </v-col>
 
-                  <template v-if="isThailandMode">
+                  <template v-if="isTimeOfUseMode">
                     <v-col cols="12">
-                      <v-card outlined class="thailand-consumption-card">
-                        <v-card-title class="subtitle-2 py-3">
-                          Total Power Consumption
-                        </v-card-title>
-
+                      <v-card outlined class="time-of-use-consumption-card">
                         <v-card-text class="pt-0">
-                          <v-simple-table class="thailand-consumption-table">
+                          <v-simple-table class="time-of-use-consumption-table">
                             <template #default>
                               <thead>
                                 <tr>
                                   <th class="text-left">Unit Consumption</th>
-                                  <th class="text-center">Final</th>
                                   <th class="text-center">Initial</th>
-                                  <th class="text-center">Difference</th>
+                                  <th class="text-center">Final</th>
                                   <th class="text-center">Units</th>
                                 </tr>
                               </thead>
 
                               <tbody>
-                                <tr v-for="line in thailandUnitLines" :key="line.key">
+                                <tr v-for="line in timeOfUseUnitLines" :key="line.key">
                                   <td class="unit-label-cell">
                                     <div class="font-weight-medium">{{ line.label }}</div>
                                   </td>
 
                                   <td>
                                     <v-text-field
-                                      v-model.number="manualConsumptionData.thailandUnits[line.key].finalReading"
+                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].initialReading"
                                       type="number" step="0.01" min="0" outlined dense hide-details
-                                      class="thailand-table-input" @input="syncThailandUnitLine(line.key)" />
+                                      class="time-of-use-table-input" @input="syncTimeOfUseUnitLine(line.key)" />
                                   </td>
 
                                   <td>
                                     <v-text-field
-                                      v-model.number="manualConsumptionData.thailandUnits[line.key].initialReading"
+                                      v-model.number="manualConsumptionData.timeOfUseUnits[line.key].finalReading"
                                       type="number" step="0.01" min="0" outlined dense hide-details
-                                      class="thailand-table-input" @input="syncThailandUnitLine(line.key)" />
+                                      class="time-of-use-table-input" @input="syncTimeOfUseUnitLine(line.key)" />
                                   </td>
 
                                   <td class="text-center font-weight-bold">
-                                    {{ formatThailandDifference(line.key) }}
-                                  </td>
-
-                                  <td class="text-center font-weight-bold">
-                                    {{ formatThailandUnits(line.key) }}
+                                    {{ formatTimeOfUseUnits(line.key) }}
                                   </td>
                                 </tr>
                               </tbody>
@@ -141,7 +133,7 @@
 
                           <v-divider class="my-4" />
 
-                          <v-row align="center" class="thailand-total-row">
+                          <v-row align="center" class="time-of-use-total-row">
                             <v-col cols="12" md="8" class="py-0">
                               <div class="text-subtitle-2 font-weight-medium">
                                 Total units are derived from the final and initial readings above.
@@ -152,11 +144,17 @@
                             </v-col>
 
                             <v-col cols="12" md="4" class="py-0 text-md-right">
-                              <div class="thailand-total-chip">
+                              <v-chip
+                                color="primary"
+                                small
+                                label
+                                outlined
+                                class="font-weight-bold mb-2"
+                              >
                                 TOTAL CONSUMPTION
-                              </div>
-                              <div class="text-h6 font-weight-bold mt-2">
-                                {{ formattedThailandTotalUnits }} kWh
+                              </v-chip>
+                              <div class="text-h6 font-weight-bold mt-1">
+                                {{ formattedTimeOfUseTotalUnits }} kWh
                               </div>
                             </v-col>
                           </v-row>
@@ -246,27 +244,29 @@
                   </v-col>
 
                   <v-col cols="12">
-                    <v-alert type="info" outlined dense>
-                      <v-icon left>mdi-information</v-icon>
-                      Individual meter readings are not required in automatic mode. The system provides total
-                      consumption
-                      directly from the plant energy monitoring system.
+                    <v-alert type="info" text dense>
+                      <v-icon left small>mdi-information</v-icon>
+                      Individual meter readings are not required in automatic
+                      mode. The system provides total consumption directly
+                      from the plant energy monitoring system.
                     </v-alert>
                   </v-col>
                 </v-row>
 
                 <v-row>
                   <v-col cols="12">
-                    <v-alert type="info" outlined class="mb-0">
+                    <v-alert type="info" text dense class="mb-0">
                       <div class="subtitle-2">Billing Period Summary</div>
                       <div>
-                        <strong>Period:</strong> {{ formattedStartDate }} to {{ formattedEndDate }}
+                        <strong>Period:</strong>
+                        {{ formattedStartDate }} to {{ formattedEndDate }}
                       </div>
                       <div>
                         <strong>Duration:</strong> {{ billingDurationDays }} days
                       </div>
                       <div>
-                        <strong>Average Daily Consumption:</strong> {{ averageDailyConsumption }} kWh/day
+                        <strong>Average Daily Consumption:</strong>
+                        {{ averageDailyConsumption }} kWh/day
                       </div>
                       <div>
                         <strong>Data Source:</strong> {{ consumptionDataSourceLabel }}
@@ -360,7 +360,7 @@ export default {
       manualConsumptionData: {
         initialReading: 0,
         finalReading: 0,
-        thailandUnits: this.createThailandUnits(),
+        timeOfUseUnits: this.createTimeOfUseUnits(),
       },
       confirmDialog: {
         show: false,
@@ -390,12 +390,12 @@ export default {
         activeCategories: this.costCategories,
         consumptionData: this.consumptionData,
         manualData: {
-          thailandUnits: this.manualConsumptionData.thailandUnits,
+          timeOfUseUnits: this.manualConsumptionData.timeOfUseUnits,
         },
       });
     },
 
-    isThailandMode() {
+    isTimeOfUseMode() {
       return !this.isDGMode && isTimeOfUseBillingMode(this.billingMode);
     },
 
@@ -431,8 +431,8 @@ export default {
     },
 
     calculatedConsumption() {
-      if (this.isThailandMode && this.dataEntryMode === 'manual') {
-        return this.thailandTotalUnits;
+      if (this.isTimeOfUseMode && this.dataEntryMode === 'manual') {
+        return this.timeOfUseTotalUnits;
       }
 
       const initial = parseFloat(this.manualConsumptionData.initialReading) || 0;
@@ -440,7 +440,7 @@ export default {
       return final > initial ? final - initial : 0;
     },
 
-    thailandUnitLines() {
+    timeOfUseUnitLines() {
       return [
         { key: 'onPeak', label: 'ON PEAK', rate: 4.1025 },
         { key: 'offPeak', label: 'OFF PEAK', rate: 2.5849 },
@@ -449,12 +449,13 @@ export default {
       ];
     },
 
-    thailandTotalUnits() {
-      return Object.entries(this.manualConsumptionData.thailandUnits || {}).reduce((sum, [key, line]) => sum + this.getThailandLineUnits(key, line), 0);
+    timeOfUseTotalUnits() {
+      return Object.entries(this.manualConsumptionData.timeOfUseUnits || {})
+        .reduce((sum, [key, line]) => sum + this.getTimeOfUseLineUnits(key, line), 0);
     },
 
-    formattedThailandTotalUnits() {
-      return this.thailandTotalUnits.toLocaleString('en-US', {
+    formattedTimeOfUseTotalUnits() {
+      return this.timeOfUseTotalUnits.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
@@ -505,28 +506,33 @@ export default {
       if (this.initialData.consumptionData) {
         this.dataEntryMode = this.initialData.consumptionData.dataSource || 'manual';
 
-        const thailandUnits = this.normalizeThailandUnits(
-          this.initialData.consumptionData.thailandUnits
+        const timeOfUseUnits = this.normalizeTimeOfUseUnits(
+          this.initialData.consumptionData.timeOfUseUnits
           || this.initialData.consumptionData.touBreakdown
           || {},
         );
 
-        const thailandTotalConsumption = Object.entries(thailandUnits).reduce((sum, [key, line]) => sum + this.getThailandLineUnits(key, line), 0);
+        const timeOfUseTotalConsumption = Object.entries(timeOfUseUnits)
+          .reduce((sum, [key, line]) => sum + this.getTimeOfUseLineUnits(key, line), 0);
 
         this.manualConsumptionData = {
           initialReading: this.initialData.consumptionData.initialReading || 0,
           finalReading: this.initialData.consumptionData.finalReading || 0,
-          thailandUnits,
+          timeOfUseUnits,
         };
+
+        const totalConsumption = this.isTimeOfUseMode && timeOfUseTotalConsumption > 0
+          ? timeOfUseTotalConsumption
+          : this.initialData.consumptionData.totalConsumption || timeOfUseTotalConsumption;
 
         this.consumptionData = {
           initialReading: this.initialData.consumptionData.initialReading,
           finalReading: this.initialData.consumptionData.finalReading,
-          totalConsumption: this.initialData.consumptionData.totalConsumption || thailandTotalConsumption,
+          totalConsumption,
           billingPeriod: this.initialData.billingPeriod,
           dataSource: this.initialData.consumptionData.dataSource || 'manual',
-          thailandUnits,
-          touBreakdown: thailandUnits,
+          timeOfUseUnits,
+          touBreakdown: timeOfUseUnits,
           demandBreakdown: this.initialData.consumptionData.demandBreakdown || {},
         };
 
@@ -576,7 +582,7 @@ export default {
       this.manualConsumptionData = {
         initialReading: 0,
         finalReading: 0,
-        thailandUnits: this.createThailandUnits(),
+        timeOfUseUnits: this.createTimeOfUseUnits(),
       };
       this.error = null;
       this.loading = false;
@@ -597,7 +603,7 @@ export default {
       this.$emit('consumption-data-cleared');
     },
 
-    createThailandUnits() {
+    createTimeOfUseUnits() {
       return {
         onPeak: {
           initialReading: 0,
@@ -630,7 +636,7 @@ export default {
       };
     },
 
-    getThailandLineUnits(key, line = {}) {
+    getTimeOfUseLineUnits(key, line = {}) {
       const difference = parseFloat(line.difference);
       const units = parseFloat(line.units);
 
@@ -647,19 +653,19 @@ export default {
       return Math.max(finalReading - initialReading, 0);
     },
 
-    getThailandLineRate(key, line = {}) {
+    getTimeOfUseLineRate(key, line = {}) {
       const rate = parseFloat(line.rate);
 
       if (!Number.isNaN(rate)) {
         return rate;
       }
 
-      const matchingLine = this.thailandUnitLines.find((item) => item.key === key);
+      const matchingLine = this.timeOfUseUnitLines.find((item) => item.key === key);
       return matchingLine ? matchingLine.rate : 0;
     },
 
-    syncThailandUnitLine(key) {
-      const line = this.manualConsumptionData.thailandUnits?.[key];
+    syncTimeOfUseUnitLine(key) {
+      const line = this.manualConsumptionData.timeOfUseUnits?.[key];
 
       if (!line) {
         return;
@@ -669,36 +675,36 @@ export default {
       const initialReading = parseFloat(line.initialReading) || 0;
       const difference = Math.max(finalReading - initialReading, 0);
 
-      this.$set(this.manualConsumptionData.thailandUnits, key, {
+      this.$set(this.manualConsumptionData.timeOfUseUnits, key, {
         ...line,
         finalReading,
         initialReading,
         difference,
         units: difference,
-        rate: this.getThailandLineRate(key, line),
+        rate: this.getTimeOfUseLineRate(key, line),
       });
     },
 
-    formatThailandRate(rate) {
+    formatTimeOfUseRate(rate) {
       return parseFloat(rate || 0).toLocaleString('en-US', {
         minimumFractionDigits: 4,
         maximumFractionDigits: 4,
       });
     },
 
-    formatThailandDifference(key) {
-      const line = this.manualConsumptionData.thailandUnits?.[key] || {};
-      return this.getThailandLineUnits(key, line).toLocaleString('en-US', {
+    formatTimeOfUseDifference(key) {
+      const line = this.manualConsumptionData.timeOfUseUnits?.[key] || {};
+      return this.getTimeOfUseLineUnits(key, line).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
     },
 
-    formatThailandUnits(key) {
-      return this.formatThailandDifference(key);
+    formatTimeOfUseUnits(key) {
+      return this.formatTimeOfUseDifference(key);
     },
 
-    normalizeThailandUnits(units = {}) {
+    normalizeTimeOfUseUnits(units = {}) {
       return Object.fromEntries(
         Object.entries(units).map(([key, line]) => {
           const hasFinalReading = line?.finalReading !== undefined && line?.finalReading !== null && line?.finalReading !== '';
@@ -725,7 +731,7 @@ export default {
             ? calculatedDifference
             : unitsValue;
 
-          const rate = this.getThailandLineRate(key, line);
+          const rate = this.getTimeOfUseLineRate(key, line);
 
           return [key, {
             ...line,
@@ -764,7 +770,7 @@ export default {
         this.manualConsumptionData = {
           initialReading: 0,
           finalReading: 0,
-          thailandUnits: this.createThailandUnits(),
+          timeOfUseUnits: this.createTimeOfUseUnits(),
         };
       }
     },
@@ -917,11 +923,13 @@ export default {
           hasActualReadings: true,
         };
 
-        if (this.isThailandMode) {
-          const thailandUnits = this.normalizeThailandUnits(this.manualConsumptionData.thailandUnits);
-          this.consumptionData.thailandUnits = thailandUnits;
-          this.consumptionData.touBreakdown = thailandUnits;
-          this.consumptionData.totalConsumption = this.thailandTotalUnits;
+        if (this.isTimeOfUseMode) {
+          const timeOfUseUnits = this.normalizeTimeOfUseUnits(
+            this.manualConsumptionData.timeOfUseUnits,
+          );
+          this.consumptionData.timeOfUseUnits = timeOfUseUnits;
+          this.consumptionData.touBreakdown = timeOfUseUnits;
+          this.consumptionData.totalConsumption = this.timeOfUseTotalUnits;
           this.consumptionData.initialReading = null;
           this.consumptionData.finalReading = null;
           this.consumptionData.hasActualReadings = false;
@@ -1215,57 +1223,61 @@ export default {
   font-weight: bold !important;
 }
 
-.thailand-consumption-card {
+.time-of-use-consumption-card {
   border-radius: 12px;
   overflow: hidden;
 }
 
-.thailand-consumption-table>>>table {
+.time-of-use-consumption-table >>> table {
   width: 100%;
 }
 
-.thailand-consumption-table>>>th,
-.thailand-consumption-table>>>td {
+.time-of-use-consumption-table >>> th,
+.time-of-use-consumption-table >>> td {
   padding: 12px 10px;
   vertical-align: middle;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
 }
 
-.thailand-consumption-table>>>th {
-  background: #f4f6fb;
+.time-of-use-consumption-table >>> th {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.thailand-consumption-table>>>tbody tr:nth-child(even) {
-  background: #fafbff;
+/* Remove hardcoded white zebra stripe — let Vuetify theme handle row background */
+.time-of-use-consumption-table >>> tbody tr:nth-child(even) {
+  background: transparent;
 }
 
 .unit-label-cell {
   min-width: 220px;
 }
 
-.thailand-table-input {
+.time-of-use-table-input {
   max-width: 160px;
   margin: 0 auto;
 }
 
-.thailand-total-row {
-  background: linear-gradient(90deg, rgba(210, 207, 255, 0.55), rgba(225, 255, 226, 0.55));
+/* Theme-aware total row using currentColor opacity instead of hardcoded rgba */
+.time-of-use-total-row {
   border-radius: 10px;
   padding: 14px 16px;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(128, 128, 128, 0.15);
 }
 
-.thailand-total-chip {
+/* Theme-aware chip using primary color with opacity */
+.time-of-use-total-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 6px 14px;
   border-radius: 4px;
-  background: #d6d2ff;
   font-weight: 700;
   letter-spacing: 0.04em;
+  background: rgba(var(--v-primary-base), 0.15);
+  color: var(--v-primary-base);
 }
 </style>

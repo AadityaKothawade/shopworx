@@ -46,9 +46,6 @@ export default {
     await this.GET_CONFIG();
 
     const machineName = getRouteMachine(this.$route.query.machine);
-
-    await this.GET_MACHINE_MASTER_DATA();
-
     if (machineName) {
       this.SET_SELECTED_MACHINE(machineName);
     }
@@ -57,7 +54,10 @@ export default {
     await this.GET_DASHBOARD_DATA();
   },
   computed: {
-    ...mapState('singleMachineDashboard', ['loading', 'config', 'machineName']),
+    ...mapState('singleMachineDashboard', [
+      'loading',
+      'machineName',
+    ]),
   },
   watch: {
     machineName(machineName) {
@@ -127,6 +127,7 @@ export default {
 
     initAsmSse() {
       this.closeAsmSse(false);
+
       this.sseClient = new EventSource('/sse/asm');
       this.readyState = this.sseClient.readyState;
 
@@ -172,7 +173,7 @@ export default {
       this.sseReconnectTimer = setTimeout(() => {
         this.sseReconnectTimer = null;
         this.initAsmSse();
-      }, 5000);
+      }, 50000);
     },
 
     closeAsmSse(clearReconnectTimer = true) {

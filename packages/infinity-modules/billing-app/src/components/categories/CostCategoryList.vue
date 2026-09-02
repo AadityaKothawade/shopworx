@@ -152,7 +152,12 @@
         </v-card-title>
 
         <v-card-text>
-          <v-form ref="form" v-model="valid">
+          <v-form
+            id="cost-category-form"
+            ref="form"
+            v-model="valid"
+            @submit.prevent="saveCategory"
+          >
             <v-row>
               <v-col cols="12" md="6">
                 <v-text-field
@@ -203,7 +208,7 @@
               <v-col cols="12" md="6">
                 <v-text-field
                   v-model.number="categoryForm.calculation_order"
-                  label="Calculation Order *"
+                  label="Order"
                   type="number"
                   :rules="orderRules"
                   outlined
@@ -230,14 +235,15 @@
                   <template v-slot:selection="{ item, index }">
                     <v-chip
                       v-if="index < 2"
-                      :key="item.value"
-                      color="primary"
+                      :key="item.value || item"
+                      :color="getCategoryColor(item.value || item)"
                       text-color="white"
                       small
                       close
-                      @click:close="removeAppliesTo(item.value)"
+                      @click:close="removeAppliesTo(item.value || item)"
                     >
-                      {{ item.text }}
+                      <v-icon left small>{{ getCategoryIcon(item.value || item) }}</v-icon>
+                      {{ item.value || item }}
                     </v-chip>
                     <span
                       v-if="index === 2"
@@ -245,6 +251,27 @@
                     >
                       (+{{ categoryForm.percentage_applies_to.length - 2 }} others)
                     </span>
+                  </template>
+                  <template v-slot:item="{ item }">
+                    <v-list-item-action>
+                      <v-checkbox
+                        :input-value="
+                          categoryForm.percentage_applies_to.includes(item.value || item)
+                        "
+                      ></v-checkbox>
+                    </v-list-item-action>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        <v-chip
+                          :color="getCategoryColor(item.value || item)"
+                          text-color="white"
+                          small
+                        >
+                          <v-icon left small>{{ getCategoryIcon(item.value || item) }}</v-icon>
+                          {{ item.value || item }}
+                        </v-chip>
+                      </v-list-item-title>
+                    </v-list-item-content>
                   </template>
                 </v-select>
               </v-col>
@@ -269,10 +296,11 @@
             Cancel
           </v-btn>
           <v-btn
+            type="submit"
+            form="cost-category-form"
             color="primary"
             :disabled="!valid"
             :loading="saving"
-            @click="saveCategory"
           >
             {{ editingCategory ? 'Update' : 'Create' }}
           </v-btn>
@@ -283,13 +311,13 @@
     <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="deleteDialog" max-width="500px">
       <v-card>
-        <v-card-title class="headline">Confirm Deactivation</v-card-title>
+        <v-card-title class="headline">Confirm Action</v-card-title>
         <v-card-text>
-          Are you sure you want to deactivate the cost category
+          Choose what you want to do with the cost category
           <strong>{{ selectedCategory ? selectedCategory.category_name : '' }}</strong>?
           <br><br>
           <v-alert type="warning" dense>
-            {{ deactivationWarning }}
+            Deactivate marks the category inactive. Delete removes the record.
           </v-alert>
         </v-card-text>
         <v-card-actions>
@@ -297,7 +325,10 @@
           <v-btn color="grey darken-1" text @click="deleteDialog = false">
             Cancel
           </v-btn>
-          <v-btn color="red darken-1" text @click="deleteCategoryConfirmed">
+          <v-btn color="error" text @click="deleteCategoryConfirmed">
+            Delete
+          </v-btn>
+          <v-btn color="warning" text @click="deactivateCategoryConfirmed">
             Deactivate
           </v-btn>
         </v-card-actions>
@@ -411,14 +442,17 @@
                   <v-list-item-title>Percentage Applies To</v-list-item-title>
                   <v-list-item-subtitle>
                     <v-chip
-                      v-for="categoryCode in selectedCategory.percentage_applies_to"
+                      v-for="categoryCode in normalizePercentageAppliesTo(
+                        selectedCategory.percentage_applies_to
+                      )"
                       :key="categoryCode"
-                      color="primary"
+                      :color="getCategoryColor(categoryCode)"
                       text-color="white"
                       small
                       class="mr-1 mb-1"
                     >
-                      {{ formatCostCategory(categoryCode) }}
+                      <v-icon left small>{{ getCategoryIcon(categoryCode) }}</v-icon>
+                      {{ categoryCode }}
                     </v-chip>
                   </v-list-item-subtitle>
                 </v-list-item-content>
@@ -441,8 +475,10 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
 import { CostCategoriesService } from '../../services';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
+import { normalizePercentageAppliesTo } from '../../utils/chargeMaster';
 
 export default {
   name: 'CostCategoryList',
@@ -469,7 +505,6 @@ export default {
       saving: false,
       baseChargeHint: 'Base charges are calculated first; percentage charges use the base total',
       percentageAppliesHint: 'Select base charges to use, or leave empty to apply to all base charges',
-      deactivationWarning: 'This marks the category inactive for new billing rates.',
       categoryForm: {
         category_code: '',
         category_name: '',
@@ -483,6 +518,12 @@ export default {
   },
 
   computed: {
+    ...mapGetters('billingApp', ['allCostCategories']),
+
+    costCategories() {
+      return this.allCostCategories;
+    },
+
     codeRules() {
       return [
         (v) => !!v || 'Category code is required',
@@ -538,25 +579,13 @@ export default {
      */
     async loadAllCostCategories() {
       if (!CostCategoriesService) {
-        console.log('🔧 CostCategoriesService not available');
         return;
       }
 
-      this.costCategoriesLoading = true;
-      this.costCategoriesError = null;
-
       try {
-        console.log('🔧 Loading all cost categories from API...');
-        const categories = await CostCategoriesService.getAllCategories();
-        this.costCategories = categories || [];
-        console.log('✅ Loaded', this.costCategories.length, 'cost categories from API');
-        console.log('📋 Categories with _id:', this.costCategories.map((c) => ({ code: c.category_code, _id: c._id })));
+        await this.$store.dispatch('billingApp/fetchCostCategories');
       } catch (error) {
         console.error('❌ Error loading cost categories:', error);
-        this.costCategoriesError = error.message;
-        this.costCategories = [];
-      } finally {
-        this.costCategoriesLoading = false;
       }
     },
 
@@ -566,9 +595,6 @@ export default {
     },
 
     editCategory(category) {
-      console.log('🔧 Editing category:', category);
-      console.log('🔧 Category _id:', category._id);
-
       this.editingCategory = category;
       this.categoryForm = {
         category_code: category.category_code,
@@ -580,8 +606,6 @@ export default {
         percentage_applies_to: this.normalizePercentageAppliesTo(category.percentage_applies_to),
         _id: category._id,
       };
-
-      console.log('🔧 Category form:', this.categoryForm);
       this.showCreateDialog = true;
       this.detailsDialog = false;
     },
@@ -591,9 +615,8 @@ export default {
       this.deleteDialog = true;
     },
 
-    async deleteCategoryConfirmed() {
+    async deactivateCategoryConfirmed() {
       try {
-        // Deactivate the category instead of deleting
         await CostCategoriesService.updateCategory(this.selectedCategory._id, {
           ...this.selectedCategory,
           is_active: false,
@@ -615,15 +638,32 @@ export default {
       }
     },
 
+    async deleteCategoryConfirmed() {
+      try {
+        await CostCategoriesService.hardDeleteCategory(this.selectedCategory._id);
+
+        this.deleteDialog = false;
+        this.selectedCategory = null;
+        await this.loadAllCostCategories();
+
+        this.$store.dispatch('showSnackbar', {
+          message: 'Cost category deleted successfully',
+          color: 'success',
+        });
+      } catch (error) {
+        this.$store.dispatch('showSnackbar', {
+          message: `Error deleting category: ${error.message}`,
+          color: 'error',
+        });
+      }
+    },
+
     async saveCategory() {
       if (!this.$refs.form.validate()) return;
 
       this.saving = true;
       try {
         if (this.editingCategory) {
-          console.log('🔧 Updating category with _id:', this.categoryForm._id);
-          console.log('🔧 Update data:', this.categoryForm);
-
           await CostCategoriesService.updateCategory(
             this.categoryForm._id,
             this.getCategoryPayload(),
@@ -633,8 +673,6 @@ export default {
             color: 'success',
           });
         } else {
-          console.log('🔧 Creating new category:', this.categoryForm);
-
           await CostCategoriesService.createCategory(this.getCategoryPayload());
           this.$store.dispatch('showSnackbar', {
             message: 'Cost category created successfully',
@@ -685,28 +723,17 @@ export default {
     },
 
     normalizePercentageAppliesTo(value) {
-      if (Array.isArray(value)) {
-        return value.filter(Boolean);
-      }
-
-      if (typeof value === 'string') {
-        try {
-          const parsed = JSON.parse(value);
-          return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
-        } catch (error) {
-          return value.split(',').map((item) => item.trim()).filter(Boolean);
-        }
-      }
-
-      return [];
+      return normalizePercentageAppliesTo(value);
     },
 
     getCategoryPayload() {
       return {
         ...this.categoryForm,
         percentage_applies_to: this.categoryForm.is_base_charge
-          ? []
-          : this.normalizePercentageAppliesTo(this.categoryForm.percentage_applies_to),
+          ? '[]'
+          : JSON.stringify(
+            this.normalizePercentageAppliesTo(this.categoryForm.percentage_applies_to),
+          ),
       };
     },
 

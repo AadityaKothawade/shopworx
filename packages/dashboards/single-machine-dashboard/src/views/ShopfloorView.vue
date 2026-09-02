@@ -1,5 +1,9 @@
 <template>
-  <div id="single-machine-dashboard" class="dashboard-root">
+  <div
+    id="single-machine-dashboard"
+    class="dashboard-root"
+    :style="dashboardScaleStyle"
+  >
     <portal to="dashboard-title">
       {{ title }}
     </portal>
@@ -50,7 +54,7 @@
       <img
         :src="`/assets/logo/${logoName}.png`"
         :alt="altText"
-        :height="logoSize"
+        :height="scaledLogoSize"
         style="object-fit: contain;"
       />
       <span
@@ -100,6 +104,8 @@ export default {
   data() {
     return {
       dashboardRefreshInterval: null,
+      scale: 1,
+      ratio: 16 / 9,
     };
   },
 
@@ -138,12 +144,57 @@ export default {
       return this.primaryLogo?.size || 52;
     },
 
+    scaledLogoSize() {
+      return Math.max(28, Math.round(this.logoSize * this.scale));
+    },
+
     altText() {
       return `${this.primaryLogo?.name || 'shopworx'} logo`;
+    },
+
+    dashboardScaleStyle() {
+      const textScale = Math.max(0.8, this.scale);
+      const isLargeDashboard = this.scale >= 0.7;
+      const labelSize = isLargeDashboard ? 16 : 10;
+      const valueSize = isLargeDashboard ? 24 : 16;
+      const eventChipLabelSize = isLargeDashboard ? 13 : 10;
+      const eventChipDurationSize = isLargeDashboard ? 24 : 13;
+
+      return {
+        '--dashboard-scale': this.scale,
+        '--dashboard-title-size': `${22 * this.scale}px`,
+        '--dashboard-label-size': `${labelSize * textScale}px`,
+        '--dashboard-value-size': `${valueSize * textScale}px`,
+        '--dashboard-root-padding': `${8 * this.scale}px`,
+        '--dashboard-body-padding': `${8 * this.scale}px ${14 * this.scale}px`,
+        '--dashboard-title-padding': `${4 * this.scale}px ${14 * this.scale}px`,
+        '--dashboard-title-left-padding': `${14 * this.scale}px`,
+        '--dashboard-title-height': `${40 * this.scale}px`,
+        '--dashboard-widget-gap': `${10 * this.scale}px`,
+        '--dashboard-metrics-gap': `${10 * this.scale}px`,
+        '--dashboard-footer-height': `${56 * this.scale}px`,
+        '--dashboard-footer-padding': `0 ${24 * this.scale}px`,
+        '--dashboard-footer-gap': `${8 * this.scale}px`,
+        '--dashboard-footer-machine-margin': `${12 * this.scale}px`,
+        '--dashboard-footer-machine-padding': `${12 * this.scale}px`,
+        '--dashboard-footer-title-size': `${24 * this.scale}px`,
+        '--dashboard-footer-machine-size': `${16 * this.scale}px`,
+        '--dashboard-chart-label-size': `${13 * this.scale}px`,
+        '--dashboard-event-chip-label-size': `${eventChipLabelSize * textScale}px`,
+        '--dashboard-event-chip-duration-size': `${eventChipDurationSize * textScale}px`,
+      };
+    },
+  },
+
+  watch: {
+    isFullscreen() {
+      this.onResize();
     },
   },
 
   mounted() {
+    this.onResize();
+    window.addEventListener('resize', this.onResize);
     this.dashboardRefreshInterval = setInterval(async () => {
       const reloadedForShiftChange = await this.CHECK_SHIFT_CHANGE_AND_RELOAD();
 
@@ -158,6 +209,7 @@ export default {
 
   beforeDestroy() {
     clearInterval(this.dashboardRefreshInterval);
+    window.removeEventListener('resize', this.onResize);
   },
 
   methods: {
@@ -166,6 +218,15 @@ export default {
       'GET_MACHINE_STATUS',
       'GET_PRODUCTIONSTATUS_DATA',
     ]),
+    onResize() {
+      const winHeight = window.innerHeight;
+      const winWidth = window.innerWidth;
+      const widthScale = winWidth / 1920;
+      const heightScale = (winHeight - (this.isTV || this.isFullscreen ? 0 : 64))
+        / (1920 / this.ratio);
+
+      this.scale = Math.min(1, Math.max(0.68, Math.min(widthScale, heightScale)));
+    },
   },
 };
 </script>
@@ -210,7 +271,7 @@ export default {
   width: 100%;
   display: flex;
   flex-direction: column;
-  padding: 8px;
+  padding: var(--dashboard-root-padding);
   box-sizing: border-box;
   overflow: hidden;
   background-color: var(--sw-bg);
@@ -290,9 +351,13 @@ export default {
   background-color: var(--sw-header) !important;
   border-bottom: 2px solid var(--sw-green) !important;
   color: var(--sw-text) !important;
+  font-size: var(--dashboard-title-size) !important;
+  line-height: 1.15 !important;
   letter-spacing: 0.5px;
   position: relative;
-  padding-left: 14px !important;
+  min-height: var(--dashboard-title-height) !important;
+  padding: var(--dashboard-title-padding) !important;
+  padding-left: var(--dashboard-title-left-padding) !important;
 }
 
 #single-machine-dashboard .product-widget-card .v-card__title {
@@ -377,9 +442,9 @@ export default {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: 0 24px;
-  height: 56px;
-  gap: 8px;
+  padding: var(--dashboard-footer-padding);
+  height: var(--dashboard-footer-height);
+  gap: var(--dashboard-footer-gap);
   overflow: hidden;
   margin: 0 -8px -8px -8px;
   background-color: var(--sw-header);
@@ -393,12 +458,12 @@ export default {
 
 .dashboard-bottom-bar__machine {
   min-width: 0;
-  max-width: 280px;
-  margin-left: 12px;
-  padding-left: 12px;
+  max-width: 18%;
+  margin-left: var(--dashboard-footer-machine-margin);
+  padding-left: var(--dashboard-footer-machine-padding);
   border-left: 1px solid var(--sw-border);
   color: var(--sw-text);
-  font-size: 16px;
+  font-size: var(--dashboard-footer-machine-size);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -414,7 +479,7 @@ export default {
 
 .chart-widget-title {
   flex: 0 0 auto;
-  padding: 4px 14px 4px 14px !important;
+  padding: var(--dashboard-title-padding) !important;
   min-height: 0 !important;
   display: flex;
   align-items: center;
@@ -446,5 +511,52 @@ export default {
   padding: 0 !important;
   overflow: hidden;
   min-height: 0;
+}
+
+#single-machine-dashboard .product-widget-card .pw-body,
+#single-machine-dashboard .machine-widget-card .mw-body {
+  padding: var(--dashboard-body-padding) !important;
+}
+
+#single-machine-dashboard .product-widget-card .pw-title,
+#single-machine-dashboard .machine-widget-card .mw-title {
+  min-height: var(--dashboard-title-height) !important;
+}
+
+#single-machine-dashboard .mw-metric-label,
+#single-machine-dashboard .mw-gauge-label,
+#single-machine-dashboard .sw-label,
+#single-machine-dashboard .tw-date {
+  font-size: var(--dashboard-label-size) !important;
+  line-height: 1.15 !important;
+}
+
+#single-machine-dashboard .mw-metric-value,
+#single-machine-dashboard .pw-product-name,
+#single-machine-dashboard .pw-metric-value-sm,
+#single-machine-dashboard .mw-machine-name {
+  font-size: var(--dashboard-value-size) !important;
+  line-height: 1.15 !important;
+}
+
+#single-machine-dashboard .pw-metrics-row,
+#single-machine-dashboard .mw-metrics-row {
+  gap: var(--dashboard-widget-gap);
+}
+
+#single-machine-dashboard .pw-metrics,
+#single-machine-dashboard .mw-metrics {
+  gap: var(--dashboard-metrics-gap);
+}
+
+#single-machine-dashboard .dashboard-bottom-bar .headline {
+  font-size: var(--dashboard-footer-title-size) !important;
+  line-height: 1.15 !important;
+}
+
+#single-machine-dashboard .highcharts-axis-labels text,
+#single-machine-dashboard .highcharts-data-label text,
+#single-machine-dashboard .highcharts-axis-title {
+  font-size: var(--dashboard-chart-label-size) !important;
 }
 </style>

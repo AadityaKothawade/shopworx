@@ -95,86 +95,88 @@
     </v-card>
 
     <!-- Consumption Data -->
-    <v-card class="mb-4">
-      <v-card-title class="subtitle-1 success--text">
+    <v-card class="mb-4 consumption-card">
+      <v-card-title class="subtitle-1 success--text compact-card-title">
         <v-icon left>mdi-lightning-bolt</v-icon>
         Consumption Data
       </v-card-title>
 
-      <v-card-text>
-        <v-row>
-          <v-col v-if="showInitialReading" cols="12" md="3">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="success">mdi-gauge-empty</v-icon>
-                <div class="text-h4 success--text mt-2">{{ formatNumber(billingRecord.consumptionData.initialReading) }}</div>
-                <div class="text-subtitle-2">Initial Reading (kWh)</div>
-              </v-card-text>
-            </v-card>
+      <v-card-text class="compact-card-text">
+        <v-row dense>
+          <v-col v-if="showInitialReading" cols="12" :md="consumptionMetricColumnWidth">
+            <div class="compact-metric">
+              <v-icon color="success">mdi-gauge-empty</v-icon>
+              <div>
+                <div class="text-caption grey--text">Initial Reading</div>
+                <div class="text-subtitle-1 success--text">{{ formatNumber(billingRecord.consumptionData.initialReading) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
-          <v-col v-if="showFinalReading" cols="12" md="3">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="success">mdi-gauge-full</v-icon>
-                <div class="text-h4 success--text mt-2">{{ formatNumber(billingRecord.consumptionData.finalReading) }}</div>
-                <div class="text-subtitle-2">Final Reading (kWh)</div>
-              </v-card-text>
-            </v-card>
+          <v-col v-if="showFinalReading" cols="12" :md="consumptionMetricColumnWidth">
+            <div class="compact-metric">
+              <v-icon color="success">mdi-gauge-full</v-icon>
+              <div>
+                <div class="text-caption grey--text">Final Reading</div>
+                <div class="text-subtitle-1 success--text">{{ formatNumber(billingRecord.consumptionData.finalReading) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
-          <v-col cols="12" md="3">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="primary">mdi-lightning-bolt</v-icon>
-                <div class="text-h4 primary--text mt-2">{{ formatNumber(billingRecord.consumptionData.totalConsumption) }}</div>
-                <div class="text-subtitle-2">Calculated Consumption (kWh)</div>
-              </v-card-text>
-            </v-card>
+          <v-col cols="12" :md="consumptionMetricColumnWidth">
+            <div class="compact-metric">
+              <v-icon color="primary">mdi-lightning-bolt</v-icon>
+              <div>
+                <div class="text-caption grey--text">Calculated Consumption</div>
+                <div class="text-subtitle-1 primary--text">{{ formatNumber(billingRecord.consumptionData.totalConsumption) }} kWh</div>
+              </div>
+            </div>
           </v-col>
 
-          <v-col cols="12" md="3">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="orange">mdi-file-document</v-icon>
-                <div class="text-h4 orange--text mt-2">{{ formatNumber(billingRecord.actualKwhFromBill || 0) }}</div>
-                <div class="text-subtitle-2">Actual kWh from Bill</div>
-              </v-card-text>
-            </v-card>
+          <v-col cols="12" :md="consumptionMetricColumnWidth">
+            <div class="compact-metric">
+              <v-icon color="orange">mdi-file-document</v-icon>
+              <div>
+                <div class="text-caption grey--text">Actual kWh from Bill</div>
+                <div class="text-subtitle-1 orange--text">{{ formatNumber(billingRecord.actualKwhFromBill || 0) }} kWh</div>
+              </div>
+            </div>
           </v-col>
         </v-row>
 
-        <v-row class="mt-2">
+        <v-row dense class="mt-1">
           <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="info">mdi-flash</v-icon>
-                <div class="text-h4 info--text mt-2">{{ formatNumber(billingRecord.kvaDemand) }}</div>
-                <div class="text-subtitle-2">kVA Demand</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="info">mdi-flash</v-icon>
+              <div>
+                <div class="text-caption grey--text">{{ demandLabel }}</div>
+                <div class="text-subtitle-1 info--text">{{ formatNumber(displayKvaDemand) }}</div>
+              </div>
+            </div>
           </v-col>
 
           <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-card-text class="text-center">
-                <v-icon size="48" color="purple">mdi-calculator</v-icon>
-                <div class="text-h4 purple--text mt-2">{{ formatNumber(perUnitCharge, 2) }}</div>
-                <div class="text-subtitle-2">Per Unit Charge ({{ $currencySymbol }}/kWh)</div>
-              </v-card-text>
-            </v-card>
+            <div class="compact-metric">
+              <v-icon color="purple">mdi-calculator</v-icon>
+              <div>
+                <div class="text-caption grey--text">Per Unit Charge</div>
+                <div class="text-subtitle-1 purple--text">{{ formatNumber(perUnitCharge, 2) }} {{ $currencySymbol }}/kWh</div>
+              </div>
+            </div>
           </v-col>
         </v-row>
 
         <!-- Average Daily Consumption -->
-        <v-row class="mt-4">
+        <v-row dense class="mt-1">
           <v-col cols="12">
             <v-alert
               type="info"
               outlined
+              dense
+              class="mb-0"
             >
-              <div class="text-subtitle-2">Average Daily Consumption</div>
-              <div class="text-h6">{{ averageDailyConsumption }} kWh/day</div>
+              Average Daily Consumption:
+              <strong>{{ averageDailyConsumption }} kWh/day</strong>
             </v-alert>
           </v-col>
         </v-row>
@@ -184,114 +186,8 @@
     <!-- Bill Breakdown -->
     <BillBreakdownDisplay :bill-data="billingRecord" />
 
-    <!-- Variance Analysis -->
-    <v-card class="mb-4 mt-4" v-if="billingRecord.actualBillAmount > 0">
-      <v-card-title class="subtitle-1">
-        <v-icon left>mdi-compare</v-icon>
-        Variance Analysis
-      </v-card-title>
-
-      <v-card-text>
-        <BillComparisonComponent
-          :calculated-amount="displayedCalculatedAmount"
-          :actual-amount="billingRecord.actualBillAmount || 0"
-          :show-accept-button="false"
-          :show-investigate-button="false"
-        />
-      </v-card-text>
-    </v-card>
-
-    <!-- Rates Used -->
-    <v-card class="mb-4" v-if="billingRecord.ratesUsed && billingRecord.ratesUsed.length > 0">
-      <v-card-title class="subtitle-1">
-        <v-icon left>mdi-table</v-icon>
-        Rates Applied
-      </v-card-title>
-
-      <v-card-text>
-        <v-data-table
-          :headers="rateHeaders"
-          :items="billingRecord.ratesUsed"
-          :items-per-page="10"
-          class="elevation-1"
-        >
-          <template #item.costCategory="{ item }">
-            <v-chip small :color="getCategoryColor(item.costCategory)">
-              {{ formatCostCategory(item.costCategory) }}
-            </v-chip>
-          </template>
-
-          <template #item.rate="{ item }">
-            <div class="text-right">
-              {{ formatRate(item) }}
-            </div>
-          </template>
-
-          <template #item.effectivePeriod="{ item }">
-            <div>
-              <div class="text-subtitle-2">{{ formatDate(item.effectiveFrom) }}</div>
-              <div class="text-caption grey--text">to {{ formatDate(item.effectiveTo) }}</div>
-            </div>
-          </template>
-        </v-data-table>
-      </v-card-text>
-    </v-card>
-
-    <!-- Audit Trail -->
-    <v-card class="mb-4">
-      <v-card-title class="subtitle-1">
-        <v-icon left>mdi-history</v-icon>
-        Audit Trail
-      </v-card-title>
-
-      <v-card-text>
-        <v-timeline dense>
-          <v-timeline-item
-            color="primary"
-            small
-          >
-            <div class="text-subtitle-2">Record Created</div>
-            <div class="text-caption grey--text">{{ formatDateTime(billingRecord.createdAt) }}</div>
-            <div class="text-body-2">Created by {{ billingRecord.createdBy || 'operator' }}</div>
-          </v-timeline-item>
-
-          <v-timeline-item
-            color="success"
-            small
-          >
-            <div class="text-subtitle-2">Consumption Data Retrieved</div>
-            <div class="text-caption grey--text">{{ formatDate(billingRecord.billingPeriod.startDate) }} - {{ formatDate(billingRecord.billingPeriod.endDate) }}</div>
-            <div class="text-body-2">{{ formatNumber(billingRecord.consumptionData.totalConsumption) }} kWh consumed over {{ billingDuration }} days</div>
-          </v-timeline-item>
-
-          <v-timeline-item
-            color="info"
-            small
-          >
-            <div class="text-subtitle-2">Bill Calculated</div>
-            <div class="text-caption grey--text">{{ formatDateTime(billingRecord.createdAt) }}</div>
-            <div class="text-body-2">Total calculated amount: {{ formatCurrency(billingRecord.calculatedCharges.totalCalculated) }} {{$currencySymbol}}</div>
-          </v-timeline-item>
-
-          <v-timeline-item
-            v-if="billingRecord.actualBillAmount > 0"
-            :color="varianceColor"
-            small
-          >
-            <div class="text-subtitle-2">Actual Amount Entered</div>
-            <div class="text-caption grey--text">{{ formatDateTime(billingRecord.createdAt) }}</div>
-            <div class="text-body-2">
-              Actual amount: {{ formatCurrency(billingRecord.actualBillAmount) }} {{$currencySymbol}}
-              <br>
-              Variance: {{ formatCurrency(Math.abs(billingRecord.variance)) }} {{$currencySymbol}} ({{ variancePercentage }}%)
-            </div>
-          </v-timeline-item>
-        </v-timeline>
-      </v-card-text>
-    </v-card>
-
     <!-- Actions -->
-    <v-card>
+    <v-card class="mt-2">
       <v-card-title class="subtitle-1">
         <v-icon left>mdi-cog</v-icon>
         Actions
@@ -363,9 +259,9 @@ import { mapGetters, mapActions } from 'vuex';
 import { ExportService } from '../../services/exportService';
 import BillBreakdownDisplay from './BillBreakdownDisplay.vue';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
-import BillComparisonComponent from './BillComparisonComponent.vue';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
-import { calculateThailandTotalCalculated } from '../../utils/thailandBilling';
+import { calculateTimeOfUseTotalCalculated } from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillingDetail',
@@ -373,7 +269,6 @@ export default {
 
   components: {
     BillBreakdownDisplay,
-    BillComparisonComponent,
   },
 
   props: {
@@ -382,18 +277,6 @@ export default {
       required: true,
     },
   },
-
-  data() {
-    return {
-      rateHeaders: [
-        { text: 'Category', value: 'costCategory' },
-        { text: 'Rate', value: 'rate', align: 'right' },
-        { text: 'Type', value: 'rateType' },
-        { text: 'Effective Period', value: 'effectivePeriod' },
-      ],
-    };
-  },
-
   computed: {
     ...mapGetters('billing', ['loading']),
 
@@ -432,13 +315,21 @@ export default {
       return (parseFloat(this.billingRecord?.consumptionData?.finalReading) || 0) > 0;
     },
 
+    consumptionMetricColumnWidth() {
+      const visibleMetricCount = 2
+        + (this.showInitialReading ? 1 : 0)
+        + (this.showFinalReading ? 1 : 0);
+
+      return 12 / visibleMetricCount;
+    },
+
     displayedCalculatedAmount() {
       if (!this.billingRecord) return 0;
       if (!this.shouldUseBillingUnitCost) {
         return parseFloat(this.billingRecord.calculatedCharges?.totalCalculated) || 0;
       }
 
-      return calculateThailandTotalCalculated(this.billingRecord);
+      return calculateTimeOfUseTotalCalculated(this.billingRecord);
     },
 
     billingMode() {
@@ -449,7 +340,26 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isTimeOfUseBillingMode(this.billingMode);
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
+    },
+
+    demandLabel() {
+      return this.shouldUseBillingUnitCost ? 'TOU Demand Total' : 'kVA Demand';
+    },
+
+    displayKvaDemand() {
+      if (!this.shouldUseBillingUnitCost) {
+        return parseFloat(this.billingRecord?.kvaDemand) || 0;
+      }
+
+      const timeOfUseDemand = this.billingRecord?.timeOfUseDemand
+        || this.billingRecord?.consumptionData?.demandBreakdown
+        || {};
+      const totalDemand = Object.values(timeOfUseDemand)
+        .reduce((sum, line) => sum + (parseFloat(line?.kw) || 0), 0);
+
+      return totalDemand || parseFloat(this.billingRecord?.kvaDemand) || 0;
     },
 
     variancePercentage() {
@@ -612,11 +522,54 @@ export default {
               border-radius: 5px;
             }
             .variance-info {
-              background-color: #e3f2fd;
-              padding: 10px;
+              background-color: #ffffff;
+              padding: 12px 16px;
               border-left: 4px solid #2196f3;
               margin-top: 10px;
+              border: 1px solid #e0e0e0;
+              border-radius: 4px;
             }
+            .variance-info.variance-success {
+              border-left-color: #4caf50;
+            }
+            .variance-info.variance-warning {
+              border-left-color: #ff9800;
+            }
+            .variance-info.variance-error {
+              border-left-color: #f44336;
+            }
+            .variance-label {
+              font-size: 11px;
+              text-transform: uppercase;
+              color: #757575;
+              font-weight: 600;
+              letter-spacing: 0.5px;
+              margin-bottom: 2px;
+            }
+            .variance-grid {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 16px;
+              margin-bottom: 12px;
+            }
+            .variance-amount {
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .variance-amount.positive { color: #f44336; }
+            .variance-amount.negative { color: #ff9800; }
+            .variance-amount.neutral  { color: #4caf50; }
+            .variance-status-chip {
+              display: inline-block;
+              padding: 2px 10px;
+              border-radius: 12px;
+              font-size: 11px;
+              font-weight: 600;
+              color: #ffffff;
+            }
+            .chip-success { background-color: #4caf50; }
+            .chip-warning { background-color: #ff9800; }
+            .chip-error   { background-color: #f44336; }
             .notes {
               background-color: #fff3cd;
               padding: 10px;
@@ -719,40 +672,65 @@ export default {
             <span class="info-value">${record.consumptionData.totalConsumption} kWh</span>
           </div>
           <div class="info-row">
-            <span class="info-label">kVA Demand:</span>
-            <span class="info-value">${record.kvaDemand} kVA</span>
+            <span class="info-label">${this.demandLabel}:</span>
+            <span class="info-value">${this.displayKvaDemand} ${this.shouldUseBillingUnitCost ? 'kW' : 'kVA'}</span>
           </div>
         </div>
 
         <div class="section">
           <div class="section-title">Calculated Charges</div>
           <div class="charges-breakdown">
-            ${chargeRows || '<div class="info-row"><span class="info-value">No charge breakdown available</span></div>'}
-            <div class="info-row" style="border-top: 2px solid #333; padding-top: 8px; margin-top: 8px;">
+            ${chargeRows || `
+              <div class="info-row">
+                <span class="info-value">No charge breakdown available</span>
+              </div>`}
+            <div class="info-row" style="
+              border-top: 2px solid #333;
+              padding-top: 8px;
+              margin-top: 8px;">
               <span class="info-label"><strong>Total Calculated:</strong></span>
-              <span class="info-value"><strong>${this.formatCurrency(totalCalculated)} ${currencySymbol}</strong></span>
+              <span class="info-value">
+                <strong>
+                  ${this.formatCurrency(totalCalculated)} ${currencySymbol}
+                </strong>
+              </span>
             </div>
           </div>
         </div>
 
         <div class="section">
           <div class="section-title">Bill Comparison</div>
-          <div class="info-row">
-            <span class="info-label">Actual Bill Amount:</span>
-            <span class="info-value">${this.formatCurrency(record.actualBillAmount)} ${currencySymbol}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">Calculated Amount:</span>
-            <span class="info-value">${this.formatCurrency(totalCalculated)} ${currencySymbol}</span>
-          </div>
-          <div class="variance-info">
-            <div class="info-row">
-              <span class="info-label">Variance:</span>
-              <span class="info-value">${this.formatCurrency(Math.abs(record.variance))} ${currencySymbol} (${this.variancePercentage}%)</span>
+          <div class="variance-info ${this.getVarianceClass(
+    record.variance, totalCalculated,
+  )}">
+            <div class="variance-grid">
+              <div>
+                <div class="variance-label">Calculated Amount</div>
+                <div class="variance-amount">
+                  ${this.formatCurrency(totalCalculated)} ${currencySymbol}
+                </div>
+              </div>
+              <div>
+                <div class="variance-label">Actual Amount</div>
+                <div class="variance-amount">
+                  ${this.formatCurrency(record.actualBillAmount)} ${currencySymbol}
+                </div>
+              </div>
+              <div>
+                <div class="variance-label">Variance</div>
+                <div class="variance-amount ${this.getVarianceAmountClass(record.variance)}">
+                  ${this.formatCurrency(Math.abs(record.variance))} ${currencySymbol}
+                </div>
+              </div>
             </div>
-            <div class="info-row">
-              <span class="info-label">Status:</span>
-              <span class="info-value">${this.getVarianceStatus(record.variance, totalCalculated)}</span>
+            <div>
+              <span class="variance-label">Status: </span>
+              <span class="variance-status-chip ${
+  this.getVarianceChipClass(record.variance, totalCalculated)
+}">
+                ${this.getVarianceStatus(record.variance, totalCalculated)}
+                (${this.variancePercentage}%)
+              </span>
             </div>
           </div>
         </div>
@@ -798,6 +776,28 @@ export default {
       return 'Requires Review';
     },
 
+    getVarianceClass(variance, calculatedAmount) {
+      if (!calculatedAmount) return '';
+      const percentage = Math.abs((variance / calculatedAmount) * 100);
+      if (percentage < 1) return 'variance-success';
+      if (percentage <= 5) return 'variance-warning';
+      return 'variance-error';
+    },
+
+    getVarianceChipClass(variance, calculatedAmount) {
+      if (!calculatedAmount) return 'chip-success';
+      const percentage = Math.abs((variance / calculatedAmount) * 100);
+      if (percentage < 1) return 'chip-success';
+      if (percentage <= 5) return 'chip-warning';
+      return 'chip-error';
+    },
+
+    getVarianceAmountClass(variance) {
+      if (variance > 0) return 'positive';
+      if (variance < 0) return 'negative';
+      return 'neutral';
+    },
+
     goBack() {
       this.$router.push('/billing-history');
     },
@@ -817,13 +817,6 @@ export default {
 
     formatDateTime(date) {
       return new Date(date).toLocaleString();
-    },
-
-    formatRate(rate) {
-      if (rate.rateType === 'PERCENTAGE') {
-        return `${rate.rate}%`;
-      }
-      return `${rate.rate.toLocaleString()} ${this.$currencySymbol}`;
     },
 
     calculateSubtotal(calculatedCharges) {
@@ -850,5 +843,24 @@ export default {
 <style scoped>
 .v-card--outlined {
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.compact-card-title {
+  min-height: 44px;
+  padding: 10px 16px 4px;
+}
+
+.compact-card-text {
+  padding: 8px 16px 12px;
+}
+
+.compact-metric {
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  display: flex;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 12px;
 }
 </style>

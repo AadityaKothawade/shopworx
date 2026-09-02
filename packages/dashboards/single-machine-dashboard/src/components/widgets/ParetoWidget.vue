@@ -29,6 +29,7 @@ import {
   getDowntimeParetoConfig,
   getScrapParetoConfig,
 } from '../../utils/pareto.util';
+import { getSelectedDashboardMachines } from '../../utils/machine.util';
 
 export default {
   name: 'ParetoWidget',
@@ -39,6 +40,8 @@ export default {
     ...mapState('singleMachineDashboard', [
       'label',
       'machineName',
+      'machines',
+      'isLineDashboard',
     ]),
     ...mapState('singleMachineDashboard/paretoMtd', [
       'downtimeparetodata',
@@ -51,6 +54,19 @@ export default {
     isDowntime() {
       return this.widgetData.widgetName === 'DOWNTIME PARETO - MTD';
     },
+    paretoMachineName() {
+      if (!this.isLineDashboard) {
+        return this.machineName;
+      }
+
+      const { statusMachine, rejectionMachine } = getSelectedDashboardMachines(
+        this.machines,
+        this,
+      );
+      const selectedMachine = this.isDowntime ? statusMachine : rejectionMachine;
+
+      return selectedMachine?.machinename || this.machineName;
+    },
     sourceData() {
       const rawData = this.isDowntime
         ? this.downtimeparetodata
@@ -58,11 +74,16 @@ export default {
       const paretoConfig = this.isDowntime
         ? getDowntimeParetoConfig()
         : getScrapParetoConfig();
-
-      return buildParetoData(rawData, {
+      const filteredData = buildParetoData(rawData, {
         ...paretoConfig,
-        machineName: this.machineName,
+        machineName: this.paretoMachineName,
       });
+
+      if (this.isLineDashboard && rawData?.length && !filteredData.length) {
+        return buildParetoData(rawData, paretoConfig);
+      }
+
+      return filteredData;
     },
     categoriesVal() {
       return (this.sourceData || []).map((item) => (

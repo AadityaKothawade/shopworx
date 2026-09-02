@@ -62,6 +62,7 @@ class AppConfig {
       mode: 'auto',
       timeOfUse: false,
       splitDemandByTouPeriod: false,
+      useTouUnitCost: true,
     };
   }
 
@@ -296,7 +297,6 @@ class AppConfig {
   }
 
   getSiteName() {
-    console.log('getSiteName called, parent site name:', this.getParentSiteName(), 'site name:', this.site.name);
     return this.getParentSiteName() || this.site.name;
   }
 
@@ -336,6 +336,7 @@ class AppConfig {
     return {
       timeOfUse: this.billing.timeOfUse === true,
       splitDemandByTouPeriod: this.billing.splitDemandByTouPeriod === true,
+      useTouUnitCost: this.billing.useTouUnitCost !== false,
     };
   }
 
@@ -351,6 +352,7 @@ class AppConfig {
       ...this.billing,
       timeOfUse: config.timeOfUse === true,
       splitDemandByTouPeriod: config.splitDemandByTouPeriod === true,
+      useTouUnitCost: config.useTouUnitCost !== false,
     };
   }
 

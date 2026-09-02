@@ -352,7 +352,11 @@ export default {
     },
 
     showActions() {
-      return this.showRetry || this.showHome || this.showSupport || this.showCreate || this.showRefresh;
+      return this.showRetry
+        || this.showHome
+        || this.showSupport
+        || this.showCreate
+        || this.showRefresh;
     },
   },
 

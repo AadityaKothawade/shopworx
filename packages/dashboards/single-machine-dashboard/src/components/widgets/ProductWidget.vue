@@ -14,10 +14,92 @@
       </div>
 
       <template v-else>
+        <div v-if="showGroupedProductionStatus" class="pw-grouped">
+          <div class="pw-group">
+            <div class="pw-group-title">
+              <span>{{ widgetLabels.byPlan }}</span>
+              <span>{{ widgetLabels.actualPlan }}</span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.totalGoodPieces }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('actualvsplan', '0/0') }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.totalCapProduced }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('actualquantity', 0) }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">
+                {{ widgetLabels.totalGoodCapAtEndOfLine }}
+              </span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('planWiseActual', 0) }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.scrapKgs }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ getProductValue('scrap', 0) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="pw-group">
+            <div class="pw-group-title">
+              <span>{{ widgetLabels.byShift }}</span>
+              <span>{{ widgetLabels.actualPlan }}</span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.totalGoodPieces }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('actualvstarget', '0/0') }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.totalCapProduced }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('actualquantity', 0) }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">
+                {{ widgetLabels.totalGoodCapAtEndOfLine }}
+              </span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('actualquantity', 0) }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.scrapKgs }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ getProductValue('scrap', 0) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="pw-group-footer">
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.eta }}</span>
+              <span class="mw-metric-value title font-weight-medium">
+                {{ formatProductValue('etaRead', '-') }}
+              </span>
+            </div>
+            <div class="pw-group-row">
+              <span class="mw-metric-label caption">{{ widgetLabels.nextPlan }}</span>
+              <span class="mw-metric-value title font-weight-medium">{{ nextPlanText }}</span>
+            </div>
+          </div>
+        </div>
+
+        <template v-else>
         <!-- Product name -->
         <div v-if="product" class="pw-product-block">
           <div class="mw-metric-label caption">{{ productLabel }}</div>
-          <div class="pw-product-name body-2 font-weight-medium">{{ product }}</div>
+          <div class="pw-product-name title font-weight-medium">{{ product }}</div>
         </div>
 
         <!-- Metrics area -->
@@ -45,7 +127,7 @@
             >
               <div class="mw-metric-label caption">{{ secondary.label || '' }}</div>
               <div class="pw-metric-value-sm title font-weight-medium">
-                {{ getProductValue(secondary.name, secondary.default) }}
+                {{ formatProductValue(secondary.name, secondary.default) }}
               </div>
             </div>
           </div>
@@ -59,6 +141,7 @@
             />
           </div>
         </div>
+        </template>
       </template>
     </v-card-text>
   </v-card>
@@ -79,17 +162,81 @@ export default {
     ...mapState('singleMachineDashboard', [
       'label',
       'inProgressData',
+      'isLineDashboard',
+      'machineData',
+      'machineName',
+      'machines',
       'nextplandata',
     ]),
     ...mapState('singleMachineDashboard/productionStatus', ['productionstatus']),
     isProductionStatusWidget() {
       return this.widgetData.widgetName === 'PRODUCTION STATUS - Shift';
     },
+    showGroupedProductionStatus() {
+      return this.isProductionStatusWidget && this.widgetData.labels;
+    },
+    widgetLabels() {
+      return this.widgetData.labels || {};
+    },
+    selectedLineMachines() {
+      if (!this.isLineDashboard) {
+        return this.machines || [];
+      }
+
+      return (this.machines || []).filter((machine) => machine.linename === this.machineName);
+    },
+    selectedLineMachineMaster() {
+      if (!this.isLineDashboard) {
+        return this.machineData || [];
+      }
+      return (this.machineData || []).filter((machine) => machine.linename === this.machineName);
+    },
+    productionMachine() {
+      return this.selectedLineMachines.find((machine) => machine.isproduction === true) || null;
+    },
+    capProducedMachine() {
+      const sequenceMachine = this.selectedLineMachineMaster.find((machine) => (
+        Number(machine.sequence) === 1
+      ));
+
+      return this.selectedLineMachines.find((machine) => (
+        machine.machinename === sequenceMachine?.machinename
+      )) || sequenceMachine || null;
+    },
+    rejectionMachine() {
+      return this.selectedLineMachines.find((machine) => machine.isrejection === true) || null;
+    },
+    productionPlanActual() {
+      return this.formatNumber(this.getMachineValue(this.productionMachine, 'planWiseActual'));
+    },
+    productionShiftActual() {
+      return this.formatNumber(this.getMachineValue(this.productionMachine, 'actualquantity'));
+    },
+    capProducedPlanActual() {
+      return this.formatNumber(this.getMachineValue(this.capProducedMachine, 'planWiseActual'));
+    },
+    capProducedShiftActual() {
+      return this.formatNumber(this.getMachineValue(this.capProducedMachine, 'actualquantity'));
+    },
+    scrapValue() {
+      return this.formatNumber(this.getMachineValue(this.rejectionMachine, 'scrap'));
+    },
+    nextPlanText() {
+      if (!this.nextplandata || isTerminalPlanStatus(this.nextplandata.status)) {
+        return 'N/A - 0';
+      }
+
+      return `${this.nextplandata.partname || 'N/A'} - ${
+        numeral(this.nextplandata.plannedquantity || 0).format('0,0')
+      }`;
+    },
     productData() {
       if (this.isProductionStatusWidget) {
-        if (!this.inProgressData) return null;
+        if (!this.inProgressData && !(this.showGroupedProductionStatus && this.productionstatus)) {
+          return null;
+        }
         const data = {
-          ...this.inProgressData,
+          ...(this.inProgressData || {}),
           ...(this.productionstatus || {}),
         };
         return {
@@ -97,7 +244,7 @@ export default {
           actualvsplan: `${numeral(data.planWiseActual || 0).format('0,0')}/${
             numeral(data.plannedquantity || 0).format('0,0')}`,
           actualvstarget: `${numeral(data.actualquantity || 0).format('0,0')}/${
-            numeral(data.stdproduction || 0).format('0,0')}`,
+            numeral(data.stdproduction ?? data.timeTarget ?? 0).format('0,0')}`,
           eff: this.getShiftEfficiency(data),
         };
       }
@@ -192,12 +339,27 @@ export default {
         return this.formatDateTime(value);
       }
 
+      if (name === 'resinweight') {
+        return typeof value === 'string' ? value : `${numeral(value).format('0,0.000')} MT`;
+      }
+
       return this.formatNumber(value);
     },
     getProductValue(name, defaultValue) {
       return this.productData && this.productData[name] !== undefined
         ? this.productData[name]
         : defaultValue;
+    },
+    getMachineValue(machine, field) {
+      const production = Array.isArray(machine?.production)
+        ? machine.production[0]
+        : null;
+      const source = {
+        ...(production || {}),
+        ...(machine || {}),
+      };
+
+      return source[field] !== undefined ? source[field] : 0;
     },
   },
 };
@@ -258,12 +420,13 @@ export default {
   min-height: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 3%;
   overflow: hidden;
 }
 
 .pw-metrics {
-  flex: 0 0 42%;
+  flex: 0 0 43%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -272,23 +435,80 @@ export default {
 }
 
 .pw-metrics--sm {
-  flex: 0 0 22%;
+  flex: 0 0 25%;
   gap: 8px;
+}
+
+.pw-metrics--sm .mw-metric-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
 }
 
 .pw-metric-item {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  overflow: hidden;
+  min-width: 0;
 }
 
 .pw-metric-value-sm {
   color: var(--sw-text);
   line-height: 1.2;
   white-space: nowrap;
+  overflow: visible;
+}
+
+.pw-grouped {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  gap: 20px;
+  color: var(--sw-text);
+}
+
+.pw-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pw-group-title,
+.pw-group-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.75fr);
+  gap: 15px;
+  align-items: baseline;
+}
+
+.pw-group-title {
+  font-weight: 700;
+}
+
+.pw-group-row {
+  min-height: 30px;
+}
+
+.pw-group-row span:first-child {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.pw-group-row span:last-child,
+.pw-group-title span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pw-group-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .pw-empty-state {

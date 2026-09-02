@@ -1,262 +1,223 @@
 <template>
-  <v-card v-if="billData">
-    <v-card-title>
-      <v-icon left>mdi-receipt</v-icon>
-      Bill Breakdown
-    </v-card-title>
+  <div v-if="billData" class="breakdown-wrap">
 
-    <v-card-text>
-      <!-- Billing Period Information -->
-      <v-row>
-        <v-col cols="12">
-          <v-card outlined class="mb-4">
-            <v-card-title class="subtitle-1 primary--text">
-              <v-icon left>mdi-calendar-range</v-icon>
-              Billing Period Information
-            </v-card-title>
+    <!-- ── Period & Consumption ────────────────────────────────────────── -->
+    <div class="bd-section-label">Period &amp; Consumption</div>
+    <div class="bd-meta-grid">
+      <div class="bd-meta-item">
+        <span class="bd-meta-key">Period</span>
+        <span class="bd-meta-val">{{ formattedBillingPeriod }}</span>
+      </div>
+      <div v-if="showInitialReading" class="bd-meta-item">
+        <span class="bd-meta-key">Initial Reading</span>
+        <span class="bd-meta-val">{{ formattedInitialReading }} kWh</span>
+      </div>
+      <div v-if="showFinalReading" class="bd-meta-item">
+        <span class="bd-meta-key">Final Reading</span>
+        <span class="bd-meta-val">{{ formattedFinalReading }} kWh</span>
+      </div>
+      <div class="bd-meta-item">
+        <span class="bd-meta-key">Total Consumption</span>
+        <span class="bd-meta-val success--text font-weight-medium">
+          {{ formattedTotalConsumption }} kWh
+        </span>
+      </div>
+      <div v-if="formattedKvaDemand && formattedKvaDemand !== '0'" class="bd-meta-item">
+        <span class="bd-meta-key">{{ demandLabel }}</span>
+        <span class="bd-meta-val info--text font-weight-medium">
+          {{ formattedKvaDemand }} {{ demandUnit }}
+        </span>
+      </div>
+    </div>
 
-            <v-card-text>
-              <v-row>
-                <v-col cols="12" md="4">
-                  <div class="text-subtitle-2">Billing Period</div>
-                  <div class="text-body-1">{{ formattedBillingPeriod }}</div>
-                </v-col>
+    <v-divider class="my-3" />
 
-                <v-col v-if="showInitialReading" cols="12" md="4">
-                  <div class="text-subtitle-2">Initial Reading</div>
-                  <div class="text-body-1">{{ formattedInitialReading }} kWh</div>
-                </v-col>
+    <!-- ── Charge Lines ────────────────────────────────────────────────── -->
+    <div v-if="billData.calculatedCharges">
 
-                <v-col v-if="showFinalReading" cols="12" md="4">
-                  <div class="text-subtitle-2">Final Reading</div>
-                  <div class="text-body-1">{{ formattedFinalReading }} kWh</div>
-                </v-col>
-              </v-row>
+      <!-- Base charges -->
+      <div class="bd-section-label">Base Charges</div>
+      <template v-for="(value, category) in billData.calculatedCharges">
+        <div
+          v-if="category
+            && category !== 'totalCalculated'
+            && typeof value === 'number'
+            && typeof category === 'string'
+            && !isHiddenCharge(category)
+            && !isRegulatoryCharge(category)"
+          :key="category"
+          class="bd-charge-row"
+        >
+          <div class="bd-charge-name">
+            <span class="font-weight-medium">{{ formatCostCategory(category) }}</span>
+            <span class="bd-charge-desc">{{ getChargeDescription(category) }}</span>
+          </div>
+          <div class="bd-charge-amount">
+            {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
+            <!-- {{ $currencySymbol }} -->
+          </div>
+        </div>
+      </template>
 
-              <v-row>
-                <v-col cols="12" md="6">
-                  <div class="text-subtitle-2">Total Consumption</div>
-                  <div class="text-h6 success--text">{{ formattedTotalConsumption }} kWh</div>
-                </v-col>
+      <!-- Subtotal -->
+      <div class="bd-subtotal-row">
+        <span>Subtotal</span>
+        <span class="primary--text font-weight-bold">
+          {{ formattedSubtotal }} {{ $currencySymbol }}
+        </span>
+      </div>
 
-                <v-col cols="12" md="6">
-                  <div class="text-subtitle-2">kVA Demand</div>
-                  <div class="text-h6 info--text">{{ formattedKvaDemand }} kVA</div>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+      <!-- Regulatory charges -->
+      <template v-if="hasRegulatoryCharges">
+        <div class="bd-section-label mt-3">Regulatory Charges</div>
+        <template v-for="(value, category) in billData.calculatedCharges">
+          <div
+            v-if="category
+              && category !== 'totalCalculated'
+              && typeof value === 'number'
+              && typeof category === 'string'
+              && !isHiddenCharge(category)
+              && isRegulatoryCharge(category)"
+            :key="`reg-${category}`"
+            class="bd-charge-row"
+          >
+            <div class="bd-charge-name">
+              <span class="font-weight-medium">{{ formatCostCategory(category) }}</span>
+              <span class="bd-charge-desc">{{ getChargeDescription(category) }}</span>
+            </div>
+            <div class="bd-charge-amount">
+              {{ $formatCurrency(getDisplayChargeAmount(category, value)) }}
+              <!-- {{ $currencySymbol }} -->
+            </div>
+          </div>
+        </template>
+      </template>
 
-      <!-- Charge Breakdown -->
-      <v-row>
-        <v-col cols="12">
-          <v-card outlined class="mb-4">
-            <v-card-title class="subtitle-1 secondary--text">
-              <v-icon left>mdi-calculator</v-icon>
-              Charge Breakdown
-            </v-card-title>
+      <!-- Unit cost (TOU only) -->
+      <div
+        v-if="shouldUseBillingUnitCost && billingUnitCostValue > 0"
+        class="bd-charge-row bd-unit-cost-row"
+      >
+        <div class="bd-charge-name">
+          <span class="font-weight-medium">Unit Cost for Billing</span>
+          <span class="bd-charge-desc">Used for final bill calculation</span>
+        </div>
+        <div class="bd-charge-amount info--text font-weight-medium">
+          {{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh
+        </div>
+      </div>
 
-            <v-card-text>
-              <!-- Dynamic Charge Breakdown -->
-              <div v-if="billData.calculatedCharges">
-                <!-- Base Charges Section -->
-                <div class="text-subtitle-1 mb-3">Base Charges</div>
-                <template v-for="(value, category) in billData.calculatedCharges">
-                  <v-row
-                    v-if="category
-                      && category !== 'totalCalculated'
-                      && typeof value === 'number'
-                      && typeof category === 'string'
-                      && !isHiddenCharge(category)
-                      && !isRegulatoryCharge(category)"
-                    :key="category"
-                    class="mb-2"
+      <!-- Total calculated -->
+      <div class="bd-total-row">
+        <div>
+          <div class="font-weight-bold">Total Calculated</div>
+          <div v-if="shouldUseBillingUnitCost" class="bd-charge-desc">
+            {{ totalCalculationNote }}
+          </div>
+        </div>
+        <div class="success--text font-weight-bold bd-total-amount">
+          {{ formattedTotalCalculated }} {{ $currencySymbol }}
+        </div>
+      </div>
+
+      <!-- Variance comparison -->
+      <div
+        v-if="billData.actualBillAmount > 0"
+        class="bd-variance-row"
+        :class="`bd-variance-row--${varianceColor}`"
+      >
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Calculated</div>
+          <div class="bd-variance-value">
+            {{ formattedTotalCalculated }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+        </div>
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Actual</div>
+          <div class="bd-variance-value">
+            {{ formattedActualAmount }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+        </div>
+        <div class="bd-variance-cell">
+          <div class="bd-variance-label">Variance</div>
+          <div class="bd-variance-value" :class="varianceTextColor">
+            <v-icon x-small :color="varianceIconColor">{{ varianceIcon }}</v-icon>
+            {{ formattedVariance }}
+            <span class="bd-variance-currency">{{ $currencySymbol }}</span>
+          </div>
+          <v-chip
+            x-small
+            :color="varianceColor"
+            text-color="white"
+            class="mt-1"
+          >
+            {{ variancePercentage }}% {{ varianceDirection }}
+          </v-chip>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Rates Applied ───────────────────────────────────────────────── -->
+    <template v-if="ratesUsed && ratesUsed.length > 0">
+      <v-divider class="my-3" />
+      <div class="bd-section-label">Rates Applied</div>
+      <v-simple-table dense class="bd-rates-table">
+        <template #default>
+          <thead>
+            <tr>
+              <th class="text-left">Category</th>
+              <th class="text-left">Rate</th>
+              <th class="text-left">Type</th>
+              <th class="text-left">Effective Period</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(rate, index) in ratesUsed"
+              :key="`rate-${rate.id}-${index}`"
+            >
+              <td>
+                <v-chip
+                  :color="getCategoryColor(getRateCategoryCode(rate))"
+                  text-color="white"
+                  small
+                >
+                  <v-icon
+                    left
+                    small
                   >
-                    <v-col cols="8">
-                      <div class="text-body-2">
-                        <strong>{{ formatCostCategory(category) }}</strong>
-                        <br>
-                        <span class="text-caption grey--text">
-                          {{ getChargeDescription(category) }}
-                        </span>
-                      </div>
-                    </v-col>
-                    <v-col cols="4" class="text-right">
-                      <div class="text-h6">{{ $formatCurrency(value) }}</div>
-                    </v-col>
-                  </v-row>
-                </template>
+                    {{ getCategoryIcon(getRateCategoryCode(rate)) }}
+                  </v-icon>
+                  {{ formatCostCategory(getRateCategoryCode(rate)) }}
+                </v-chip>
+              </td>
+              <td>{{ formatRate(rate) }}</td>
+              <td>{{ rate.rateType }}</td>
+              <td>{{ formatEffectivePeriod(rate) }}</td>
+            </tr>
+          </tbody>
+        </template>
+      </v-simple-table>
+    </template>
 
-                <v-divider class="mb-3" />
-
-                <!-- Subtotal -->
-                <v-row class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-subtitle-1"><strong>Subtotal (Base Charges)</strong></div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <!-- eslint-disable-next-line max-len -->
-                    <div class="text-h6 primary--text"><strong>{{ formattedSubtotal }} {{ $currencySymbol }}</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-
-                <!-- Regulatory Charges Section -->
-                <template v-if="hasRegulatoryCharges">
-                  <div class="text-subtitle-1 mb-3">Regulatory Charges</div>
-                  <template v-for="(value, category) in billData.calculatedCharges">
-                    <v-row
-                      v-if="category
-                        && category !== 'totalCalculated'
-                        && typeof value === 'number'
-                        && typeof category === 'string'
-                        && !isHiddenCharge(category)
-                        && isRegulatoryCharge(category)"
-                      :key="`reg-${category}`"
-                      class="mb-2"
-                    >
-                      <v-col cols="8">
-                        <div class="text-body-2">
-                          <strong>{{ formatCostCategory(category) }}</strong>
-                          <br>
-                          <span class="text-caption grey--text">
-                            {{ getChargeDescription(category) }}
-                          </span>
-                        </div>
-                      </v-col>
-                      <v-col cols="4" class="text-right">
-                        <div class="text-h6">{{ $formatCurrency(value) }}</div>
-                      </v-col>
-                    </v-row>
-                  </template>
-
-                  <v-divider class="mb-3" />
-                </template>
-
-                <!-- eslint-disable-next-line max-len -->
-                <v-row v-if="shouldUseBillingUnitCost && billingUnitCostValue > 0" class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-subtitle-1"><strong>Unit Cost for Billing</strong></div>
-                    <div v-if="shouldUseBillingUnitCost" class="text-caption grey--text">
-                      Unit cost used for final bill calculation
-                    </div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <div class="text-h6 info--text">
-                      <strong>{{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-
-                <!-- Total Calculated -->
-                <v-row class="mb-3">
-                  <v-col cols="8">
-                    <div class="text-h6"><strong>Total Calculated Amount</strong></div>
-                    <div v-if="shouldUseBillingUnitCost" class="text-caption grey--text">
-                      {{ formattedBillingConsumption }} kWh x
-                      {{ formattedUnitCostForBilling }} {{ $currencySymbol }}/kWh
-                    </div>
-                  </v-col>
-                  <v-col cols="4" class="text-right">
-                    <div class="text-h5 success--text">
-                      <strong>{{ formattedTotalCalculated }} {{ $currencySymbol }}</strong>
-                    </div>
-                  </v-col>
-                </v-row>
-              </div>
-
-              <!-- Actual vs Calculated Comparison -->
-              <v-row v-if="billData.actualBillAmount > 0">
-                <v-col cols="12">
-                  <v-card outlined :color="varianceColor" class="mt-3">
-                    <v-card-title class="subtitle-2">
-                      <v-icon left>mdi-compare</v-icon>
-                      Actual vs Calculated Comparison
-                    </v-card-title>
-
-                    <v-card-text>
-                      <v-row>
-                        <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Calculated Amount</div>
-                          <div class="text-h6">
-                            {{ formattedTotalCalculated }} {{ $currencySymbol }}
-                          </div>
-                        </v-col>
-
-                        <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Actual Amount</div>
-                          <div class="text-h6">
-                            {{ formattedActualAmount }} {{ $currencySymbol }}
-                          </div>
-                        </v-col>
-
-                        <v-col cols="12" md="4">
-                          <div class="text-subtitle-2">Variance</div>
-                          <div class="text-h6" :class="varianceTextColor">
-                            <v-icon left :color="varianceIconColor">{{ varianceIcon }}</v-icon>
-                            {{ formattedVariance }} {{ $currencySymbol }}
-                          </div>
-                          <div class="text-caption">
-                            {{ variancePercentage }}% {{ varianceDirection }}
-                          </div>
-                        </v-col>
-                      </v-row>
-                    </v-card-text>
-                  </v-card>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Rates Used -->
-      <v-row v-if="ratesUsed && ratesUsed.length > 0">
-        <v-col cols="12">
-          <v-card outlined>
-            <v-card-title class="subtitle-1">
-              <v-icon left>mdi-table</v-icon>
-              Rates Applied
-            </v-card-title>
-
-            <v-card-text>
-              <v-simple-table dense>
-                <template #default>
-                  <thead>
-                    <tr>
-                      <th>Cost Category</th>
-                      <th>Rate</th>
-                      <th>Type</th>
-                      <th>Effective Period</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(rate, index) in ratesUsed" :key="`rate-${rate.id}-${index}`">
-                      <td>{{ formatCostCategory(rate.costCategory) }}</td>
-                      <td>{{ formatRate(rate) }}</td>
-                      <td>{{ rate.rateType }}</td>
-                      <td>{{ formatEffectivePeriod(rate) }}</td>
-                    </tr>
-                  </tbody>
-                </template>
-              </v-simple-table>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-card-text>
-  </v-card>
+  </div>
 </template>
 
 <script>
+import { mapActions, mapGetters } from 'vuex';
 import costCategoryMixin from '../../mixins/costCategoryMixin';
 import { resolveBillingMode, isTimeOfUseBillingMode } from '../../utils/billingMode';
 import {
-  calculateThailandBillingRate,
-  calculateThailandTotalCalculated,
-} from '../../utils/thailandBilling';
+  getDefaultPercentageDependencies,
+  normalizePercentageAppliesTo,
+} from '../../utils/chargeMaster';
+import {
+  calculateTimeOfUseBillingRate,
+  calculateTimeOfUseTotalCalculated,
+} from '../../utils/timeOfUseBilling';
+import appConfig from '../../config/appConfig';
 
 export default {
   name: 'BillBreakdownDisplay',
@@ -267,9 +228,15 @@ export default {
       type: Object,
       required: true,
     },
+    useCurrentRates: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   computed: {
+    ...mapGetters('rateMaster', ['allRates']),
+
     // Billing Period Information
     formattedBillingPeriod() {
       if (!this.billData.billingPeriod) return 'N/A';
@@ -299,10 +266,36 @@ export default {
     },
 
     formattedKvaDemand() {
-      return this.billData.kvaDemand?.toLocaleString() || '0';
+      return this.displayKvaDemand.toLocaleString() || '0';
+    },
+
+    demandLabel() {
+      return this.shouldUseBillingUnitCost ? 'TOU Demand Total' : 'kVA Demand';
+    },
+
+    demandUnit() {
+      return this.shouldUseBillingUnitCost ? 'kW' : 'kVA';
+    },
+
+    displayKvaDemand() {
+      if (!this.shouldUseBillingUnitCost) {
+        return parseFloat(this.billData.kvaDemand) || 0;
+      }
+
+      const demandBreakdown = this.billData.timeOfUseDemand
+        || this.billData.consumptionData?.demandBreakdown
+        || {};
+      const totalDemand = Object.values(demandBreakdown)
+        .reduce((sum, line) => sum + (parseFloat(line?.kw) || 0), 0);
+
+      return totalDemand || parseFloat(this.billData.kvaDemand) || 0;
     },
 
     billingConsumptionValue() {
+      if (this.shouldUseBillingUnitCost) {
+        return parseFloat(this.billData.consumptionData?.totalConsumption) || 0;
+      }
+
       const actualKwhFromBill = parseFloat(this.billData.actualKwhFromBill);
       if (!Number.isNaN(actualKwhFromBill) && actualKwhFromBill > 0) {
         return actualKwhFromBill;
@@ -318,6 +311,11 @@ export default {
       });
     },
 
+    totalCalculationNote() {
+      const source = this.useCurrentRates ? 'Effective charge total' : 'Saved charge total';
+      return `${source} for ${this.formattedBillingConsumption} kWh`;
+    },
+
     displayedBillingConsumptionValue() {
       return Number(this.billingConsumptionValue.toFixed(2));
     },
@@ -330,20 +328,73 @@ export default {
     },
 
     shouldUseBillingUnitCost() {
-      return isTimeOfUseBillingMode(this.billingMode);
+      return appConfig.getBillingCapabilities().useTouUnitCost === true
+        && isTimeOfUseBillingMode(this.billingMode);
     },
 
     billingUnitCostValue() {
       if (!this.shouldUseBillingUnitCost) return 0;
-      return calculateThailandBillingRate(this.billData);
+
+      if (!this.useCurrentRates) {
+        const savedUnitCost = parseFloat(this.billData.unitCostForBilling);
+        if (!Number.isNaN(savedUnitCost) && savedUnitCost > 0) {
+          return savedUnitCost;
+        }
+
+        const savedBillingRate = this.getRateByCategory('BILLING_UNIT_COST');
+        const savedRateValue = parseFloat(savedBillingRate?.rate);
+        if (!Number.isNaN(savedRateValue) && savedRateValue > 0) {
+          return savedRateValue;
+        }
+      }
+
+      const subtotal = this.getSubtotalAmount();
+      const units = this.billingConsumptionValue;
+
+      return calculateTimeOfUseBillingRate({
+        ...this.billData,
+        subtotal,
+        calculatedCharges: {
+          ...(this.billData.calculatedCharges || {}),
+          GROSS_CALCULATED: subtotal,
+          TOTAL_UNITS: units,
+        },
+        consumptionData: {
+          ...(this.billData.consumptionData || {}),
+          totalConsumption: units,
+        },
+      });
     },
 
     calculatedTotalAmount() {
       if (this.shouldUseBillingUnitCost) {
-        return calculateThailandTotalCalculated(this.billData);
+        if (!this.useCurrentRates) {
+          return parseFloat(this.billData.calculatedCharges?.totalCalculated) || 0;
+        }
+
+        return calculateTimeOfUseTotalCalculated({
+          ...this.billData,
+          subtotal: this.getSubtotalAmount(),
+          calculatedCharges: {
+            ...(this.billData.calculatedCharges || {}),
+            GROSS_CALCULATED: this.getSubtotalAmount(),
+            TOTAL_UNITS: this.billingConsumptionValue,
+          },
+          consumptionData: {
+            ...(this.billData.consumptionData || {}),
+            totalConsumption: this.billingConsumptionValue,
+          },
+        });
       }
 
-      return parseFloat(this.billData.calculatedCharges?.totalCalculated) || 0;
+      if (!this.useCurrentRates) {
+        return parseFloat(this.billData.calculatedCharges?.totalCalculated) || 0;
+      }
+
+      const currentTotal = this.getCurrentDisplayedTotalAmount();
+      return currentTotal > 0
+        ? currentTotal
+        : parseFloat(this.billData.calculatedCharges?.totalCalculated) || 0;
     },
 
     formattedTotalCalculated() {
@@ -361,23 +412,7 @@ export default {
     },
 
     formattedSubtotal() {
-      // Calculate subtotal from all base charges (non-regulatory charges)
-      const subtotal = Object.entries(this.billData.calculatedCharges || {}).reduce(
-        (sum, [category, value]) => {
-          if (category
-            && category !== 'totalCalculated'
-            && typeof category === 'string'
-            && typeof value === 'number'
-            && !this.isHiddenCharge(category)
-            && !this.isRegulatoryCharge(category)) {
-            return sum + value;
-          }
-          return sum;
-        },
-        0,
-      );
-
-      return this.$formatCurrency(subtotal, { showSymbol: false });
+      return this.$formatCurrency(this.getSubtotalAmount(), { showSymbol: false });
     },
 
     hasRegulatoryCharges() {
@@ -440,46 +475,73 @@ export default {
     },
 
     ratesUsed() {
-      return this.billData.ratesUsed || [];
+      if (!this.useCurrentRates) {
+        return this.billData.ratesUsed || [];
+      }
+
+      const categories = Object.keys(this.billData.calculatedCharges || {})
+        .filter((category) => category && category !== 'totalCalculated' && !this.isHiddenCharge(category));
+      return categories
+        .map((category) => this.getRateByCategory(category))
+        .filter(Boolean)
+        .filter((rate, index, rates) => {
+          const rateId = rate.id || rate._id || this.getRateCategoryCode(rate);
+          return rates.findIndex((item) => (
+            (item.id || item._id || this.getRateCategoryCode(item)) === rateId
+          )) === index;
+        });
+    },
+
+    timeOfUseUnits() {
+      return this.billData.timeOfUseUnits
+        || this.billData.consumptionData?.touBreakdown
+        || {};
+    },
+
+    timeOfUseDemand() {
+      return this.billData.timeOfUseDemand
+        || this.billData.consumptionData?.demandBreakdown
+        || {};
     },
   },
 
+  created() {
+    if (this.useCurrentRates && (!this.allRates || this.allRates.length === 0)) {
+      this.fetchRates().catch((error) => {
+        console.error('Error loading current billing rates:', error);
+      });
+    }
+  },
+
   methods: {
+    ...mapActions('rateMaster', ['fetchRates']),
+
     // Helper methods for dynamic charge display
     getChargeAmount(categoryCode) {
       return this.billData.calculatedCharges?.[categoryCode] || 0;
     },
 
-    getThailandDemandRateValue(line = {}, rate = null) {
-      const lineRate = parseFloat(line?.rate);
-      if (!Number.isNaN(lineRate) && lineRate > 0) {
-        return lineRate;
-      }
-
-      const fallbackRate = parseFloat(rate?.rate);
-      return Number.isNaN(fallbackRate) ? 0 : fallbackRate;
+    getTimeOfUseDemandRateValue(rate = null) {
+      const currentRate = parseFloat(rate?.rate);
+      return Number.isNaN(currentRate) ? 0 : currentRate;
     },
 
-    getThailandUnitRateValue({
-      line = {},
+    getTimeOfUseUnitRateValue({
       rate = null,
       units = 0,
       calculatedCharge = 0,
     } = {}) {
-      if (calculatedCharge > 0 && units > 0) {
-        return calculatedCharge / units;
+      const currentRate = parseFloat(rate?.rate);
+      if (!Number.isNaN(currentRate) && currentRate > 0) {
+        return currentRate;
       }
 
-      const fallbackRate = parseFloat(rate?.rate);
-      if (!Number.isNaN(fallbackRate)) {
-        return fallbackRate;
-      }
-
-      const lineRate = parseFloat(line?.rate);
-      return Number.isNaN(lineRate) ? 0 : lineRate;
+      const unitValue = parseFloat(units) || 0;
+      const chargeValue = parseFloat(calculatedCharge) || 0;
+      return unitValue > 0 && chargeValue > 0 ? chargeValue / unitValue : 0;
     },
 
-    getThailandDemandKwValue({
+    getTimeOfUseDemandKwValue({
       line = {},
       category = '',
       lineKey = '',
@@ -517,10 +579,9 @@ export default {
       return 0;
     },
 
-    getThailandDemandLine(lineKey) {
+    getTimeOfUseDemandLine(lineKey) {
       const candidates = [
-        this.billData.consumptionData?.demandBreakdown?.[lineKey],
-        this.billData.thailandDemand?.[lineKey],
+        this.timeOfUseDemand?.[lineKey],
       ];
 
       const validCandidate = candidates.find((candidate) => {
@@ -539,7 +600,7 @@ export default {
       return candidates.find((candidate) => candidate && typeof candidate === 'object') || {};
     },
 
-    resolveThailandLineKey(categoryUpper, type) {
+    resolveTimeOfUseLineKey(categoryUpper, type) {
       if (!categoryUpper || !type) return null;
 
       const normalizedCategory = String(categoryUpper).toUpperCase();
@@ -549,20 +610,14 @@ export default {
         return null;
       }
 
-      if (normalizedCategory.includes('ON_PEAK') || normalizedCategory.includes('ONPEAK')) {
-        return 'onPeak';
-      }
+      const lines = normalizedType === 'UNIT' ? this.timeOfUseUnits : this.timeOfUseDemand;
+      const matchingLine = Object.entries(lines || {}).find(([, line]) => {
+        const lineCategory = String(line?.categoryCode || line?.category_code || '').toUpperCase();
+        return lineCategory === normalizedCategory;
+      });
 
-      if (normalizedCategory.includes('OFF_PEAK') || normalizedCategory.includes('OFFPEAK')) {
-        return 'offPeak';
-      }
-
-      if (normalizedCategory.includes('SUNDAY') || normalizedCategory.includes('SATURDAY_SUNDAY')) {
-        return 'sunday';
-      }
-
-      if (normalizedType === 'UNIT' && normalizedCategory.includes('MISC')) {
-        return 'misc';
+      if (matchingLine) {
+        return matchingLine[0];
       }
 
       return null;
@@ -570,13 +625,20 @@ export default {
 
     isHiddenCharge(category) {
       const hiddenCategories = [
-        'THAILAND_TOTAL_UNITS',
-        'THAILAND_BILLING_UNIT_COST',
-        'THAILAND_TOTAL_UNIT_CHARGES',
-        'THAILAND_TOTAL_DEMAND_CHARGES',
-        'THAILAND_GROSS_CALCULATED',
+        'TOTAL_UNITS',
+        'BILLING_UNIT_COST',
+        'TOTAL_UNIT_CHARGES',
+        'TOTAL_DEMAND_CHARGES',
+        'GROSS_CALCULATED',
       ];
-      return hiddenCategories.includes(category);
+      const normalizedCategory = String(category || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+      return hiddenCategories.some((hiddenCategory) => (
+        normalizedCategory === hiddenCategory || normalizedCategory.endsWith(`_${hiddenCategory}`)
+      ));
     },
 
     isRegulatoryCharge(category) {
@@ -620,18 +682,17 @@ export default {
         });
         const billingDays = this.calculateBillingDays();
 
-        const thailandUnitLineKey = this.resolveThailandLineKey(categoryUpper, 'UNIT');
-        const thailandDemandLineKey = this.resolveThailandLineKey(categoryUpper, 'DEMAND');
+        const timeOfUseUnitLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'UNIT');
+        const timeOfUseDemandLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'DEMAND');
 
-        if (thailandUnitLineKey) {
-          const lineKey = thailandUnitLineKey;
-          // eslint-disable-next-line max-len
-          const line = this.billData.consumptionData?.touBreakdown?.[lineKey] || this.billData.thailandUnits?.[lineKey] || {};
+        if (timeOfUseUnitLineKey) {
+          const lineKey = timeOfUseUnitLineKey;
+          const line = this.timeOfUseUnits?.[lineKey] || {};
           const calculatedCharge = parseFloat(this.billData.calculatedCharges?.[category]) || 0;
           const unitsValue = parseFloat(line.units)
             || parseFloat(line.difference)
             || 0;
-          const lineRateValue = this.getThailandUnitRateValue({
+          const lineRateValue = this.getTimeOfUseUnitRateValue({
             line,
             rate,
             units: unitsValue,
@@ -649,11 +710,11 @@ export default {
           return `${units} kWh × ${lineRate} ${this.$currencySymbol}/kWh`;
         }
 
-        if (thailandDemandLineKey) {
-          const lineKey = thailandDemandLineKey;
-          const line = this.getThailandDemandLine(lineKey);
-          const demandRateValue = this.getThailandDemandRateValue(line, rate);
-          const kwValue = this.getThailandDemandKwValue({
+        if (timeOfUseDemandLineKey) {
+          const lineKey = timeOfUseDemandLineKey;
+          const line = this.getTimeOfUseDemandLine(lineKey);
+          const demandRateValue = this.getTimeOfUseDemandRateValue(rate);
+          const kwValue = this.getTimeOfUseDemandKwValue({
             line,
             category: categoryUpper,
             lineKey,
@@ -670,17 +731,17 @@ export default {
           return `${kw} kW × ${demandRate} ${this.$currencySymbol}/kW`;
         }
 
-        if (categoryUpper === 'OIL_SURCHARGE' || categoryUpper === 'THAILAND_OIL_SURCHARGE') {
-          const thailandTotalUnits = Object.values(
-            this.billData.consumptionData?.touBreakdown || this.billData.thailandUnits || {},
-          ).reduce((sum,
+        if (
+          categoryUpper === 'OIL_SURCHARGE'
+        ) {
+          const timeOfUseTotalUnits = Object.values(this.timeOfUseUnits).reduce((sum,
             line) => sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0),
           0);
-          const surchargeRate = (parseFloat(this.billData.oilSurchargeRate) || parseFloat(rate?.rate) || 0).toLocaleString('en-US', {
+          const surchargeRate = (parseFloat(rate?.rate) || 0).toLocaleString('en-US', {
             minimumFractionDigits: 4,
             maximumFractionDigits: 4,
           });
-          const oilUnits = (thailandTotalUnits || parseFloat(this.billData.consumptionData?.totalConsumption) || 0).toLocaleString('en-US', {
+          const oilUnits = (timeOfUseTotalUnits || parseFloat(this.billData.consumptionData?.totalConsumption) || 0).toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           });
@@ -688,10 +749,7 @@ export default {
         }
 
         if (categoryUpper === 'KWH_FIXED_CHARGE' || categoryUpper.includes('KWH')) {
-          const chargeAmount = parseFloat(this.billData.calculatedCharges?.[category]) || 0;
-          // eslint-disable-next-line max-len
-          const kwhRate = rateValue || (totalConsumptionValue > 0 ? chargeAmount / totalConsumptionValue : 0);
-          const formattedKwhRate = kwhRate.toLocaleString('en-US', {
+          const formattedKwhRate = rateValue.toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 4,
           });
@@ -717,7 +775,7 @@ export default {
         }
 
         if (rate?.rateType === 'PERCENTAGE') {
-          const baseAmount = this.getPercentageBaseAmount(category) || this.getSubtotalAmount();
+          const baseAmount = this.getPercentageBaseAmount(category);
           return `${this.$formatCurrency(baseAmount)} × ${rate.rate}%`;
         }
 
@@ -737,26 +795,125 @@ export default {
     },
 
     getPercentageBaseAmount(category) {
-      // Calculate the base amount that this percentage applies to
-      // This should use the actual percentage_applies_to data from the cost category
-
-      // For now, we need to get this information from the backend
-      // The proper solution would be to include cost category data with percentage_applies_to
-      // in the billing calculation result, but as a temporary fix, we'll calculate
-      // the base amount by checking which charges this percentage was actually applied to
-
       if (!this.billData.calculatedCharges) return 0;
 
-      // Get the percentage charge amount
+      const dependencies = this.getPercentageDependencies(category);
+      if (dependencies.length) {
+        const dependencyTotal = dependencies.reduce((sum, dependencyCategory) => (
+          sum + this.getDisplayChargeAmount(
+            dependencyCategory,
+            this.billData.calculatedCharges?.[dependencyCategory] || 0,
+          )
+        ), 0);
+
+        if (dependencyTotal > 0) {
+          return dependencyTotal;
+        }
+      }
+
       const percentageAmount = this.billData.calculatedCharges[category] || 0;
       const rate = this.getRateByCategory(category);
 
       if (!rate || !rate.rate || percentageAmount === 0) return 0;
 
-      // Reverse calculate the base amount: percentageAmount = baseAmount * (rate/100)
-      const baseAmount = ((percentageAmount * 100)) / rate.rate;
+      return ((percentageAmount * 100)) / rate.rate;
+    },
 
-      return baseAmount;
+    getPercentageDependencies(category) {
+      const categoryConfig = this.costCategories.find((item) => (
+        (item.category_code || item.categoryCode || item.code) === category
+      ));
+      const configuredDependencies = this.normalizePercentageAppliesTo(
+        categoryConfig?.percentage_applies_to || categoryConfig?.percentageAppliesTo,
+      );
+
+      return configuredDependencies.length
+        ? configuredDependencies
+        : getDefaultPercentageDependencies(category);
+    },
+
+    normalizePercentageAppliesTo(appliesTo) {
+      return normalizePercentageAppliesTo(appliesTo);
+    },
+
+    getDisplayChargeAmount(category, savedAmount = 0) {
+      if (!this.useCurrentRates) {
+        return savedAmount;
+      }
+
+      const currentAmount = this.calculateCurrentChargeAmount(category);
+      return currentAmount !== null ? currentAmount : savedAmount;
+    },
+
+    calculateCurrentChargeAmount(category) {
+      if (!category || typeof category !== 'string') return null;
+
+      const categoryUpper = category.toUpperCase();
+      const rate = this.getRateByCategory(category);
+      const rateValue = this.getNumericRate(rate);
+      const totalConsumptionValue = parseFloat(
+        this.billData.consumptionData?.totalConsumption
+        ?? this.billData.consumptionData?.total_consumption,
+      ) || 0;
+
+      const timeOfUseUnitLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'UNIT');
+      if (timeOfUseUnitLineKey && rateValue > 0) {
+        const line = this.timeOfUseUnits?.[timeOfUseUnitLineKey] || {};
+        const units = parseFloat(line.units) || parseFloat(line.difference) || 0;
+        return units * rateValue;
+      }
+
+      const timeOfUseDemandLineKey = this.resolveTimeOfUseLineKey(categoryUpper, 'DEMAND');
+      if (timeOfUseDemandLineKey && rateValue > 0) {
+        const line = this.getTimeOfUseDemandLine(timeOfUseDemandLineKey);
+        const kw = Math.max(parseFloat(line?.kw) || 0, 0);
+        return kw * rateValue;
+      }
+
+      if (categoryUpper === 'OIL_SURCHARGE' && rateValue > 0) {
+        const timeOfUseTotalUnits = Object.values(this.timeOfUseUnits).reduce((sum,
+          line) => sum + (parseFloat(line?.units) || parseFloat(line?.difference) || 0),
+        0);
+        return (timeOfUseTotalUnits || totalConsumptionValue) * rateValue;
+      }
+
+      if ((categoryUpper === 'KWH_FIXED_CHARGE' || categoryUpper.includes('KWH')) && rateValue > 0) {
+        return totalConsumptionValue * rateValue;
+      }
+
+      if ((categoryUpper === 'KVA_PER_UNIT_CHARGE' || categoryUpper.includes('KVA')) && rateValue > 0) {
+        return this.displayKvaDemand * rateValue;
+      }
+
+      if (categoryUpper === 'SERVICE_CHARGE' || categoryUpper.includes('SERVICE')) {
+        if (rate?.rateType === 'DAILY' && rateValue > 0) {
+          return rateValue * this.calculateBillingDays();
+        }
+        return rateValue > 0 ? rateValue : null;
+      }
+
+      if ((this.isRegulatoryCharge(category) || rate?.rateType === 'PERCENTAGE') && rateValue > 0) {
+        const baseAmount = this.getPercentageBaseAmount(category);
+        return (baseAmount * rateValue) / 100;
+      }
+
+      return null;
+    },
+
+    getCurrentDisplayedTotalAmount() {
+      return Object.entries(this.billData.calculatedCharges || {}).reduce(
+        (sum, [category, value]) => {
+          if (category
+            && category !== 'totalCalculated'
+            && typeof category === 'string'
+            && typeof value === 'number'
+            && !this.isHiddenCharge(category)) {
+            return sum + this.getDisplayChargeAmount(category, value);
+          }
+          return sum;
+        },
+        0,
+      );
     },
 
     getSubtotalAmount() {
@@ -769,7 +926,7 @@ export default {
             && typeof value === 'number'
             && !this.isHiddenCharge(category)
             && !this.isRegulatoryCharge(category)) {
-            return sum + value;
+            return sum + this.getDisplayChargeAmount(category, value);
           }
           return sum;
         },
@@ -788,12 +945,48 @@ export default {
     },
 
     getRateByCategory(category) {
-      return this.ratesUsed.find((rate) => (
-        rate.costCategory === category
-        || rate.cost_category === category
-        || rate.categoryCode === category
-        || rate.category_code === category
-      ));
+      if (!this.useCurrentRates) {
+        return (this.billData.ratesUsed || []).find((rate) => (
+          this.getRateCategoryCode(rate) === category
+        )) || null;
+      }
+
+      const billingDate = this.getRateEffectiveDate();
+      const categoryCode = String(category || '');
+      const matchingRates = (this.allRates || [])
+        .filter((rate) => {
+          const costCategory = this.getRateCategoryCode(rate);
+          const isActive = rate.isActive !== false && rate.is_active !== false;
+          return isActive && costCategory === categoryCode;
+        })
+        .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
+          - new Date(a.effectiveFrom || a.effective_from));
+
+      return matchingRates.find((rate) => this.isRateEffectiveForDate(rate, billingDate)) || null;
+    },
+
+    getRateCategoryCode(rate = {}) {
+      return rate.costCategory
+        || rate.cost_category
+        || rate.categoryCode
+        || rate.category_code
+        || '';
+    },
+
+    getRateEffectiveDate() {
+      return new Date(
+        this.billData.billingPeriod?.endDate
+        || this.billData.billingPeriod?.startDate
+        || this.billData.consumptionData?.billingPeriod?.endDate
+        || Date.now(),
+      );
+    },
+
+    isRateEffectiveForDate(rate = {}, date = new Date()) {
+      const effectiveFrom = new Date(rate.effectiveFrom || rate.effective_from);
+      const effectiveTo = new Date(rate.effectiveTo || rate.effective_to);
+      const checkTime = date.getTime();
+      return effectiveFrom.getTime() <= checkTime && effectiveTo.getTime() >= checkTime;
     },
 
     getNumericRate(rate = null) {
@@ -802,15 +995,15 @@ export default {
     },
 
     formatRate(rate) {
-      if (rate.rateType === 'PERCENTAGE') {
+      if ((rate.rateType || rate.rate_type) === 'PERCENTAGE') {
         return `${rate.rate}%`;
       }
-      return `${rate.rate.toLocaleString()} ${this.$currencySymbol}`;
+      return `${parseFloat(rate.rate || 0).toLocaleString()} ${this.$currencySymbol}`;
     },
 
     formatEffectivePeriod(rate) {
-      const start = new Date(rate.effectiveFrom).toLocaleDateString();
-      const end = new Date(rate.effectiveTo).toLocaleDateString();
+      const start = new Date(rate.effectiveFrom || rate.effective_from).toLocaleDateString();
+      const end = new Date(rate.effectiveTo || rate.effective_to).toLocaleDateString();
       return `${start} - ${end}`;
     },
   },
@@ -818,11 +1011,169 @@ export default {
 </script>
 
 <style scoped>
-.v-simple-table th {
-  font-weight: 600 !important;
+/* ── Wrapper ─────────────────────────────────────────────────────────── */
+.breakdown-wrap {
+  padding: 16px;
 }
 
-.v-card--outlined {
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+/* ── Section labels ──────────────────────────────────────────────────── */
+.bd-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 8px;
 }
+
+/* ── Period / consumption meta grid ─────────────────────────────────── */
+.bd-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.bd-meta-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+}
+
+.bd-meta-key {
+  font-size: 0.72rem;
+  opacity: 0.55;
+  line-height: 1.3;
+}
+
+.bd-meta-val {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ── Charge rows ─────────────────────────────────────────────────────── */
+.bd-charge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.bd-charge-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+  font-size: 0.875rem;
+}
+
+.bd-charge-desc {
+  font-size: 0.72rem;
+  opacity: 0.55;
+  margin-top: 1px;
+}
+
+.bd-charge-amount {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.bd-unit-cost-row {
+  background: rgba(var(--v-info-base), 0.04);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-top: 4px;
+}
+
+/* ── Subtotal row ────────────────────────────────────────────────────── */
+.bd-subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0 4px;
+  font-size: 0.875rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  margin-top: 4px;
+}
+
+/* ── Total row ───────────────────────────────────────────────────────── */
+.bd-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 0 8px;
+  margin-top: 4px;
+  border-top: 2px solid rgba(0, 0, 0, 0.12);
+}
+
+.bd-total-amount {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+/* ── Variance row ────────────────────────────────────────────────────── */
+.bd-variance-row {
+  display: flex;
+  gap: 0;
+  margin-top: 12px;
+  border-radius: 6px;
+  border-left: 4px solid transparent;
+  overflow: hidden;
+}
+
+.bd-variance-row--success { border-left-color: #4caf50; }
+.bd-variance-row--warning { border-left-color: #ff9800; }
+.bd-variance-row--error   { border-left-color: #f44336; }
+
+.bd-variance-cell {
+  flex: 1;
+  padding: 10px 12px;
+  border-right: 1px solid rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+}
+
+.bd-variance-cell:last-child {
+  border-right: none;
+}
+
+.bd-variance-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.5;
+  margin-bottom: 3px;
+}
+
+.bd-variance-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bd-variance-currency {
+  font-size: 0.72rem;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+/* ── Rates table ─────────────────────────────────────────────────────── */
+.bd-rates-table {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.bd-rates-table th {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  opacity: 0.6;
+}
+
+.bd-rates-table td {
+  font-size: 0.82rem !important;
+}
+
 </style>

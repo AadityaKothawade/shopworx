@@ -20,12 +20,16 @@
           </v-card-title>
           <v-card-text>
             <div v-if="originalRecord" class="mb-2">
-              <strong>Original DG Record:</strong> Created on {{ formatDateTime(originalRecord.createdAt) }}
+              <strong>Original DG Record:</strong>
+              Created on {{ formatDateTime(originalRecord.createdAt) }}
               <span v-if="originalRecord.updatedAt">
                 | Last modified: {{ formatDateTime(originalRecord.updatedAt) }}
               </span>
             </div>
-            <p>Modify the DG billing record details below. All changes will be validated before saving.</p>
+            <p>
+              Modify the DG billing record details below.
+              All changes will be validated before saving.
+            </p>
 
             <!-- Progress Stepper -->
             <v-stepper v-model="currentStep" class="mt-4">
@@ -264,7 +268,7 @@ export default {
       if (!this.originalRecord || !this.originalRecord.dgConsumptionData) return null;
 
       return {
-        _id: this.originalRecord._id || this.originalRecord.id, // Include record ID for overlap exclusion
+        _id: this.originalRecord._id || this.originalRecord.id,
         billingPeriod: this.originalRecord.billingPeriod,
         // Map DG consumption data to the format expected by BillingPeriodSelector
         consumptionData: {
@@ -375,12 +379,6 @@ export default {
           || !this.dgManualData
           || !this.dgManualData.dieselConsumption
           || !this.dgManualData.runningHours) {
-        console.log('Skipping efficiency calculation - missing required data:', {
-          hasDgConsumptionData: !!this.dgConsumptionData,
-          hasTotalConsumption: !!(this.dgConsumptionData && this.dgConsumptionData.totalConsumption),
-          dieselConsumption: this.dgManualData?.dieselConsumption,
-          runningHours: this.dgManualData?.runningHours,
-        });
         return;
       }
 
@@ -398,12 +396,6 @@ export default {
           return;
         }
 
-        console.log('Calculating efficiency with data:', {
-          totalConsumption,
-          dieselConsumption,
-          runningHours,
-        });
-
         this.calculatedEfficiency = {
           kwhPerLitre: totalConsumption / dieselConsumption,
           litresPerHour: dieselConsumption / runningHours,
@@ -412,8 +404,6 @@ export default {
           dieselConsumption,
           runningHours,
         };
-
-        console.log('Efficiency calculation result:', this.calculatedEfficiency);
       } catch (error) {
         console.error('Error recalculating efficiency:', error);
         this.showMessage({
@@ -444,14 +434,20 @@ export default {
             totalConsumption: data.consumptionData.totalConsumption || 0,
             initialReading: data.consumptionData.initialReading || 0,
             finalReading: data.consumptionData.finalReading || 0,
-            billingPeriod: data.billingPeriod || data.consumptionData.billingPeriod || this.originalRecord.dgConsumptionData.billingPeriod,
+            billingPeriod: (
+              data.billingPeriod
+              || data.consumptionData.billingPeriod
+              || this.originalRecord.dgConsumptionData.billingPeriod
+            ),
           };
         } else {
           // Direct data format
           updatedConsumptionData = {
             ...this.originalRecord.dgConsumptionData,
             ...data,
-            billingPeriod: data.billingPeriod || this.originalRecord.dgConsumptionData.billingPeriod,
+            billingPeriod: (
+              data.billingPeriod || this.originalRecord.dgConsumptionData.billingPeriod
+            ),
           };
         }
 
@@ -510,7 +506,7 @@ export default {
       this.recalculateEfficiency();
     },
 
-    async onSaveSuccess(updatedRecord) {
+    async onSaveSuccess() {
       this.showSuccessDialog = true;
     },
 
@@ -523,13 +519,13 @@ export default {
 
     nextStep() {
       if (this.currentStep < 4) {
-        this.currentStep++;
+        this.currentStep += 1;
       }
     },
 
     previousStep() {
       if (this.currentStep > 1) {
-        this.currentStep--;
+        this.currentStep -= 1;
       }
     },
 

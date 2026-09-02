@@ -1,13 +1,8 @@
 import {
-  getPlanScheduledEndTimestamp,
   getPlanScheduledStartTimestamp,
   isTerminalPlanStatus,
   pickLatestPlanningPlan,
 } from '../utils/planning.util';
-
-const getRecordsArray = (records) => (
-  Array.isArray(records) ? records : records?.results || []
-);
 
 const getPlanningRecords = async (dispatch, query) => {
   const records = await dispatch(
@@ -22,11 +17,21 @@ const getPlanningRecords = async (dispatch, query) => {
   return records;
 };
 
-const filterNonTerminalPlans = (records) => getRecordsArray(records)
+const filterNonTerminalPlans = (records) => records
   .filter((plan) => !isTerminalPlanStatus(plan?.status));
 
+const matchesPlanningMachine = (plan, machineName) => {
+  const selectedMachineName = `${machineName || ''}`.trim();
+
+  return `${plan?.machinename || ''}`.trim() === selectedMachineName
+    || `${plan?.linename || ''}`.trim() === selectedMachineName
+    || (Array.isArray(plan?.machinedetails) && plan.machinedetails.some((detail) => (
+      `${detail?.machinename || ''}`.trim() === selectedMachineName
+    )));
+};
+
 const filterPlansByMachine = (records, machineName) => records
-  .filter((plan) => `${plan?.machinename || ''}`.trim() === `${machineName || ''}`.trim());
+  .filter((plan) => matchesPlanningMachine(plan, machineName));
 
 const filterScheduledPlansForWindow = ({
   records,
@@ -42,7 +47,7 @@ const filterScheduledPlansForWindow = ({
   const filteredPlans = nonTerminalPlans
     .filter((plan) => {
       const scheduledStart = getPlanScheduledStartTimestamp(plan);
-      const scheduledEnd = getPlanScheduledEndTimestamp(plan) || scheduledStart;
+      const scheduledEnd = plan?.scheduledend || plan?.actualend || scheduledStart;
       const result = Number.isFinite(scheduledStart)
         && scheduledStart < shiftEnd
         && scheduledEnd >= shiftStart;
@@ -75,15 +80,8 @@ const filterTerminalPlansForWindow = ({
   shiftStart,
   shiftEnd,
 }) => {
-  const rawRecords = getRecordsArray(records);
-
-  const filteredRecords = rawRecords
-    .filter((plan) => {
-      const trimmedMatch = `${plan?.machinename || ''}`.trim()
-        === `${machineName || ''}`.trim();
-
-      return trimmedMatch;
-    })
+  const filteredRecords = records
+    .filter((plan) => matchesPlanningMachine(plan, machineName))
     .filter((plan) => hasTerminalPlanWindowOverlap(plan, shiftStart, shiftEnd));
 
   return filteredRecords;
@@ -148,9 +146,10 @@ export const getScheduledPlansForWindow = async ({
       currentDate,
     }),
   );
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
 
   return filterScheduledPlansForWindow({
-    records,
+    records: rawRecords,
     machineName,
     shiftStart,
     shiftEnd,
@@ -179,7 +178,7 @@ export const getPlanningPlansForWindow = async ({
       inProgressPlanId,
     }),
   );
-  const rawRecords = getRecordsArray(records);
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
   const terminalPlans = filterTerminalPlansForWindow({
     records: rawRecords,
     machineName,
@@ -219,9 +218,12 @@ export const getLatestTerminalPlan = async ({
       pagesize: 5,
     }),
   );
+  const rawRecords = Array.isArray(terminalRecords)
+    ? terminalRecords
+    : terminalRecords?.results || [];
 
   const filteredRecords = filterTerminalPlansForWindow({
-    records: terminalRecords,
+    records: rawRecords,
     machineName,
     shiftStart,
     shiftEnd,
@@ -251,7 +253,9 @@ export const getTerminalPlans = async ({
     }),
   );
 
-  const rawRecords = getRecordsArray(terminalRecords);
+  const rawRecords = Array.isArray(terminalRecords)
+    ? terminalRecords
+    : terminalRecords?.results || [];
 
   const filteredRecords = filterTerminalPlansForWindow({
     records: rawRecords,
@@ -266,19 +270,46 @@ export const getTerminalPlans = async ({
 export const getInProgressPlan = async ({
   dispatch,
   machineName,
+  lineName,
   planid,
+  isLineDashboard = false,
 }) => {
-  if (!machineName || !planid) {
+  const queryMachineName = isLineDashboard ? lineName : machineName;
+
+  if (!queryMachineName || !planid) {
+    // console.log('getInProgressPlan skipped', {
+    //   queryMachineName,
+    //   planid,
+    // });
     return [];
   }
 
-  const encodedMachineName = encodeURIComponent(machineName);
+  const encodedMachineName = encodeURIComponent(queryMachineName);
   const encodedPlanId = encodeURIComponent(planid);
+  const machineQueryKey = isLineDashboard ? 'linename' : 'machinename';
 
-  const query = `?query=planid==%22${encodedPlanId}%22%26%26machinename==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
+  const query = `?query=planid==%22${encodedPlanId}%22%26%26${machineQueryKey}==%22${encodedMachineName}%22&sortquery=sortindex==1&pagenumber=1&pagesize=1`;
 
   const records = await getPlanningRecords(dispatch, query);
-  const rawRecords = getRecordsArray(records);
+  const rawRecords = Array.isArray(records) ? records : records?.results || [];
 
-  return rawRecords;
+  if (!isLineDashboard) {
+    return rawRecords;
+  }
+
+  return rawRecords.map((record) => {
+    const machineDetails = Array.isArray(record.machinedetails)
+      ? record.machinedetails
+      : [];
+    const machineDetail = machineDetails.find((detail) => (
+      `${detail?.machinename || ''}`.trim() === `${machineName || ''}`.trim()
+    )) || machineDetails.find((detail) => (
+      `${detail?.linename || ''}`.trim() === `${lineName || ''}`.trim()
+    ));
+    console.log(machineDetail);
+    return {
+      ...record,
+      stdcycletime: machineDetail?.stdcycletime,
+    };
+  });
 };

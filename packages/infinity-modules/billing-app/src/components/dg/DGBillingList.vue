@@ -181,14 +181,18 @@
       <template #item.billingPeriod="{ item }">
         <div>
           <div class="text-subtitle-2">{{ formatBillingPeriod(item.billingPeriod) }}</div>
-          <div class="text-caption grey--text">{{ getBillingDuration(item.billingPeriod) }} days</div>
+          <div class="text-caption grey--text">
+            {{ getBillingDuration(item.billingPeriod) }} days
+          </div>
         </div>
       </template>
 
       <!-- DG Consumption Column -->
       <template #item.dgConsumption="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2">{{ formatNumber(item.dgConsumptionData.totalConsumption) }}</div>
+          <div class="text-subtitle-2">
+            {{ formatNumber(item.dgConsumptionData.totalConsumption) }}
+          </div>
           <div class="text-caption grey--text">kWh</div>
         </div>
       </template>
@@ -226,7 +230,9 @@
       <!-- Litres per Hour Column -->
       <template #item.litresPerHour="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2">{{ formatEfficiency(item.efficiencyMetrics.litresPerHour) }}</div>
+          <div class="text-subtitle-2">
+            {{ formatEfficiency(item.efficiencyMetrics.litresPerHour) }}
+          </div>
           <div class="text-caption grey--text">L/hr</div>
         </div>
       </template>
@@ -241,32 +247,61 @@
 
       <!-- Actions Column -->
       <template #item.actions="{ item }">
-        <v-btn
-          small
-          color="primary"
-          @click="viewDGRecord(item)"
-        >
-          <v-icon left small>mdi-eye</v-icon>
-          View
-        </v-btn>
-        <v-btn
-          small
-          color="warning"
-          class="ml-1"
-          @click="editDGRecord(item)"
-        >
-          <v-icon left small>mdi-pencil</v-icon>
-          Edit
-        </v-btn>
-        <v-btn
-          small
-          color="info"
-          class="ml-1"
-          @click="exportDGRecord(item)"
-        >
-          <v-icon left small>mdi-download</v-icon>
-          Export
-        </v-btn>
+        <div class="table-action-group">
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="primary"
+                class="table-action-btn"
+                aria-label="View"
+                v-bind="attrs"
+                v-on="on"
+                @click="viewDGRecord(item)"
+              >
+                <v-icon small>mdi-eye</v-icon>
+              </v-btn>
+            </template>
+            <span>View</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="warning"
+                class="table-action-btn"
+                aria-label="Edit"
+                v-bind="attrs"
+                v-on="on"
+                @click="editDGRecord(item)"
+              >
+                <v-icon small>mdi-pencil</v-icon>
+              </v-btn>
+            </template>
+            <span>Edit</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="info"
+                class="table-action-btn"
+                aria-label="Export"
+                v-bind="attrs"
+                v-on="on"
+                @click="exportDGRecord(item)"
+              >
+                <v-icon small>mdi-download</v-icon>
+              </v-btn>
+            </template>
+            <span>Export</span>
+          </v-tooltip>
+        </div>
       </template>
 
       <!-- No Data -->
@@ -275,7 +310,9 @@
           <v-icon size="64" color="grey">mdi-engine-off</v-icon>
           <div class="text-h6 grey--text mt-2">No DG billing records found</div>
           <div class="text-body-2 grey--text">
-            {{ hasActiveFilters ? 'Try adjusting your filters' : 'Create your first DG billing record' }}
+            {{ hasActiveFilters
+              ? 'Try adjusting your filters'
+              : 'Create your first DG billing record' }}
           </div>
           <v-btn
             v-if="!hasActiveFilters"
@@ -338,7 +375,9 @@
           <v-col cols="12" md="2">
             <v-card outlined>
               <v-card-text class="text-center">
-                <div class="text-h4 secondary--text">{{ formatEfficiency(averageKwhPerLitre) }}</div>
+                <div class="text-h4 secondary--text">
+                  {{ formatEfficiency(averageKwhPerLitre) }}
+                </div>
                 <div class="text-subtitle-2">Avg kWh/L</div>
               </v-card-text>
             </v-card>
@@ -405,7 +444,11 @@ export default {
         },
         { text: 'Created', value: 'createdAt', sortable: true },
         {
-          text: 'Actions', value: 'actions', sortable: false, align: 'center',
+          text: 'Actions',
+          value: 'actions',
+          sortable: false,
+          align: 'center',
+          width: '132px',
         },
       ],
     };
@@ -448,26 +491,41 @@ export default {
 
     // Summary statistics
     totalDGConsumption() {
-      return this.filteredDGBillingRecords.reduce((sum, record) => sum + (record.dgConsumptionData?.totalConsumption || 0), 0);
+      return this.filteredDGBillingRecords.reduce(
+        (sum, record) => sum + (record.dgConsumptionData?.totalConsumption || 0),
+        0,
+      );
     },
 
     totalDieselConsumption() {
-      return this.filteredDGBillingRecords.reduce((sum, record) => sum + (record.dieselConsumption || 0), 0);
+      return this.filteredDGBillingRecords.reduce(
+        (sum, record) => sum + (record.dieselConsumption || 0),
+        0,
+      );
     },
 
     totalRunningHours() {
-      return this.filteredDGBillingRecords.reduce((sum, record) => sum + (record.runningHours || 0), 0);
+      return this.filteredDGBillingRecords.reduce(
+        (sum, record) => sum + (record.runningHours || 0),
+        0,
+      );
     },
 
     averageKwhPerLitre() {
       if (this.filteredDGBillingRecords.length === 0) return 0;
-      const total = this.filteredDGBillingRecords.reduce((sum, record) => sum + (record.efficiencyMetrics?.kwhPerLitre || 0), 0);
+      const total = this.filteredDGBillingRecords.reduce(
+        (sum, record) => sum + (record.efficiencyMetrics?.kwhPerLitre || 0),
+        0,
+      );
       return total / this.filteredDGBillingRecords.length;
     },
 
     averageLitresPerHour() {
       if (this.filteredDGBillingRecords.length === 0) return 0;
-      const total = this.filteredDGBillingRecords.reduce((sum, record) => sum + (record.efficiencyMetrics?.litresPerHour || 0), 0);
+      const total = this.filteredDGBillingRecords.reduce(
+        (sum, record) => sum + (record.efficiencyMetrics?.litresPerHour || 0),
+        0,
+      );
       return total / this.filteredDGBillingRecords.length;
     },
   },
@@ -580,7 +638,9 @@ export default {
         }
 
         // Validate records before export
-        const validRecords = recordsToExport.filter((record) => record && record.billingPeriod && record.dieselConsumption !== undefined);
+        const validRecords = recordsToExport.filter((record) => (
+          record && record.billingPeriod && record.dieselConsumption !== undefined
+        ));
 
         if (validRecords.length === 0) {
           throw new Error('No valid records found for export');
@@ -708,3 +768,18 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.table-action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  white-space: nowrap;
+}
+
+.table-action-btn {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+</style>

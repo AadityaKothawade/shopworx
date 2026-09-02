@@ -3,41 +3,35 @@
  * Provides dynamic cost category management for components
  */
 
-import { CostCategoriesService } from '../services';
-import { CostCategory } from '../types';
-import { CHARGE_LABELS, getChargeLabel } from '../utils/chargeMaster';
-
-let cachedCostCategories = null;
-let cachedCostCategoriesError = null;
-let cachedCostCategoriesPromise = null;
+import { mapGetters } from 'vuex';
+import { getCostCategoryColor, getCostCategoryIcon } from '../utils/costCategoryIcons';
 
 export default {
-  data() {
-    return {
-      costCategories: [],
-      costCategoriesLoading: false,
-      costCategoriesError: null,
-    };
-  },
-
   computed: {
+    ...mapGetters('billingApp', [
+      'activeCostCategories',
+      'costCategoriesLoading',
+      'costCategoriesError',
+    ]),
+
+    costCategories() {
+      return this.activeCostCategories;
+    },
+
     /**
      * Cost category options formatted for v-select
-     * Falls back to hardcoded values if API fails
+     * Uses Master Data labels first and falls back to the code label.
      */
     costCategoryOptions() {
-      if (this.costCategories.length > 0) {
-        // Use dynamic categories from API
-        return this.costCategories.map((category) => ({
-          text: this.formatCostCategoryName(category.category_name || category.name),
+      return [...this.costCategories]
+        .sort((a, b) => (
+          Number(a.calculation_order || a.order || 0)
+          - Number(b.calculation_order || b.order || 0)
+        ))
+        .map((category) => ({
+          text: this.getMasterCategoryLabel(category),
           value: category.category_code || category.code,
         }));
-      }
-      // Fallback to hardcoded categories
-      return Object.values(CostCategory).map((category) => ({
-        text: this.formatCostCategory(category),
-        value: category,
-      }));
     },
   },
 
@@ -49,77 +43,29 @@ export default {
     /**
      * Loads cost categories from API
      */
-    async loadCostCategories(forceRefresh = false) {
-      // Skip if CostCategoriesService is not available (mock mode)
-      if (!CostCategoriesService) {
-        console.log('🔧 CostCategoriesService not available, using hardcoded categories');
-        return;
+    async loadCostCategories() {
+      await this.$store.dispatch('billingApp/fetchCostCategories');
+    },
+    getMasterCategoryLabel(category = {}) {
+      const categoryCode = category.category_code || category.code;
+      const masterLabel = category.category_name || category.name;
+      if (masterLabel) {
+        return masterLabel;
       }
 
-      if (!forceRefresh && Array.isArray(cachedCostCategories)) {
-        this.costCategories = cachedCostCategories;
-        this.costCategoriesError = cachedCostCategoriesError;
-        return;
-      }
-
-      if (!forceRefresh && cachedCostCategoriesPromise) {
-        this.costCategoriesLoading = true;
-        this.costCategoriesError = null;
-
-        try {
-          const categories = await cachedCostCategoriesPromise;
-          this.costCategories = categories || [];
-          this.costCategoriesError = cachedCostCategoriesError;
-        } finally {
-          this.costCategoriesLoading = false;
-        }
-        return;
-      }
-
-      this.costCategoriesLoading = true;
-      this.costCategoriesError = null;
-
-      try {
-        console.log('🔧 Loading cost categories from API...');
-        cachedCostCategoriesPromise = CostCategoriesService.getActiveCategories();
-        const categories = await cachedCostCategoriesPromise;
-        this.costCategories = categories || [];
-        cachedCostCategories = this.costCategories;
-        cachedCostCategoriesError = null;
-        console.log('✅ Loaded', this.costCategories.length, 'cost categories from API');
-      } catch (error) {
-        console.error('❌ Error loading cost categories:', error);
-        this.costCategoriesError = error.message;
-        cachedCostCategoriesError = error.message;
-        // Keep empty array to fall back to hardcoded values
-        this.costCategories = [];
-        cachedCostCategories = this.costCategories;
-        throw error;
-      } finally {
-        this.costCategoriesLoading = false;
-        cachedCostCategoriesPromise = null;
-      }
+      return this.formatChargeCodeLabel(categoryCode);
     },
 
     /**
-     * Formats cost category name for display
-     * @param {string} name - Category name
-     * @returns {string} Formatted name
+     * Formats a charge code for display
+     * @param {string} code - Category code
+     * @returns {string} Formatted label
      */
-    formatCostCategoryName(name) {
-      if (!name) return 'Unknown Category';
-
-      const localeKey = `billing.charges.${name}`;
-      if (this.$te && this.$te(localeKey)) {
-        return this.$t(localeKey);
-      }
-
-      if (CHARGE_LABELS[name]) {
-        return CHARGE_LABELS[name];
-      }
+    formatChargeCodeLabel(code) {
+      if (!code) return 'Unknown Category';
 
       // Convert snake_case or UPPER_CASE to Title Case
-      return name
+      return code
         .toLowerCase()
         .replace(/_/g, ' ')
         .replace(/\b\w/g, (l) => l.toUpperCase());
@@ -131,21 +77,14 @@ export default {
      * @returns {string} Formatted category name
      */
     formatCostCategory(category) {
-      const localeKey = `billing.charges.${category}`;
-      if (this.$te && this.$te(localeKey)) {
-        return this.$t(localeKey);
-      }
-
-      // Try to find in dynamic categories first
       const dynamicCategory = this.costCategories.find(
         (cat) => (cat.category_code || cat.code) === category,
       );
       if (dynamicCategory) {
-        return this.formatCostCategoryName(dynamicCategory.category_name || dynamicCategory.name);
+        return this.getMasterCategoryLabel(dynamicCategory);
       }
 
-      // Fall back to hardcoded mapping
-      return getChargeLabel(category) || category;
+      return this.formatChargeCodeLabel(category);
     },
 
     /**
@@ -154,23 +93,11 @@ export default {
      * @returns {string} Color name
      */
     getCategoryColor(category) {
-      const colorMap = {
-        [CostCategory.KWH_FIXED_CHARGE]: 'blue',
-        [CostCategory.ON_PEAK_UNIT_CHARGE]: 'indigo',
-        [CostCategory.OFF_PEAK_UNIT_CHARGE]: 'cyan',
-        [CostCategory.SUNDAY_UNIT_CHARGE]: 'deep-purple',
-        [CostCategory.MISC_UNIT_CHARGE]: 'brown',
-        [CostCategory.ON_PEAK_DEMAND_CHARGE]: 'green',
-        [CostCategory.OFF_PEAK_DEMAND_CHARGE]: 'teal',
-        [CostCategory.SUNDAY_DEMAND_CHARGE]: 'light-green',
-        [CostCategory.OIL_SURCHARGE]: 'orange',
-        [CostCategory.KVA_PER_UNIT_CHARGE]: 'green',
-        [CostCategory.SERVICE_CHARGE]: 'orange',
-        [CostCategory.VAT]: 'red',
-        [CostCategory.REA]: 'purple',
-        [CostCategory.EWURA]: 'teal',
-      };
-      return colorMap[category] || 'grey';
+      const dynamicCategory = this.costCategories.find(
+        (cat) => (cat.category_code || cat.code) === category,
+      );
+
+      return getCostCategoryColor(dynamicCategory || category, this.costCategories);
     },
 
     /**
@@ -179,23 +106,7 @@ export default {
      * @returns {string} Icon name
      */
     getCategoryIcon(category) {
-      const iconMap = {
-        [CostCategory.KWH_FIXED_CHARGE]: 'mdi-flash',
-        [CostCategory.ON_PEAK_UNIT_CHARGE]: 'mdi-clock-bolt-outline',
-        [CostCategory.OFF_PEAK_UNIT_CHARGE]: 'mdi-weather-night',
-        [CostCategory.SUNDAY_UNIT_CHARGE]: 'mdi-calendar-weekend',
-        [CostCategory.MISC_UNIT_CHARGE]: 'mdi-counter',
-        [CostCategory.ON_PEAK_DEMAND_CHARGE]: 'mdi-gauge-high',
-        [CostCategory.OFF_PEAK_DEMAND_CHARGE]: 'mdi-gauge-low',
-        [CostCategory.SUNDAY_DEMAND_CHARGE]: 'mdi-calendar-weekend-outline',
-        [CostCategory.OIL_SURCHARGE]: 'mdi-oil',
-        [CostCategory.KVA_PER_UNIT_CHARGE]: 'mdi-gauge',
-        [CostCategory.SERVICE_CHARGE]: 'mdi-wrench',
-        [CostCategory.VAT]: 'mdi-percent',
-        [CostCategory.REA]: 'mdi-account-group',
-        [CostCategory.EWURA]: 'mdi-shield-check',
-      };
-      return iconMap[category] || 'mdi-currency-usd';
+      return getCostCategoryIcon(category);
     },
   },
 };

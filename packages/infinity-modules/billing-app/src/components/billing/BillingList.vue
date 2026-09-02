@@ -1,13 +1,14 @@
 <template>
   <div>
     <!-- Header with Filters -->
-    <v-card class="mb-4">
-      <v-card-title>
+    <v-card class="mb-3 filter-card">
+      <v-card-title class="filter-card-title">
         <v-icon left>mdi-history</v-icon>
         {{ $t('billing.history.title') }}
         <v-spacer />
         <v-btn
           color="primary"
+          small
           @click="refreshData"
           :loading="loading"
         >
@@ -16,9 +17,9 @@
         </v-btn>
       </v-card-title>
 
-      <v-card-text>
+      <v-card-text class="filter-card-text">
         <!-- Filters -->
-        <v-row>
+        <v-row dense align="end">
           <v-col cols="12" md="3">
             <v-menu
               v-model="startDateMenu"
@@ -35,6 +36,8 @@
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
+                  dense
+                  hide-details
                   @click:clear="filters.startDate = null"
                   v-bind="attrs"
                   v-on="on"
@@ -63,6 +66,8 @@
                   prepend-icon="mdi-calendar"
                   readonly
                   clearable
+                  dense
+                  hide-details
                   @click:clear="filters.endDate = null"
                   v-bind="attrs"
                   v-on="on"
@@ -82,6 +87,8 @@
               :label="$t('billing.history.varianceStatus')"
               prepend-icon="mdi-compare"
               clearable
+              dense
+              hide-details
             />
           </v-col>
 
@@ -92,6 +99,8 @@
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
+              dense
+              hide-details
             />
           </v-col>
 
@@ -102,12 +111,14 @@
               type="number"
               prepend-icon="mdi-currency-usd"
               clearable
+              dense
+              hide-details
             />
           </v-col>
         </v-row>
 
         <!-- Search Bar -->
-        <v-row>
+        <v-row dense align="center" class="mt-3">
           <v-col cols="12" md="8">
             <v-text-field
               v-model="searchText"
@@ -116,13 +127,15 @@
               clearable
               outlined
               dense
+              hide-details
               :placeholder="$t('billing.history.searchPlaceholder')"
               @input="performSearch"
             />
           </v-col>
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="4" class="filter-actions">
             <v-btn
               color="success"
+              small
               @click="exportAllRecords"
               :disabled="filteredBillingRecords.length === 0"
             >
@@ -132,6 +145,7 @@
             <v-btn
               color="info"
               class="ml-2"
+              small
               @click="exportSummary"
               :disabled="filteredBillingRecords.length === 0"
             >
@@ -141,11 +155,12 @@
           </v-col>
         </v-row>
 
-        <v-row>
+        <v-row dense>
           <v-col cols="12" class="text-right">
             <v-btn
               color="grey"
               text
+              small
               @click="clearFilters"
             >
               {{ $t('billing.actions.clearFilters') }}
@@ -153,6 +168,7 @@
             <v-btn
               color="primary"
               class="ml-2"
+              small
               @click="applyFilters"
             >
               {{ $t('billing.actions.applyFilters') }}
@@ -207,8 +223,8 @@
       <!-- kVA Demand Column -->
       <template #item.kvaDemand="{ item }">
         <div class="text-right">
-          <div class="text-subtitle-2">{{ formatNumber(item.kvaDemand) }}</div>
-          <div class="text-caption grey--text">kVA</div>
+          <div class="text-subtitle-2">{{ formatNumber(getDisplayDemand(item)) }}</div>
+          <div class="text-caption grey--text">{{ getDemandUnit(item) }}</div>
         </div>
       </template>
 
@@ -269,32 +285,61 @@
 
       <!-- Actions Column -->
       <template #item.actions="{ item }">
-        <v-btn
-          small
-          color="primary"
-          @click="viewBill(item)"
-        >
-          <v-icon left small>mdi-eye</v-icon>
-          {{ $t('billing.actions.view') }}
-        </v-btn>
-        <v-btn
-          small
-          color="warning"
-          class="ml-1"
-          @click="editBill(item)"
-        >
-          <v-icon left small>mdi-pencil</v-icon>
-          {{ $t('billing.actions.edit') }}
-        </v-btn>
-        <v-btn
-          small
-          color="info"
-          class="ml-1"
-          @click="exportBill(item)"
-        >
-          <v-icon left small>mdi-download</v-icon>
-          {{ $t('billing.actions.export') }}
-        </v-btn>
+        <div class="table-action-group">
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="primary"
+                class="table-action-btn"
+                :aria-label="$t('billing.actions.view')"
+                v-bind="attrs"
+                v-on="on"
+                @click="viewBill(item)"
+              >
+                <v-icon small>mdi-eye</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('billing.actions.view') }}</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="warning"
+                class="table-action-btn"
+                :aria-label="$t('billing.actions.edit')"
+                v-bind="attrs"
+                v-on="on"
+                @click="editBill(item)"
+              >
+                <v-icon small>mdi-pencil</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ $t('billing.actions.edit') }}</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                color="error"
+                class="table-action-btn"
+                aria-label="Delete"
+                v-bind="attrs"
+                v-on="on"
+                @click="confirmDeleteBill(item)"
+              >
+                <v-icon small>mdi-delete</v-icon>
+              </v-btn>
+            </template>
+            <span>Delete</span>
+          </v-tooltip>
+        </div>
       </template>
 
       <!-- No Data -->
@@ -369,6 +414,37 @@
         </v-row>
       </v-card-text>
     </v-card>
+
+    <v-dialog v-model="showDeleteDialog" max-width="520" persistent>
+      <v-card>
+        <v-card-title class="error--text">
+          <v-icon left color="error">mdi-alert</v-icon>
+          Delete Billing Record
+        </v-card-title>
+        <v-card-text>
+          <div v-if="selectedRecord">
+            Are you sure you want to delete billing record
+            <strong>{{ selectedRecord._id || selectedRecord.id }}</strong>?
+          </div>
+          <div class="mt-2">
+            This action will remove the record from billing history.
+          </div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn text :disabled="deletingRecord" @click="showDeleteDialog = false">
+            Cancel
+          </v-btn>
+          <v-btn
+            color="error"
+            :loading="deletingRecord"
+            @click="deleteBillConfirmed"
+          >
+            Delete
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -400,6 +476,9 @@ export default {
         minAmount: null,
         maxAmount: null,
       },
+      showDeleteDialog: false,
+      selectedRecord: null,
+      deletingRecord: false,
     };
   },
 
@@ -439,7 +518,7 @@ export default {
           align: 'right',
         },
         {
-          text: this.$t('billing.history.kvaDemand'),
+          text: 'Demand',
           value: 'kvaDemand',
           sortable: true,
           align: 'right',
@@ -474,6 +553,7 @@ export default {
           value: 'actions',
           sortable: false,
           align: 'center',
+          width: '132px',
         },
       ];
     },
@@ -532,7 +612,7 @@ export default {
   },
 
   methods: {
-    ...mapActions('billing', ['fetchBillingRecords']),
+    ...mapActions('billing', ['fetchBillingRecords', 'deleteBillingRecord']),
 
     async refreshData() {
       try {
@@ -569,19 +649,33 @@ export default {
       this.$router.push(`/billing-history/${billId}/edit`);
     },
 
-    exportBill(bill) {
+    confirmDeleteBill(bill) {
+      this.selectedRecord = bill;
+      this.showDeleteDialog = true;
+    },
+
+    async deleteBillConfirmed() {
+      if (!this.selectedRecord) {
+        return;
+      }
+
+      this.deletingRecord = true;
       try {
-        ExportService.exportRecordToCSV(bill);
+        const recordId = this.selectedRecord._id || this.selectedRecord.id;
+        await this.deleteBillingRecord(recordId);
+        this.showDeleteDialog = false;
+        this.selectedRecord = null;
         this.$emit('show-message', {
           type: 'success',
-          message: this.$t('billing.messages.billExported', { id: bill.id }),
+          message: 'Billing record deleted successfully',
         });
       } catch (error) {
-        console.error('Error exporting bill:', error);
         this.$emit('show-message', {
           type: 'error',
-          message: this.$t('billing.messages.billExportFailed'),
+          message: error.message || 'Failed to delete billing record',
         });
+      } finally {
+        this.deletingRecord = false;
       }
     },
 
@@ -712,6 +806,32 @@ export default {
       return variance >= 0 ? 'mdi-arrow-up' : 'mdi-arrow-down';
     },
 
+    getDemandBreakdown(record = {}) {
+      return record.timeOfUseDemand
+        || record.consumptionData?.demandBreakdown
+        || {};
+    },
+
+    isTimeOfUseDemandRecord(record = {}) {
+      return Object.values(this.getDemandBreakdown(record)).some((line) => (
+        (parseFloat(line?.kw) || 0) > 0
+      ));
+    },
+
+    getDisplayDemand(record = {}) {
+      if (!this.isTimeOfUseDemandRecord(record)) {
+        return parseFloat(record.kvaDemand) || 0;
+      }
+
+      return Object.values(this.getDemandBreakdown(record)).reduce((sum, line) => (
+        sum + (parseFloat(line?.kw) || 0)
+      ), 0);
+    },
+
+    getDemandUnit(record = {}) {
+      return this.isTimeOfUseDemandRecord(record) ? 'kW' : 'kVA';
+    },
+
     // Helper method to get calculated total from either old or new format
     getCalculatedTotal(record) {
       if (!record.calculatedCharges) return 0;
@@ -752,3 +872,32 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.filter-card-title {
+  min-height: 48px;
+  padding: 10px 16px 6px;
+}
+
+.filter-card-text {
+  padding: 8px 16px 12px;
+}
+
+.filter-actions {
+  align-items: center;
+  display: flex;
+}
+
+.table-action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  white-space: nowrap;
+}
+
+.table-action-btn {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+</style>

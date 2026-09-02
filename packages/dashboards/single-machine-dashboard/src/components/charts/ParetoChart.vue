@@ -3,6 +3,7 @@
     <highcharts
       :options="options"
       ref="bar"
+      :key="uuid"
     ></highcharts>
   </div>
 </template>
@@ -12,6 +13,7 @@ export default {
   name: 'ParetoChart',
   data() {
     return {
+      uuid: 'uuid',
       chart: null,
       resizeObserver: null,
       options: {
@@ -57,6 +59,7 @@ export default {
             borderWidth: 0,
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               formatter() {
                 return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
@@ -65,6 +68,7 @@ export default {
           spline: {
             dataLabels: {
               enabled: true,
+              allowOverlap: false,
               formatter() {
                 return Number.isFinite(this.y) ? this.y.toFixed(0) : this.y;
               },
@@ -129,12 +133,21 @@ export default {
     tooltip(val) { this.updatedTooptip(this.chart, val); },
     chartHeight(val) {
       if (this.chart) this.chart.setSize(null, val, false);
+      this.createUUID();
+      this.$nextTick(() => {
+        this.chart = this.$refs.bar.chart;
+        this.createChart();
+        this.applyTheme(this.chart);
+      });
     },
     '$vuetify.theme.dark': function onThemeChange() {
       this.applyTheme(this.chart);
     },
   },
   methods: {
+    createUUID() {
+      this.uuid = `${Date.now()}-${Math.random()}`;
+    },
     applyTheme(chart) {
       const { dark } = this.$vuetify.theme;
       const labelColor = dark ? '#ffffff' : '#1A2E50';
@@ -202,16 +215,19 @@ export default {
       this.updatedTooptip(this.chart, this.tooltip);
     },
     updateCategories(chart, val) {
+      if (!chart || !chart.xAxis || !chart.xAxis[0]) return;
       const [axis] = chart.xAxis;
-      axis.setCategories(val);
+      axis.setCategories(val || []);
     },
     updateSeriesone(chart, val) {
+      if (!chart || !chart.series || !chart.series[0]) return;
       const [series] = chart.series;
-      series.setData(val);
+      series.setData(val || []);
     },
     updateSeriesTwo(chart, val) {
+      if (!chart || !chart.series || !chart.series[1]) return;
       const [, series] = chart.series;
-      series.setData(val);
+      series.setData(val || []);
     },
     updatedTooptip(chart, val) {
       const firstyAxisLable = val ? val.firstyAxisLable : '';

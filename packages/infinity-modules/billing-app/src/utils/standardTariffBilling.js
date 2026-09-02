@@ -1,7 +1,9 @@
 import {
-  MYANMAR_BASE_CODES,
-  MYANMAR_PERCENTAGE_CODES,
+  STANDARD_TARIFF_BASE_CODES,
+  STANDARD_TARIFF_PERCENTAGE_CODES,
   getDefaultPercentageDependencies,
+  getChargeDefinition,
+  normalizePercentageAppliesTo,
 } from './chargeMaster';
 
 function calculateBillingDays(billingPeriod = {}) {
@@ -24,6 +26,36 @@ function getCategoryCode(category = {}) {
   return category.category_code || category.categoryCode || category.code || '';
 }
 
+function getCategoryChargeType(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = category.charge_type
+    || category.chargeType
+    || getChargeDefinition(categoryCode)?.chargeType
+    || '';
+
+  if (chargeType) {
+    return String(chargeType).toLowerCase();
+  }
+
+  if (STANDARD_TARIFF_PERCENTAGE_CODES.includes(categoryCode)) {
+    return 'percentage';
+  }
+
+  if (categoryCode === 'KWH_FIXED_CHARGE') {
+    return 'unit';
+  }
+
+  if (categoryCode === 'KVA_PER_UNIT_CHARGE' || categoryCode === 'KVA_DEMAND_CHARGE') {
+    return 'demand';
+  }
+
+  if (categoryCode === 'SERVICE_CHARGE') {
+    return 'fixed';
+  }
+
+  return '';
+}
+
 function isBaseChargeCategory(category = {}) {
   const value = category.is_base_charge ?? category.isBaseCharge;
   if (typeof value === 'string') {
@@ -35,59 +67,63 @@ function isBaseChargeCategory(category = {}) {
 
 function getPercentageAppliesTo(category = {}) {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
-
-  if (Array.isArray(appliesTo)) {
-    return appliesTo.filter(Boolean);
-  }
-
-  if (typeof appliesTo === 'string') {
-    try {
-      const parsed = JSON.parse(appliesTo);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(Boolean);
-      }
-    } catch (error) {
-      return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
-    }
-  }
-
-  return [];
+  return normalizePercentageAppliesTo(appliesTo);
 }
 
 function isDailyRate(rate = {}) {
   return rate.rate_type === 'DAILY' || rate.rateType === 'DAILY';
 }
 
-function isMyanmarBaseCharge(categoryCode = '') {
-  return MYANMAR_BASE_CODES.includes(categoryCode);
+function isStandardTariffBaseCharge(categoryCode = '') {
+  return STANDARD_TARIFF_BASE_CODES.includes(categoryCode);
 }
 
-function isMyanmarPercentageCharge(categoryCode = '') {
-  return MYANMAR_PERCENTAGE_CODES.includes(categoryCode);
+function isStandardTariffPercentageCharge(categoryCode = '') {
+  return STANDARD_TARIFF_PERCENTAGE_CODES.includes(categoryCode);
 }
 
-function calculateMyanmarBaseAmount({
-  categoryCode,
+function isStandardTariffBaseCategory(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = getCategoryChargeType(category);
+
+  if (chargeType === 'percentage') {
+    return false;
+  }
+
+  return isBaseChargeCategory(category)
+    || isStandardTariffBaseCharge(categoryCode)
+    || ['unit', 'demand', 'fixed'].includes(chargeType);
+}
+
+function isStandardTariffPercentageCategory(category = {}) {
+  const categoryCode = getCategoryCode(category);
+  const chargeType = getCategoryChargeType(category);
+
+  return chargeType === 'percentage'
+    || (!isBaseChargeCategory(category) && isStandardTariffPercentageCharge(categoryCode));
+}
+
+function calculateStandardTariffBaseAmount({
+  category,
   rate,
   totalConsumption,
   kvaDemand,
   billingPeriod,
 }) {
-  if (categoryCode === 'KWH_FIXED_CHARGE') {
-    return totalConsumption * getRateValue(rate);
-  }
+  const chargeType = getCategoryChargeType(category);
 
-  if (categoryCode === 'KVA_PER_UNIT_CHARGE' || categoryCode === 'KVA_DEMAND_CHARGE') {
-    return kvaDemand * getRateValue(rate);
+  switch (chargeType) {
+    case 'unit':
+      return totalConsumption * getRateValue(rate);
+    case 'demand':
+      return kvaDemand * getRateValue(rate);
+    case 'fixed':
+      return isDailyRate(rate)
+        ? getRateValue(rate) * calculateBillingDays(billingPeriod)
+        : getRateValue(rate);
+    default:
+      return getRateValue(rate);
   }
-
-  if (categoryCode === 'SERVICE_CHARGE') {
-    return isDailyRate(rate)
-      ? getRateValue(rate) * calculateBillingDays(billingPeriod)
-      : getRateValue(rate);
-  }
-
-  return getRateValue(rate);
 }
 
 function getPercentageBaseAmount(category = {}, calculatedCharges = {}, subtotal = 0) {
@@ -107,7 +143,7 @@ function getPercentageBaseAmount(category = {}, calculatedCharges = {}, subtotal
   );
 }
 
-function calculateMyanmarBill({
+function calculateStandardTariffBill({
   consumptionData = {},
   kvaDemand = 0,
   categories = [],
@@ -117,7 +153,7 @@ function calculateMyanmarBill({
 } = {}) {
   const baseResult = categories.reduce((result, category) => {
     const categoryCode = getCategoryCode(category);
-    if (!isBaseChargeCategory(category) || !isMyanmarBaseCharge(categoryCode)) {
+    if (!isStandardTariffBaseCategory(category)) {
       return result;
     }
 
@@ -126,8 +162,8 @@ function calculateMyanmarBill({
       return result;
     }
 
-    const amount = calculateMyanmarBaseAmount({
-      categoryCode,
+    const amount = calculateStandardTariffBaseAmount({
+      category,
       rate,
       totalConsumption,
       kvaDemand,
@@ -150,7 +186,7 @@ function calculateMyanmarBill({
 
   const calculatedCharges = categories.reduce((charges, category) => {
     const categoryCode = getCategoryCode(category);
-    if (isBaseChargeCategory(category) || !isMyanmarPercentageCharge(categoryCode)) {
+    if (!isStandardTariffPercentageCategory(category)) {
       return charges;
     }
 
@@ -181,9 +217,9 @@ function calculateMyanmarBill({
     calculatedCharges,
     ratesUsed,
     subtotal: baseResult.subtotal,
-    calculationMode: 'MYANMAR',
+    calculationMode: 'STANDARD_TARIFF',
   };
 }
 
-export { calculateMyanmarBill };
-export default calculateMyanmarBill;
+export { calculateStandardTariffBill };
+export default calculateStandardTariffBill;

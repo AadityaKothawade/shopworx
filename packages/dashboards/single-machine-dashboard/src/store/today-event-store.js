@@ -6,11 +6,10 @@ import {
   getTerminalPlans,
 } from '../service/planning.service';
 import {
-  getFirstFiniteTimestamp,
-} from '../utils/number.util';
+  getSelectedDashboardMachines,
+} from '../utils/machine.util';
 import {
   getPlanEndTimestamp,
-  getPlanScheduledEndTimestamp,
   getPlanScheduledStartTimestamp,
   getPlanStartTimestamp,
   hasPlanTimelineStart,
@@ -22,10 +21,10 @@ import {
 import { getPlanningEtaTimestamp } from '../utils/production.util';
 
 const DAY_IN_MS = 86400000;
-const COMPLETED_PLAN_COLOR = '#007bff';
-const ABORTED_PLAN_COLOR = '#bf0025';
+const COMPLETED_PLAN_COLOR = '#2900bf';
+const ABORTED_PLAN_COLOR = '#2900bf';
 const CURRENT_PLAN_COLOR = '#038F33';
-const NEXT_PLAN_COLOR = '#ffc107';
+const NEXT_PLAN_COLOR = '#565656';
 
 const asArray = (value) => {
   if (Array.isArray(value)) {
@@ -101,10 +100,7 @@ const getCurrentPlanEnd = ({
     return currentTime + (etaSeconds * 1000);
   }
 
-  return getFirstFiniteTimestamp(
-    dashboardState.productionstatus?.eta,
-    getPlanEndTimestamp(currentPlan),
-  );
+  return dashboardState.productionstatus?.eta || getPlanEndTimestamp(currentPlan);
 };
 
 const getTerminalPlanSegments = ({
@@ -170,27 +166,15 @@ const getNextPlanSegments = ({
 
   return scheduledPlans
     .map((plan, index) => {
-      const scheduledStart = getFirstFiniteTimestamp(
-        plan.scheduledstart,
-        getPlanScheduledStartTimestamp(plan),
-      );
-      const scheduledEnd = getFirstFiniteTimestamp(
-        plan.scheduledend,
-        getPlanScheduledEndTimestamp(plan),
-      );
-      const followingStart = getFirstFiniteTimestamp(
-        getPlanScheduledStartTimestamp(scheduledPlans[index + 1]),
-      );
+      const scheduledStart = plan.scheduledstart || getPlanScheduledStartTimestamp(plan);
+      const scheduledEnd = plan.scheduledend || plan.actualend;
+      const followingStart = getPlanScheduledStartTimestamp(scheduledPlans[index + 1]);
 
       const start = hasCurrentPlan
         ? Math.max(currentPlanEnd, scheduledStart || currentPlanEnd)
         : scheduledStart;
 
-      const end = getFirstFiniteTimestamp(
-        scheduledEnd,
-        followingStart,
-        shiftEnd,
-      );
+      const end = scheduledEnd || followingStart || shiftEnd;
 
       return getPlanSegment({
         plan,
@@ -287,7 +271,12 @@ const buildPlanningEventTimeline = (terminalPlans = null, state = {}, getters = 
     currentTime,
     dashboardState: safeState,
   });
-  const hasCurrentPlan = Boolean(currentPlan && currentPlanStart && currentPlanEnd);
+  const hasCurrentPlan = Boolean(
+    currentPlan
+    && currentPlanStart
+    && currentPlanEnd
+    && !isTerminalPlanStatus(currentPlan?.status),
+  );
   const terminalSegments = getTerminalPlanSegments({
     terminalPlans: asArray(terminalPlans),
     shiftStart: timelineStart,
@@ -339,10 +328,19 @@ export default {
   },
 
   actions: {
-    async GET_TODAY_DOWNTIME_DATA({ commit, dispatch, rootState }) {
+    async GET_TODAY_DOWNTIME_DATA({
+      commit,
+      dispatch,
+      rootState,
+    }) {
       const dashboardState = rootState.singleMachineDashboard || {};
       const today = Number(dashboardState.currentDate || moment().format('YYYYMMDD'));
-      const machineName = dashboardState.machinedata?.machinename
+      const { statusMachine } = getSelectedDashboardMachines(
+        dashboardState.machines,
+        dashboardState,
+      );
+      const machineName = statusMachine?.machinename
+        || dashboardState.machinedata?.machinename
         || dashboardState.machineName;
 
       if (!today || !machineName) {
@@ -393,6 +391,7 @@ export default {
           shiftStart,
           shiftEnd,
           inProgressPlanId,
+          config: dashboardState.config,
         });
 
         terminalPlans = planningWindow.terminalPlans;
@@ -472,6 +471,7 @@ export default {
         machineName,
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
+        config: dashboardState.config,
       });
     },
 
@@ -501,6 +501,7 @@ export default {
         machineName,
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
+        config: dashboardState.config,
       });
     },
 
@@ -523,6 +524,7 @@ export default {
         shiftStart,
         shiftEnd: shiftStart + DAY_IN_MS,
         currentDate,
+        config: rootState.singleMachineDashboard?.config,
       });
     },
   },

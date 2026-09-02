@@ -6,6 +6,7 @@
 /* eslint-disable max-classes-per-file, no-plusplus, no-await-in-loop, no-restricted-syntax, max-len, no-restricted-globals, no-continue */
 
 import SessionService from '@shopworx/services/util/session.service';
+import ApiService from '@shopworx/services/api/api.service';
 import {
   CostCategory,
   RateMaster,
@@ -15,84 +16,36 @@ import {
   DGConsumptionData,
 } from '../types';
 import appConfig from '../config/appConfig';
-import { resolveBillingMode, isTimeOfUseBillingMode, isMyanmarBillingMode } from '../utils/billingMode';
-import { calculateThailandTouBill } from '../utils/thailandBilling';
-import { calculateMyanmarBill } from '../utils/myanmarBilling';
-import { THAILAND_DEMAND_CODES, THAILAND_UNIT_CODES } from '../utils/chargeMaster';
+import { resolveBillingMode, isTimeOfUseBillingMode, isStandardTariffBillingMode } from '../utils/billingMode';
+import { calculateTimeOfUseBill } from '../utils/timeOfUseBilling';
+import { calculateStandardTariffBill } from '../utils/standardTariffBilling';
+import {
+  TIME_OF_USE_DEMAND_CODES,
+  TIME_OF_USE_UNIT_CODES,
+  normalizePercentageAppliesTo,
+} from '../utils/chargeMaster';
 
 const TIME_OF_USE_ONLY_CHARGE_CODES = new Set([
-  ...THAILAND_UNIT_CODES,
-  ...THAILAND_DEMAND_CODES,
+  ...TIME_OF_USE_UNIT_CODES,
+  ...TIME_OF_USE_DEMAND_CODES,
   'OIL_SURCHARGE',
-  'THAILAND_OIL_SURCHARGE',
+  '',
   'BILLING_UNIT_COST',
-  'THAILAND_BILLING_UNIT_COST',
+  '',
 ]);
-
-const STANDARD_BASE_CHARGE_CODES = [
-  'KWH_FIXED_CHARGE',
-  'KVA_DEMAND_CHARGE',
-  'KVA_PER_UNIT_CHARGE',
-  'SERVICE_CHARGE',
-];
-
-const STANDARD_PERCENTAGE_CHARGE_CODES = [
-  'ADMINISTRATION_FEES',
-  'COMMERCIAL_TAX',
-  'VAT',
-  'REA',
-  'EWURA',
-];
-
-const STANDARD_CHARGE_CODES = [
-  ...STANDARD_BASE_CHARGE_CODES,
-  ...STANDARD_PERCENTAGE_CHARGE_CODES,
-];
-
-const STANDARD_PERCENTAGE_DEPENDENCIES = {
-  ADMINISTRATION_FEES: ['KWH_FIXED_CHARGE', 'KVA_DEMAND_CHARGE', 'KVA_PER_UNIT_CHARGE', 'SERVICE_CHARGE'],
-  COMMERCIAL_TAX: ['ADMINISTRATION_FEES'],
-};
 
 // API Configuration
 const getApiBaseUrl = () => {
-  const configuredBaseUrl = appConfig.getApiBaseUrl();
+  if (typeof window !== 'undefined') {
+    return window.location.origin;
+  }
 
+  const configuredBaseUrl = appConfig.getApiBaseUrl();
   if (configuredBaseUrl) {
     return configuredBaseUrl;
   }
 
-  // In browser environment, dynamically determine API URL
-  if (typeof window !== 'undefined') {
-    const currentHost = window.location.hostname;
-    const currentProtocol = window.location.protocol;
-
-    // Development mode detection (localhost or 127.0.0.1)
-    if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
-      // Use proxy in development
-      return 'http://localhost:8081';
-    }
-
-    // Production mode - use current server without port (Apache2 proxy)
-    // This works with Apache2 reverse proxy/load balancer setup
-    return `${currentProtocol}//${currentHost}`;
-  }
-
-  // Final fallback
-  return 'http://repo.shopworx.io:1015';
-};
-
-// Debug function to show current API configuration
-const debugApiConfig = () => {
-  if (typeof window !== 'undefined') {
-    console.log('🔧 API Configuration Debug:');
-    console.log('  Current Host:', window.location.hostname);
-    console.log('  Current Port:', window.location.port);
-    console.log('  Current Protocol:', window.location.protocol);
-    console.log('  Detected API URL:', getApiBaseUrl());
-    console.log('  Environment:', process.env.NODE_ENV);
-    console.log('  Setup: Apache2 Proxy (no port needed)');
-  }
+  return '';
 };
 
 const API_CONFIG = {
@@ -110,51 +63,48 @@ const API_CONFIG = {
     DG_CONSUMPTION_SUMMARY: '/server/elements/dg_consumption_summary/records',
     DG_BILLING_RECORDS: '/server/elements/dg_billing_records/records',
   },
-  SITE_NAME: appConfig.getSiteName() || 'tanzania',
   TIMEOUT: 30000, // 30 seconds
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000, // 1 second
 };
 
-const getSiteName = () => appConfig.getSiteName() || 'tanzania';
+const BILLING_RECORD_API_FIELDS = new Set([
+  'assetid',
+  'asset_id',
+  'billing_period_start',
+  'billing_period_end',
+  'total_consumption',
+  'initial_reading',
+  'final_reading',
+  'tou_breakdown',
+  'demand_breakdown',
+  'kva_demand',
+  'kva_demand_charges',
+  'charge_breakdown',
+  'actual_bill_amount',
+  'actual_kwh_from_bill',
+  'oil_surcharge_rate',
+  'service_charge',
+  'unit_cost_for_billing',
+  'calculation_mode',
+  'variance',
+  'rates_used',
+  'notes',
+  'created_by',
+  'created_at',
+  'updated_at',
+  'is_active',
+]);
 
-const withBillingRecordDefaults = (data) => ({
-  assetid: 0,
-  ...data,
-  siteName: getSiteName(),
-});
+const sanitizeApiPayload = (payload = {}, allowedFields = new Set()) => Object.fromEntries(
+  Object.entries(payload)
+    .filter(([key]) => allowedFields.has(key)),
+);
 
 const getPercentageAppliesTo = (category = {}) => {
   const appliesTo = category.percentage_applies_to || category.percentageAppliesTo || [];
-
-  if (Array.isArray(appliesTo)) {
-    return appliesTo;
-  }
-
-  if (typeof appliesTo === 'string') {
-    try {
-      const parsed = JSON.parse(appliesTo);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      return appliesTo.split(',').map((value) => value.trim()).filter(Boolean);
-    }
-  }
-
-  return [];
+  return normalizePercentageAppliesTo(appliesTo);
 };
-
-const buildFallbackStandardCategory = (categoryCode, index) => ({
-  category_code: categoryCode,
-  category_name: categoryCode
-    .toLowerCase()
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' '),
-  is_base_charge: STANDARD_BASE_CHARGE_CODES.includes(categoryCode),
-  calculation_order: 100 + index,
-  is_active: true,
-  percentage_applies_to: STANDARD_PERCENTAGE_DEPENDENCIES[categoryCode] || [],
-});
 
 const getRateCategoryCode = (rate = {}) => (
   rate.cost_category
@@ -170,10 +120,41 @@ const getSessionHeaders = () => {
 };
 
 /**
- * HTTP Client Utility
+ * Billing API Service
  * Handles API requests with retry logic and error handling
  */
-class HttpClient {
+class BillingApiService {
+  static getRequestConfig(options = {}) {
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...getSessionHeaders(),
+      ...options.headers,
+    };
+
+    return {
+      ...options,
+      headers,
+      timeout: options.timeout || API_CONFIG.TIMEOUT,
+    };
+  }
+
+  static getResponseData(response) {
+    return response?.data ?? response;
+  }
+
+  static getErrorMessage(error) {
+    if (error?.response) {
+      const responseData = typeof error.response.data === 'string'
+        ? error.response.data
+        : JSON.stringify(error.response.data || {});
+
+      return `HTTP ${error.response.status}: ${error.response.statusText || responseData}`;
+    }
+
+    return error?.message || 'Unknown API error';
+  }
+
   /**
    * Makes HTTP request with retry logic
    * @param {string} url - Request URL
@@ -181,33 +162,23 @@ class HttpClient {
    * @returns {Promise<Object>} Response data
    */
   static async request(url, options = {}) {
-    const config = {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        ...getSessionHeaders(),
-        ...options.headers,
-      },
-      mode: 'cors',
-      timeout: API_CONFIG.TIMEOUT,
-      ...options,
-    };
+    const method = (options.method || 'GET').toUpperCase();
+    const data = options.data || options.body || {};
+    const config = this.getRequestConfig(options);
 
     let lastError;
     for (let attempt = 1; attempt <= API_CONFIG.RETRY_ATTEMPTS; attempt++) {
       try {
-        const response = await fetch(url, config);
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return data;
+        const response = await ApiService.getAxiosInstance()({
+          ...config,
+          method,
+          url,
+          data,
+        });
+        return this.getResponseData(response);
       } catch (error) {
         lastError = error;
-        console.warn(`API request attempt ${attempt} failed:`, error.message);
+        console.warn(`API request attempt ${attempt} failed:`, this.getErrorMessage(error));
 
         if (attempt < API_CONFIG.RETRY_ATTEMPTS) {
           await this.delay(API_CONFIG.RETRY_DELAY * attempt);
@@ -215,7 +186,7 @@ class HttpClient {
       }
     }
 
-    throw new Error(`API request failed after ${API_CONFIG.RETRY_ATTEMPTS} attempts: ${lastError.message}`);
+    throw new Error(`API request failed after ${API_CONFIG.RETRY_ATTEMPTS} attempts: ${this.getErrorMessage(lastError)}`);
   }
 
   /**
@@ -277,7 +248,7 @@ class HttpClient {
 
     return this.request(url.toString(), {
       method: 'POST',
-      body: JSON.stringify(withBillingRecordDefaults(data)),
+      data,
     });
   }
 
@@ -292,7 +263,7 @@ class HttpClient {
 
     return this.request(url.toString(), {
       method: 'PUT',
-      body: JSON.stringify(withBillingRecordDefaults(data)),
+      data,
     });
   }
 
@@ -518,7 +489,7 @@ export class CostCategoriesService {
    */
   static async getAllCategories() {
     try {
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.COST_CATEGORIES);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.COST_CATEGORIES);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const categories = response.results || response.data || response;
@@ -537,7 +508,7 @@ export class CostCategoriesService {
   static async getActiveCategories() {
     try {
       const query = { is_active: true };
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.COST_CATEGORIES, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.COST_CATEGORIES, query);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const categories = response.results || response.data || response;
 
@@ -562,7 +533,7 @@ export class CostCategoriesService {
         updated_at: DateUtils.now(),
       };
 
-      const response = await HttpClient.post(API_CONFIG.ENDPOINTS.COST_CATEGORIES, data);
+      const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.COST_CATEGORIES, data);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       return response.results || response.data || response;
     } catch (error) {
@@ -581,6 +552,7 @@ export class CostCategoriesService {
     try {
       const data = {
         ...updateData,
+        assetid: 0,
         updated_at: DateUtils.now(),
       };
 
@@ -588,7 +560,7 @@ export class CostCategoriesService {
       const objectId = updateData._id || id;
       const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${objectId}`;
 
-      const response = await HttpClient.put(endpoint, data);
+      const response = await BillingApiService.put(endpoint, data);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const result = response.results || response.data || response;
@@ -609,7 +581,7 @@ export class CostCategoriesService {
     try {
       // Use the specific record endpoint: /server/elements/cost_categories/records/{id}
       const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${id}`;
-      const response = await HttpClient.get(endpoint);
+      const response = await BillingApiService.get(endpoint);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const category = response.results || response.data || response;
@@ -634,7 +606,23 @@ export class CostCategoriesService {
       };
 
       const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${id}`;
-      await HttpClient.put(endpoint, data);
+      await BillingApiService.put(endpoint, data);
+      return true;
+    } catch (error) {
+      console.error('Error deleting cost category:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Permanently deletes a cost category
+   * @param {string} id - Category ID
+   * @returns {Promise<boolean>} Success status
+   */
+  static async hardDeleteCategory(id) {
+    try {
+      const endpoint = `${API_CONFIG.ENDPOINTS.COST_CATEGORIES}/${id}`;
+      await BillingApiService.delete(endpoint);
       return true;
     } catch (error) {
       console.error('Error deleting cost category:', error);
@@ -653,7 +641,7 @@ export class RealBusinessHoursService {
 
     url.searchParams.append('sortquery', 'sortindex==1');
 
-    const response = await HttpClient.request(url.toString());
+    const response = await BillingApiService.request(url.toString());
     const records = response.results || response.data || response;
     const businessHoursRecords = Array.isArray(records) ? records : [];
     const timezoneRecord = businessHoursRecords.find((record) => record?.tz) || null;
@@ -688,6 +676,7 @@ export class RealBillingAppConfigService {
       currencyDecimalPlaces: parseInt(record.currency_decimal_places, 10) || 2,
       timeOfUse: record.time_of_use === true,
       splitDemandByTouPeriod: record.split_demand_by_tou_period === true,
+      useTouUnitCost: record.use_tou_unit_cost !== false,
       isActive: record.is_active !== false,
       createdAt: record.created_at ? DateUtils.fromUTCTimestamp(record.created_at) : null,
       updatedAt: record.updated_at ? DateUtils.fromUTCTimestamp(record.updated_at) : null,
@@ -702,12 +691,13 @@ export class RealBillingAppConfigService {
       currency_decimal_places: parseInt(config.currencyDecimalPlaces, 10) || 2,
       time_of_use: config.timeOfUse === true,
       split_demand_by_tou_period: config.splitDemandByTouPeriod === true,
+      use_tou_unit_cost: config.useTouUnitCost !== false,
       is_active: config.isActive !== false,
     };
   }
 
   static async getActiveConfig() {
-    const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
+    const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
       is_active: true,
     });
     const records = response.results || response.data || response;
@@ -722,17 +712,18 @@ export class RealBillingAppConfigService {
   static async saveConfig(config) {
     const data = {
       ...this.transformToAPI(config),
+      assetid: 0,
       updated_at: DateUtils.now(),
     };
 
     if (config._id || config.id) {
       const objectId = config._id || config.id;
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG}/${objectId}`;
-      await HttpClient.put(endpoint, data);
+      await BillingApiService.put(endpoint, data);
       return this.getActiveConfig();
     }
 
-    const response = await HttpClient.post(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
+    const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.BILLING_APP_CONFIG, {
       ...data,
       created_at: DateUtils.now(),
     });
@@ -752,7 +743,7 @@ export class RealRateMasterService {
    */
   static async getAllRates() {
     try {
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RATES);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_RATES);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rates = response.results || response.data || response;
 
@@ -771,7 +762,7 @@ export class RealRateMasterService {
   static async getRatesByCategory(costCategory) {
     try {
       const query = { cost_category: costCategory, is_active: true };
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RATES, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_RATES, query);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rates = response.results || response.data || response;
 
@@ -798,14 +789,21 @@ export class RealRateMasterService {
         effective_to: { $gte: effectiveDate },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RATES, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_RATES, query);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rates = response.results || response.data || response;
 
       if (rates.length === 0) return null;
 
-      // Return the first matching rate (should be only one due to business rules)
-      const rate = rates[0];
+      const toEffectiveDate = (rate) => {
+        const value = rate.effective_from || rate.effectiveFrom;
+        if (!value) return 0;
+        if (/^\d{8}$/.test(String(value))) return parseInt(value, 10);
+        return DateUtils.toYYYYMMDD(value);
+      };
+      const rate = [...rates].sort((a, b) => (
+        toEffectiveDate(b) - toEffectiveDate(a)
+      ))[0];
       return mapRateMaster(rate);
     } catch (error) {
       console.error('Error fetching effective rate:', error);
@@ -832,7 +830,7 @@ export class RealRateMasterService {
         is_active: rateData.isActive !== false,
       };
 
-      const response = await HttpClient.post(API_CONFIG.ENDPOINTS.BILLING_RATES, data);
+      const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.BILLING_RATES, data);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const createdRate = response.results || response.data || response;
 
@@ -852,6 +850,7 @@ export class RealRateMasterService {
   static async updateRate(id, updateData) {
     try {
       const data = {
+        assetid: 0,
         updated_at: DateUtils.now(),
       };
 
@@ -880,7 +879,7 @@ export class RealRateMasterService {
       // Use _id for the endpoint if available, otherwise use id
       const objectId = updateData._id || id;
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RATES}/${objectId}`;
-      await HttpClient.put(endpoint, data);
+      await BillingApiService.put(endpoint, data);
       return RealRateMasterService.getRateById(objectId);
     } catch (error) {
       console.error('Error updating rate:', error);
@@ -897,7 +896,7 @@ export class RealRateMasterService {
     try {
       // Use the specific record endpoint: /server/elements/billing_rates/records/{id}
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RATES}/${id}`;
-      const response = await HttpClient.get(endpoint);
+      const response = await BillingApiService.get(endpoint);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const rate = response.results || response.data || response;
@@ -923,12 +922,13 @@ export class RealRateMasterService {
       }
 
       const data = {
+        assetid: 0,
         is_active: false,
         updated_at: DateUtils.now(),
       };
 
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RATES}/${id}`;
-      await HttpClient.put(endpoint, data);
+      await BillingApiService.put(endpoint, data);
       return true;
     } catch (error) {
       console.error('Error deleting rate:', error);
@@ -956,7 +956,7 @@ export class RealBillingRecordsService {
         ],
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const records = response.results || response.data || response;
 
@@ -980,7 +980,7 @@ export class RealBillingRecordsService {
         billing_period_end: { $gte: DateUtils.toYYYYMMDD(startDate) },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.BILLING_RECORDS, query);
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const records = response.results || response.data || response;
 
@@ -998,8 +998,11 @@ export class RealBillingRecordsService {
    */
   static async createRecord(recordData) {
     try {
-      const data = this.transformToAPI(recordData);
-      const response = await HttpClient.post(API_CONFIG.ENDPOINTS.BILLING_RECORDS, data);
+      const data = sanitizeApiPayload(
+        this.transformToAPI(recordData),
+        BILLING_RECORD_API_FIELDS,
+      );
+      const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.BILLING_RECORDS, data);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const createdRecord = response.results || response.data || response;
@@ -1019,15 +1022,18 @@ export class RealBillingRecordsService {
    */
   static async updateRecord(id, updateData) {
     try {
-      const data = {
-        ...this.transformToAPI(updateData),
-        updated_at: DateUtils.now(),
-      };
+      const data = sanitizeApiPayload(
+        {
+          ...this.transformToAPI(updateData),
+          updated_at: DateUtils.now(),
+        },
+        BILLING_RECORD_API_FIELDS,
+      );
 
       // Use _id for the endpoint if available, otherwise use id
       const objectId = updateData._id || id;
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RECORDS}/${objectId}`;
-      const response = await HttpClient.put(endpoint, data);
+      const response = await BillingApiService.put(endpoint, data);
       const updatedRecord = response?.results || response?.data || response;
 
       if (this.isApiBillingRecord(updatedRecord)) {
@@ -1059,8 +1065,6 @@ export class RealBillingRecordsService {
    * @returns {BillingRecord} Transformed record
    */
   static transformFromAPI(apiRecord) {
-    console.log('🔄 Transforming API record:', apiRecord);
-
     // Parse charge_breakdown if it's a JSON string
     let calculatedCharges = {};
     if (apiRecord.charge_breakdown) {
@@ -1103,12 +1107,6 @@ export class RealBillingRecordsService {
       || 0,
     );
 
-    console.log('📊 Consumption data mapping:', {
-      'apiRecord.total_consumption': apiRecord.total_consumption,
-      'apiRecord.totalConsumption': apiRecord.totalConsumption,
-      'parsed totalConsumption': totalConsumption,
-    });
-
     // Normalize consumption data to ensure consistent field names
     const normalizedConsumptionData = {
       totalConsumption,
@@ -1143,8 +1141,10 @@ export class RealBillingRecordsService {
     });
 
     transformedRecord.kvaDemandCharges = parseFloat(apiRecord.kva_demand_charges) || 0;
-    transformedRecord.thailandUnits = normalizedConsumptionData.touBreakdown;
-    transformedRecord.thailandDemand = normalizedConsumptionData.demandBreakdown;
+    transformedRecord.assetid = apiRecord.assetid ?? apiRecord.assetId ?? 0;
+    transformedRecord.assetId = transformedRecord.assetid;
+    transformedRecord.timeOfUseUnits = normalizedConsumptionData.touBreakdown;
+    transformedRecord.timeOfUseDemand = normalizedConsumptionData.demandBreakdown;
     transformedRecord.oilSurchargeRate = parseFloat(apiRecord.oil_surcharge_rate) || 0;
     transformedRecord.serviceCharge = parseFloat(apiRecord.service_charge) || 0;
     transformedRecord.unitCostForBilling = parseFloat(apiRecord.unit_cost_for_billing) || 0;
@@ -1152,8 +1152,6 @@ export class RealBillingRecordsService {
       || (Object.keys(normalizedConsumptionData.touBreakdown || {}).length > 0 ? 'TIME_OF_USE' : undefined);
     transformedRecord.notes = apiRecord.notes || '';
     transformedRecord.updatedAt = apiRecord.updated_at ? DateUtils.fromUTCTimestamp(apiRecord.updated_at) : null;
-
-    console.log('✅ Transformed record:', transformedRecord);
     return transformedRecord;
   }
 
@@ -1164,21 +1162,15 @@ export class RealBillingRecordsService {
    */
   static async getRecordById(id) {
     try {
-      console.log('🔍 Fetching billing record by ID:', id);
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RECORDS}/${id}`;
-      const response = await HttpClient.get(endpoint);
-
-      console.log('📡 Raw API response:', response);
+      const response = await BillingApiService.get(endpoint);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const record = response.results || response.data || response;
 
       if (!record) {
-        console.log('❌ No record found in API response');
         return null;
       }
-
-      console.log('📋 Raw record from API:', record);
       return this.transformFromAPI(record);
     } catch (error) {
       console.error('Error fetching billing record by ID:', error);
@@ -1201,9 +1193,7 @@ export class RealBillingRecordsService {
     try {
       const endpoint = `${API_CONFIG.ENDPOINTS.BILLING_RECORDS}/${recordId}`;
 
-      await HttpClient.delete(endpoint);
-
-      console.log('---> Billing record permanently deleted');
+      await BillingApiService.delete(endpoint);
       return true;
     } catch (error) {
       console.error('---> Error deleting billing record:', error);
@@ -1223,16 +1213,21 @@ export class RealBillingRecordsService {
     };
 
     return {
+      assetid: recordData.assetid ?? recordData.assetId ?? 0,
       billing_period_start: DateUtils.toYYYYMMDD(recordData.billingPeriod.startDate),
       billing_period_end: DateUtils.toYYYYMMDD(recordData.billingPeriod.endDate),
       total_consumption: toDoubleValue(recordData.consumptionData.totalConsumption),
       initial_reading: recordData.consumptionData.initialReading || 0,
       final_reading: recordData.consumptionData.finalReading || 0,
-      tou_breakdown: recordData.consumptionData.touBreakdown || recordData.thailandUnits || {},
-      demand_breakdown: recordData.consumptionData.demandBreakdown || recordData.thailandDemand || {},
+      tou_breakdown: recordData.consumptionData.touBreakdown
+        || recordData.timeOfUseUnits
+        || {},
+      demand_breakdown: recordData.consumptionData.demandBreakdown
+        || recordData.timeOfUseDemand
+        || {},
       kva_demand: recordData.kvaDemand,
       kva_demand_charges: recordData.kvaDemandCharges || 0,
-      charge_breakdown: recordData.calculatedCharges,
+      charge_breakdown: JSON.stringify(recordData.calculatedCharges || {}),
       actual_bill_amount: recordData.actualBillAmount,
       actual_kwh_from_bill: toDoubleValue(recordData.actualKwhFromBill),
       oil_surcharge_rate: recordData.oilSurchargeRate || 0,
@@ -1240,7 +1235,7 @@ export class RealBillingRecordsService {
       unit_cost_for_billing: recordData.unitCostForBilling || 0,
       calculation_mode: recordData.calculationMode,
       variance: recordData.variance,
-      rates_used: recordData.ratesUsed || [],
+      rates_used: JSON.stringify(recordData.ratesUsed || []),
       notes: recordData.notes || '',
       created_by: recordData.createdBy,
       created_at: recordData.createdAt ? new Date(recordData.createdAt).getTime() : DateUtils.now(),
@@ -1263,13 +1258,6 @@ export class RealBillingCalculationService {
    */
   static async calculateBill(consumptionData, kvaDemand, billingDate = new Date(), options = {}) {
     try {
-      console.log('🧮 Starting bill calculation with:', {
-        consumptionData,
-        kvaDemand,
-        billingDate,
-        options,
-      });
-
       // Validate inputs
       if (!consumptionData) {
         throw new Error('Consumption data is required');
@@ -1285,24 +1273,18 @@ export class RealBillingCalculationService {
         consumptionData,
         billData: {
           calculationMode: options.billingMode,
-          thailandUnits: options.tariffData?.unitLines,
+          timeOfUseUnits: options.tariffData?.unitLines,
         },
         configMode: options.configMode,
       });
-      const isThailandMode = isTimeOfUseBillingMode(resolvedBillingMode)
+      const isTimeOfUseMode = isTimeOfUseBillingMode(resolvedBillingMode)
         || options.tariffMode === 'TIME_OF_USE';
-      const thailandUnitLines = options.tariffData?.unitLines || consumptionData.touBreakdown || {};
-      const thailandTotalConsumption = Object.values(thailandUnitLines).reduce((sum, line) => sum + (parseFloat(line?.units) || 0), 0);
-      const effectiveTotalConsumption = isThailandMode && thailandTotalConsumption > 0
-        ? thailandTotalConsumption
+      const timeOfUseUnitLines = options.tariffData?.unitLines || consumptionData.touBreakdown || {};
+      const timeOfUseTotalConsumption = Object.values(timeOfUseUnitLines)
+        .reduce((sum, line) => sum + (parseFloat(line?.units) || 0), 0);
+      const effectiveTotalConsumption = isTimeOfUseMode && timeOfUseTotalConsumption > 0
+        ? timeOfUseTotalConsumption
         : totalConsumption;
-
-      console.log('🔍 Consumption data validation:', {
-        consumptionData,
-        'consumptionData.totalConsumption': consumptionData.totalConsumption,
-        'consumptionData.total_consumption': consumptionData.total_consumption,
-        'parsed totalConsumption': totalConsumption,
-      });
 
       if (isNaN(effectiveTotalConsumption) || effectiveTotalConsumption <= 0) {
         console.error('❌ Invalid consumption data structure:', consumptionData);
@@ -1315,48 +1297,54 @@ export class RealBillingCalculationService {
         throw new Error(`Invalid kVA demand: ${kvaDemand} (expected positive number)`);
       }
 
+      const loadedRates = Array.isArray(options.rates) && options.rates.length
+        ? options.rates
+        : null;
+      const toEffectiveDate = (rate) => {
+        const value = rate.effective_from || rate.effectiveFrom;
+        if (!value) return 0;
+        if (/^\d{8}$/.test(String(value))) return parseInt(value, 10);
+        return DateUtils.toYYYYMMDD(value);
+      };
+      const effectiveDate = DateUtils.toYYYYMMDD(billingDate);
+      const getLoadedEffectiveRate = (categoryCode) => {
+        if (!loadedRates) return null;
+
+        return [...loadedRates]
+          .filter((rate) => {
+            const costCategory = rate.costCategory || rate.cost_category;
+            const active = rate.isActive !== false && rate.is_active !== false;
+            const effectiveTo = rate.effective_to || rate.effectiveTo;
+            return active
+              && costCategory === categoryCode
+              && toEffectiveDate(rate) <= effectiveDate
+              && effectiveTo
+              && DateUtils.toYYYYMMDD(effectiveTo) >= effectiveDate;
+          })
+          .sort((a, b) => toEffectiveDate(b) - toEffectiveDate(a))[0] || null;
+      };
+
       // Get active cost categories to determine calculation order
-      const categories = await CostCategoriesService.getActiveCategories();
-      let calculationCategories = isThailandMode
+      const categories = Array.isArray(options.activeCategories) && options.activeCategories.length
+        ? options.activeCategories
+        : await CostCategoriesService.getActiveCategories();
+      const calculationCategories = isTimeOfUseMode
         ? categories
         : categories.filter((category) => (
           !TIME_OF_USE_ONLY_CHARGE_CODES.has(category.category_code)
         ));
-      console.log('📊 Active categories:', categories);
 
       // Get effective rates for all categories
       const rates = {};
       const ratesUsed = [];
-
-      if (!isThailandMode) {
-        const existingCategoryCodes = new Set(
-          calculationCategories.map((category) => category.category_code),
-        );
-
-        for (const categoryCode of STANDARD_CHARGE_CODES) {
-          if (existingCategoryCodes.has(categoryCode)) {
-            continue;
-          }
-
-          const fallbackRate = await RealRateMasterService.getEffectiveRate(categoryCode, billingDate);
-          if (fallbackRate) {
-            rates[categoryCode] = fallbackRate;
-            ratesUsed.push(fallbackRate);
-            calculationCategories = [
-              ...calculationCategories,
-              buildFallbackStandardCategory(categoryCode, calculationCategories.length),
-            ];
-            existingCategoryCodes.add(categoryCode);
-          }
-        }
-      }
 
       for (const category of calculationCategories) {
         if (rates[category.category_code]) {
           continue;
         }
 
-        const rate = await RealRateMasterService.getEffectiveRate(category.category_code, billingDate);
+        const rate = getLoadedEffectiveRate(category.category_code)
+          || await RealRateMasterService.getEffectiveRate(category.category_code, billingDate);
         if (rate) {
           rates[category.category_code] = rate;
           ratesUsed.push(rate);
@@ -1364,6 +1352,17 @@ export class RealBillingCalculationService {
       }
 
       const getFallbackActiveRate = async (categoryCode) => {
+        if (loadedRates) {
+          return loadedRates
+            .filter((rate) => (
+              (rate.costCategory || rate.cost_category) === categoryCode
+              && rate.isActive !== false
+              && rate.is_active !== false
+            ))
+            .sort((a, b) => new Date(b.effectiveFrom || b.effective_from)
+              - new Date(a.effectiveFrom || a.effective_from))[0] || null;
+        }
+
         let categoryRates = await RealRateMasterService.getRatesByCategory(categoryCode);
         if (!categoryRates.length) {
           const allRates = await RealRateMasterService.getAllRates();
@@ -1381,8 +1380,9 @@ export class RealBillingCalculationService {
         'KVA_PER_UNIT_CHARGE',
       ];
 
-      if (!isThailandMode) {
-        for (const categoryCode of STANDARD_CHARGE_CODES) {
+      if (!isTimeOfUseMode) {
+        for (const category of calculationCategories) {
+          const categoryCode = category.category_code;
           if (rates[categoryCode]) {
             continue;
           }
@@ -1395,12 +1395,6 @@ export class RealBillingCalculationService {
 
             rates[categoryCode] = fallbackRate;
             ratesUsed.push(fallbackRate);
-            if (!calculationCategories.some((category) => category.category_code === categoryCode)) {
-              calculationCategories = [
-                ...calculationCategories,
-                buildFallbackStandardCategory(categoryCode, calculationCategories.length),
-              ];
-            }
             console.warn(`⚠️ Using fallback active ${categoryCode} rate because no date-effective rate was found:`, fallbackRate);
           } catch (fallbackError) {
             console.warn(`⚠️ Failed to load fallback ${categoryCode} rate:`, fallbackError);
@@ -1408,19 +1402,18 @@ export class RealBillingCalculationService {
         }
       }
 
-      if (!rates.SERVICE_CHARGE) {
+      if (
+        !rates.SERVICE_CHARGE
+        && calculationCategories.some(
+          (serviceCategory) => serviceCategory.category_code === CostCategory.SERVICE_CHARGE,
+        )
+      ) {
         try {
           const fallbackServiceRate = await getFallbackActiveRate(CostCategory.SERVICE_CHARGE);
 
           if (fallbackServiceRate) {
             rates.SERVICE_CHARGE = fallbackServiceRate;
             ratesUsed.push(fallbackServiceRate);
-            if (!calculationCategories.some((category) => category.category_code === CostCategory.SERVICE_CHARGE)) {
-              calculationCategories = [
-                ...calculationCategories,
-                buildFallbackStandardCategory(CostCategory.SERVICE_CHARGE, calculationCategories.length),
-              ];
-            }
             console.warn('⚠️ Using fallback service charge rate because no date-effective rate was found:', fallbackServiceRate);
           }
         } catch (fallbackError) {
@@ -1428,10 +1421,8 @@ export class RealBillingCalculationService {
         }
       }
 
-      console.log('💰 Rates found:', rates);
-
       if (
-        !isThailandMode
+        !isTimeOfUseMode
         && requiredStandardBaseRateCodes.every((categoryCode) => !rates[categoryCode])
       ) {
         throw new Error(
@@ -1439,15 +1430,17 @@ export class RealBillingCalculationService {
         );
       }
 
-      if (isThailandMode) {
+      if (isTimeOfUseMode) {
         const getEffectiveRateValue = (...categoryCodes) => {
           const rate = categoryCodes.map((categoryCode) => rates[categoryCode]).find(Boolean);
           const value = parseFloat(rate?.rate);
           return Number.isNaN(value) ? null : value;
         };
-        const applyLineRates = (lines = {}, rateCodesByKey = {}) => Object.fromEntries(
+        const applyLineRates = (lines = {}) => Object.fromEntries(
           Object.entries(lines).map(([key, line]) => {
-            const rateValue = getEffectiveRateValue(...(rateCodesByKey[key] || []));
+            const rateValue = getEffectiveRateValue(
+              ...[line?.categoryCode].filter(Boolean),
+            );
 
             return [
               key,
@@ -1460,41 +1453,60 @@ export class RealBillingCalculationService {
         );
         const unitLines = applyLineRates(
           options.tariffData?.unitLines || consumptionData.touBreakdown || {},
-          {
-            onPeak: ['THAILAND_ON_PEAK_UNIT_CHARGE', 'ON_PEAK_UNIT_CHARGE'],
-            offPeak: ['THAILAND_OFF_PEAK_UNIT_CHARGE', 'OFF_PEAK_UNIT_CHARGE'],
-            sunday: ['THAILAND_SUNDAY_UNIT_CHARGE', 'SUNDAY_UNIT_CHARGE'],
-            misc: ['THAILAND_MISC_UNIT_CHARGE', 'MISC_UNIT_CHARGE'],
-          },
         );
         const demandLines = applyLineRates(
           options.tariffData?.demandLines || consumptionData.demandBreakdown || {},
-          {
-            onPeak: ['THAILAND_ON_PEAK_DEMAND_CHARGE', 'ON_PEAK_DEMAND_CHARGE'],
-            offPeak: ['THAILAND_OFF_PEAK_DEMAND_CHARGE', 'OFF_PEAK_DEMAND_CHARGE'],
-            sunday: ['THAILAND_SUNDAY_DEMAND_CHARGE', 'SUNDAY_DEMAND_CHARGE'],
-          },
         );
         const oilSurchargeRate = getEffectiveRateValue(
-          'THAILAND_OIL_SURCHARGE',
           'OIL_SURCHARGE',
         );
         const serviceCharge = getEffectiveRateValue('SERVICE_CHARGE');
+        const hasOilSurcharge = calculationCategories.some(
+          (category) => category.category_code === 'OIL_SURCHARGE',
+        );
+        const hasServiceCharge = calculationCategories.some(
+          (category) => category.category_code === 'SERVICE_CHARGE',
+        );
+        const percentageCategories = calculationCategories
+          .map((category) => {
+            const categoryCode = category.category_code;
+            const rate = rates[categoryCode];
+            const rateType = String(rate?.rate_type || rate?.rateType || '').toUpperCase();
+            const baseChargeValue = category.is_base_charge ?? category.isBaseCharge;
+            const isBaseCharge = typeof baseChargeValue === 'string'
+              ? baseChargeValue.toLowerCase() === 'true'
+              : baseChargeValue === true;
 
-        return calculateThailandTouBill(consumptionData, parsedKvaDemand, {
+            if (isBaseCharge && rateType !== 'PERCENTAGE') {
+              return null;
+            }
+
+            return rate ? {
+              categoryCode,
+              rate: rate.rate,
+              percentageAppliesTo: getPercentageAppliesTo(category),
+            } : null;
+          })
+          .filter(Boolean);
+
+        return calculateTimeOfUseBill(consumptionData, parsedKvaDemand, {
           ...options.tariffData,
           unitLines,
           demandLines,
           oilSurchargeRate: oilSurchargeRate ?? (parseFloat(options.tariffData?.oilSurchargeRate) || 0),
           serviceCharge: serviceCharge ?? (parseFloat(options.tariffData?.serviceCharge) || 0),
+          includeOilSurcharge: hasOilSurcharge,
+          includeServiceCharge: hasServiceCharge,
+          percentageCategories,
+          useUnitCostForBilling: appConfig.getBillingCapabilities().useTouUnitCost === true,
         });
       }
 
-      if (isMyanmarBillingMode(resolvedBillingMode)) {
-        return calculateMyanmarBill({
+      if (isStandardTariffBillingMode(resolvedBillingMode)) {
+        return calculateStandardTariffBill({
           consumptionData,
           kvaDemand: parsedKvaDemand,
-          categories,
+          categories: calculationCategories,
           rates,
           ratesUsed,
           totalConsumption: effectiveTotalConsumption,
@@ -1507,18 +1519,20 @@ export class RealBillingCalculationService {
       const tariffData = options.tariffData || {};
       const timeOfUseUnits = tariffData.unitLines || consumptionData.touBreakdown || {};
       const demandBreakdown = tariffData.demandLines || consumptionData.demandBreakdown || {};
-      const unitConsumptionByCategory = {
-        ON_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.onPeak?.units) || 0,
-        OFF_PEAK_UNIT_CHARGE: parseFloat(timeOfUseUnits.offPeak?.units) || 0,
-        SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
-        SATURDAY_SUNDAY_UNIT_CHARGE: parseFloat(timeOfUseUnits.sunday?.units) || 0,
-        MISC_UNIT_CHARGE: parseFloat(timeOfUseUnits.misc?.units) || 0,
-      };
-      const demandByCategory = {
-        ON_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.onPeak?.kw) || parsedKvaDemand,
-        OFF_PEAK_DEMAND_CHARGE: parseFloat(demandBreakdown.offPeak?.kw) || 0,
-        SUNDAY_DEMAND_CHARGE: parseFloat(demandBreakdown.sunday?.kw) || 0,
-      };
+      const unitConsumptionByCategory = Object.values(timeOfUseUnits)
+        .reduce((unitsByCategory, line = {}) => {
+          if (line.categoryCode) {
+            unitsByCategory[line.categoryCode] = parseFloat(line.units) || 0;
+          }
+          return unitsByCategory;
+        }, {});
+      const demandByCategory = Object.values(demandBreakdown)
+        .reduce((demandByCategoryCode, line = {}) => {
+          if (line.categoryCode) {
+            demandByCategoryCode[line.categoryCode] = parseFloat(line.kw) || 0;
+          }
+          return demandByCategoryCode;
+        }, {});
       const sortedCategories = [...calculationCategories].sort(
         (a, b) => (parseInt(a.calculation_order, 10) || 0) - (parseInt(b.calculation_order, 10) || 0),
       );
@@ -1537,9 +1551,9 @@ export class RealBillingCalculationService {
           amount = unitConsumptionByCategory[category.category_code] * parseFloat(rate.rate);
         } else if (Object.prototype.hasOwnProperty.call(demandByCategory, category.category_code)) {
           amount = demandByCategory[category.category_code] * parseFloat(rate.rate);
-        } else if (category.category_code === 'OIL_SURCHARGE' || category.category_code === 'THAILAND_OIL_SURCHARGE') {
+        } else if (category.category_code === 'OIL_SURCHARGE') {
           amount = effectiveTotalConsumption * parseFloat(rate.rate);
-        } else if (category.category_code === 'BILLING_UNIT_COST' || category.category_code === 'THAILAND_BILLING_UNIT_COST') {
+        } else if (category.category_code === 'BILLING_UNIT_COST') {
           amount = effectiveTotalConsumption * parseFloat(rate.rate);
         } else if (category.category_code === 'KWH_FIXED_CHARGE') {
           // kWh consumption based charge
@@ -1562,11 +1576,9 @@ export class RealBillingCalculationService {
             }
 
             amount = serviceChargeRate * daysInPeriod;
-            console.log(`📅 Service charge calculation: ${rate.rate} × ${daysInPeriod} days = ${amount}`);
           } else {
             // Fixed service charge - use the rate directly
             amount = serviceChargeRate;
-            console.log(`📌 Fixed service charge calculation: ${amount}`);
           }
         } else {
           // Fixed amount charges
@@ -1587,8 +1599,6 @@ export class RealBillingCalculationService {
         baseAmount += amount;
       }
 
-      console.log('🔢 Base charges calculated:', calculatedCharges, 'Base amount:', baseAmount);
-
       // Second pass: Calculate percentage-based charges
       for (const category of calculationCategories) {
         if (category.is_base_charge) continue;
@@ -1607,11 +1617,9 @@ export class RealBillingCalculationService {
               baseAmountForPercentage += parseFloat(calculatedCharges[baseCategory]) || 0;
             }
           }
-          console.log(`📊 ${category.category_code} applies to specific charges:`, percentageAppliesTo, 'Base amount:', baseAmountForPercentage);
         } else {
           // Fallback to total base amount (existing behavior)
           baseAmountForPercentage = baseAmount;
-          console.log(`📊 ${category.category_code} applies to total base amount:`, baseAmountForPercentage);
         }
 
         const amount = (parseFloat(baseAmountForPercentage) * parseFloat(rate.rate)) / 100;
@@ -1636,12 +1644,6 @@ export class RealBillingCalculationService {
 
       // Add totalCalculated to the charges object
       calculatedCharges.totalCalculated = totalCalculated;
-
-      console.log('✅ Final calculation result:', {
-        calculatedCharges,
-        totalCalculated,
-        ratesUsed: ratesUsed.length,
-      });
 
       return {
         calculatedCharges,
@@ -1669,15 +1671,8 @@ export class RealShopWorxService {
    */
   static async getConsumptionData(startDate, endDate) {
     try {
-      console.log('⚡ Fetching electricity consumption data using plant energy API:', {
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-      });
-
       // Use the plant energy consumption API for electricity data
       const plantData = await this.getPlantEnergyConsumption(startDate, endDate, 'electricity');
-
-      console.log('📊 Electricity plant data received:', plantData);
 
       return new ConsumptionData({
         totalConsumption: plantData.totalConsumption,
@@ -1724,7 +1719,7 @@ export class RealShopWorxService {
         period_end: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.CONSUMPTION_SUMMARY, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.CONSUMPTION_SUMMARY, query);
       const summaries = response.results || response.data || response;
 
       if (summaries && summaries.length > 0) {
@@ -1752,7 +1747,7 @@ export class RealShopWorxService {
         },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.CONSUMPTION_READINGS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.CONSUMPTION_READINGS, query);
       const readings = response.results || response.data || response;
 
       if (readings && readings.length > 0) {
@@ -1912,45 +1907,16 @@ export class RealShopWorxService {
         startdate: startTimestamp,
         enddate: endTimestamp,
       };
-
-      console.log('🔌 Fetching plant energy consumption:', {
-        endpoint: '/server/executereport/plantenergyconsumption',
-        requestBody,
-        meterType,
-        dateRange: `${startDate.toISOString()} to ${endDate.toISOString()}`,
-      });
-
       // Use a custom request for this specific endpoint since it needs special parameter handling
       const url = new URL(`${API_CONFIG.BASE_URL}/server/executereport/plantenergyconsumption`);
 
       url.searchParams.append('all', 'false');
 
-      console.log('🌐 Final API URL:', url.toString());
-      console.log('📤 Request body:', JSON.stringify(requestBody));
-
-      // Make direct fetch request to avoid double parameter addition
-      const response = await fetch(url.toString(), {
+      // Make direct request to avoid double parameter addition
+      const data = await BillingApiService.request(url.toString(), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          ...getSessionHeaders(),
-        },
-        mode: 'cors',
-        body: JSON.stringify(requestBody),
+        data: requestBody,
       });
-
-      console.log('📡 Response status:', response.status, response.statusText);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ API Error Response:', errorText);
-        throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorText}`);
-      }
-
-      const data = await response.json();
-
-      console.log('📊 Plant energy consumption response:', data);
 
       if (!data || !data.reportData) {
         throw new Error('Invalid response format from plant energy consumption API - missing reportData');
@@ -1975,8 +1941,6 @@ export class RealShopWorxService {
       }
 
       const { reportData } = parsedData;
-      console.log('📋 Parsed reportData:', reportData);
-      console.log('📊 Available meters:', reportData.map((item) => item.meternumber));
 
       // Determine which meter to use based on type
       // Based on the actual API response, the correct meter names are:
@@ -1986,18 +1950,10 @@ export class RealShopWorxService {
       const meterData = reportData.find((item) => item.meternumber === meterName);
 
       if (!meterData) {
-        console.warn(`⚠️ No data found for meter: ${meterName}`);
-        console.log('📋 Available meters:', reportData.map((item) => item.meternumber));
         throw new Error(`No consumption data found for ${meterType} meter (${meterName}). Available meters: ${reportData.map((item) => item.meternumber).join(', ')}`);
       }
 
       const totalConsumption = parseFloat(meterData.consumption) || 0;
-
-      console.log('✅ Extracted consumption data:', {
-        meterName,
-        totalConsumption,
-        meterType,
-      });
 
       // In automatic mode, we don't derive start and end readings - we only use total consumption
       return {
@@ -2069,15 +2025,8 @@ export class DGConsumptionService {
         throw new Error('Start date and end date are required');
       }
 
-      console.log('🔋 Fetching DG consumption data using plant energy API:', {
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-      });
-
       // Use the same plant energy consumption API for DG data
       const plantData = await RealShopWorxService.getPlantEnergyConsumption(startDate, endDate, 'dg');
-
-      console.log('📊 DG plant data received:', plantData);
 
       return new DGConsumptionData({
         totalConsumption: plantData.totalConsumption,
@@ -2125,7 +2074,7 @@ export class DGConsumptionService {
         period_end: { $lte: DateUtils.toUTCTimestampEndOfDay(endDate) },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.DG_CONSUMPTION_SUMMARY, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.DG_CONSUMPTION_SUMMARY, query);
       const summaries = response.results || response.data || response;
 
       if (summaries && summaries.length > 0) {
@@ -2154,17 +2103,13 @@ export class DGConsumptionService {
         },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.DG_CONSUMPTION_READINGS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.DG_CONSUMPTION_READINGS, query);
       const readings = response.results || response.data || response;
 
       if (readings && readings.length > 0) {
         return this.transformDGConsumptionData(readings, startDate, endDate);
       }
       console.warn('No DG readings found for the specified period');
-      // Don't generate mock data in production - return null for graceful degradation
-      if (process.env.NODE_ENV === 'production') {
-        return null;
-      }
       return this.generateMockDGConsumptionSummary(startDate, endDate);
     } catch (error) {
       console.error('Error fetching DG readings:', error);
@@ -2174,13 +2119,6 @@ export class DGConsumptionService {
         throw new Error('Network connection failed while fetching DG readings');
       }
 
-      // For other errors, allow graceful degradation in production
-      if (process.env.NODE_ENV === 'production') {
-        console.warn('DG readings unavailable, allowing manual entry only');
-        return null;
-      }
-
-      // In development, generate mock data
       return this.generateMockDGConsumptionSummary(startDate, endDate);
     }
   }
@@ -2254,7 +2192,7 @@ export class DGConsumptionService {
   }
 
   /**
-   * Generates mock DG consumption summary for development/testing
+   * Generates mock DG consumption summary for local development
    * @param {Date} startDate - Start date
    * @param {Date} endDate - End date
    * @returns {DGConsumptionData} Generated DG consumption data
@@ -2303,7 +2241,7 @@ export class DGBillingRecordsService {
         ],
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, query);
       const records = response.results || response.data || response;
 
       if (!Array.isArray(records)) {
@@ -2352,7 +2290,7 @@ export class DGBillingRecordsService {
         billing_period_end: { $lte: DateUtils.toYYYYMMDD(endDate) },
       };
 
-      const response = await HttpClient.get(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, query);
+      const response = await BillingApiService.get(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, query);
       const records = response.results || response.data || response;
 
       return records.map((record) => this.transformFromAPI(record));
@@ -2375,7 +2313,7 @@ export class DGBillingRecordsService {
       }
 
       const data = this.transformToAPI(recordData);
-      const response = await HttpClient.post(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, data);
+      const response = await BillingApiService.post(API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS, data);
 
       const createdRecord = response.results || response.data || response;
 
@@ -2424,7 +2362,7 @@ export class DGBillingRecordsService {
 
       const objectId = updateData._id || id;
       const endpoint = `${API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS}/${objectId}`;
-      const response = await HttpClient.put(endpoint, data);
+      const response = await BillingApiService.put(endpoint, data);
 
       const updatedRecord = response.results || response.data || response;
       return this.transformFromAPI(updatedRecord);
@@ -2442,7 +2380,7 @@ export class DGBillingRecordsService {
   static async getRecordById(id) {
     try {
       const endpoint = `${API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS}/${id}`;
-      const response = await HttpClient.get(endpoint);
+      const response = await BillingApiService.get(endpoint);
 
       // Handle ShopWorx API response format: { elementName, results, totalCount }
       const record = response.results || response.data || response;
@@ -2477,7 +2415,7 @@ export class DGBillingRecordsService {
       };
 
       const endpoint = `${API_CONFIG.ENDPOINTS.DG_BILLING_RECORDS}/${recordId}`;
-      await HttpClient.put(endpoint, data);
+      await BillingApiService.put(endpoint, data);
       return true;
     } catch (error) {
       console.error('Error deleting DG billing record:', error);
@@ -2491,8 +2429,6 @@ export class DGBillingRecordsService {
    * @returns {DGBillingRecord} Transformed DG record
    */
   static transformFromAPI(apiRecord) {
-    console.log('🔄 Transforming DG API record:', apiRecord);
-
     // Parse efficiency_metrics if it's a JSON string
     let efficiencyMetrics = {};
     if (apiRecord.efficiency_metrics) {
@@ -2512,12 +2448,6 @@ export class DGBillingRecordsService {
       || apiRecord.totalConsumption
       || 0,
     );
-
-    console.log('📊 DG Consumption data mapping:', {
-      'apiRecord.dg_total_consumption': apiRecord.dg_total_consumption,
-      'apiRecord.totalConsumption': apiRecord.totalConsumption,
-      'parsed totalConsumption': totalConsumption,
-    });
 
     // Normalize DG consumption data to ensure consistent field names
     const normalizedDGConsumptionData = {
@@ -2546,8 +2476,6 @@ export class DGBillingRecordsService {
       createdAt: DateUtils.fromUTCTimestamp(apiRecord.created_at),
       updatedAt: apiRecord.updated_at ? DateUtils.fromUTCTimestamp(apiRecord.updated_at) : null,
     });
-
-    console.log('✅ Transformed DG record:', transformedRecord);
     return transformedRecord;
   }
 
@@ -2565,7 +2493,7 @@ export class DGBillingRecordsService {
       dg_final_reading: recordData.dgConsumptionData.finalReading || 0,
       diesel_consumption: recordData.dieselConsumption,
       running_hours: recordData.runningHours,
-      efficiency_metrics: recordData.efficiencyMetrics || {},
+      efficiency_metrics: JSON.stringify(recordData.efficiencyMetrics || {}),
       created_by: recordData.createdBy,
       created_at: DateUtils.now(),
       is_active: true, // Ensure new DG records are active by default
@@ -2594,9 +2522,6 @@ export class DGBillingRecordsService {
   }
 }
 
-// Export debug function for troubleshooting
-export { debugApiConfig };
-
 // Export all services
 export default {
   CostCategoriesService,
@@ -2605,8 +2530,7 @@ export default {
   RealBillingCalculationService,
   RealShopWorxService,
   RealBusinessHoursService,
-  HttpClient,
+  BillingApiService,
   DGBillingRecord,
   DGBillingRecordsService,
-  debugApiConfig,
 };
