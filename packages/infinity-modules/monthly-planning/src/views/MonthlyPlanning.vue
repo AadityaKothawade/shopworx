@@ -94,6 +94,9 @@
           dense
           class="elevation-0"
         >
+          <template #item.quantity="{ item }">
+            {{ item.quantityDisplay.toLocaleString() }}
+          </template>
           <template #item.productionintonnage="{ item }">
             {{ item.productionintonnage || '-' }}
           </template>
@@ -107,7 +110,9 @@
             </a>
           </template>
           <template #item.actualtonnage="{ item }">
-            {{ item.actualtonnage || '0.000' }}
+            {{ item.actualDisplay
+              ? item.actualDisplay.toLocaleString()
+              : (weightUnit === 'grams' ? '0.000' : '0') }}
           </template>
           <template #item.monthyear="{ item }">
             {{ formatMonth(item.monthyear) }}
@@ -127,7 +132,7 @@
             <tr class="font-weight-bold grey lighten-4">
               <td>Total</td>
               <td></td>
-              <td></td>
+              <td>{{ totalQuantityDisplay }}</td>
               <td>{{ totalTonnage }}</td>
               <td>{{ totalActualTonnage }}</td>
               <td></td>
@@ -260,17 +265,22 @@ export default {
       deleteItemName: '',
       deleting: false,
       itemsPerPage: 10,
-      tableHeaders: [
+    };
+  },
+  computed: {
+    tableHeaders() {
+      const u = this.unitLabel;
+      return [
         { text: 'Part', value: 'partname', class: 'text-center' },
         { text: 'Color', value: 'color', class: 'text-center' },
-        { text: 'Quantity', value: 'quantity', class: 'text-center' },
+        { text: `Quantity (${u})`, value: 'quantity', class: 'text-center' },
         {
           text: 'Planned Tonnage',
           value: 'productionintonnage',
           class: 'text-center',
         },
         {
-          text: 'Actual Tonnage',
+          text: `Actual Tonnage (${u})`,
           value: 'actualtonnage',
           class: 'text-center',
         },
@@ -282,14 +292,29 @@ export default {
           class: 'text-center',
           sortable: false,
         },
-      ],
-    };
-  },
-  computed: {
+      ];
+    },
     ...mapState('monthlyPlanning', [
-      'loading', 'selectedMonthYear', 'actualProductionData',
+      'loading', 'selectedMonthYear', 'actualProductionData', 'parts',
+      'weightUnit',
     ]),
-    ...mapGetters('monthlyPlanning', ['filteredPlans', 'actualTonnageMap']),
+    ...mapGetters('monthlyPlanning', [
+      'filteredPlans', 'actualTonnageMap', 'actualKgMap',
+    ]),
+    unitLabel() {
+      return this.weightUnit === 'grams' ? 'g' : 'Kg';
+    },
+    partWeightMap() {
+      // partname -> net weight (grams) from the part master.
+      const m = {};
+      (this.parts || []).forEach((p) => {
+        const wt = p.netweight || p.weight || p.netwt;
+        if (p.partname && wt != null && wt !== '') {
+          m[p.partname] = parseFloat(wt) || 0;
+        }
+      });
+      return m;
+    },
     groupedPlans() {
       const map = {};
       this.filteredPlans.forEach((p) => {
@@ -300,6 +325,7 @@ export default {
             color: p.color || '-',
             monthyear: p.monthyear,
             quantity: 0,
+            netweight: 0,
             productionintonnage: 0,
             machinename: p.machinename || '-',
             _ids: [],
@@ -307,16 +333,45 @@ export default {
         }
         map[key].quantity += Number(p.quantity) || 0;
         map[key].productionintonnage += parseFloat(p.productionintonnage) || 0;
+        // Net weight per piece (grams): prefer plan record, else part master.
+        const recWt = parseFloat(p.netweight) || 0;
+        if (recWt) {
+          map[key].netweight = recWt;
+        } else if (this.partWeightMap[p.partname]) {
+          map[key].netweight = this.partWeightMap[p.partname];
+        }
         map[key]._ids.push(p._id || p.id);
       });
       return Object.values(map).map((row) => {
         const actualKey = `${row.partname}||${row.color}`;
+        const planned = parseFloat(row.productionintonnage.toFixed(3));
+        // Quantity in grams = planned tonnage (as grams) / net weight (grams).
+        // Planned tonnage is in tonnes, so convert to grams via x 1,000,000.
+        const quantityInGrams = row.netweight
+          ? Math.round((planned * 1000000) / row.netweight)
+          : 0;
+        // Kg quantity is the grams value / 1000.
+        const quantityInKg = quantityInGrams
+          ? Math.round(quantityInGrams / 1000)
+          : row.quantity;
+        // Actual: raw kg from report, and tonnes (kg/1000).
+        const actualTonnes = this.actualTonnageMap[actualKey] || 0;
+        const actualKg = this.actualKgMap[actualKey] || 0;
+        // Display values based on the selected weight unit.
+        const quantityDisplay = this.weightUnit === 'grams'
+          ? quantityInGrams
+          : quantityInKg;
+        const actualDisplay = this.weightUnit === 'grams'
+          ? actualTonnes
+          : actualKg;
         return {
           ...row,
-          productionintonnage: parseFloat(
-            row.productionintonnage.toFixed(3),
-          ),
-          actualtonnage: this.actualTonnageMap[actualKey] || 0,
+          quantityInGrams,
+          quantityInKg,
+          quantityDisplay,
+          actualDisplay,
+          productionintonnage: planned,
+          actualtonnage: actualTonnes,
         };
       });
     },
@@ -351,12 +406,22 @@ export default {
         0,
       );
     },
-    totalActualTonnage() {
+    totalQuantityDisplay() {
       const sum = this.groupedPlans.reduce(
-        (acc, p) => acc + (parseFloat(p.actualtonnage) || 0),
+        (acc, p) => acc + (Number(p.quantityDisplay) || 0),
         0,
       );
-      return sum.toFixed(3);
+      return sum.toLocaleString();
+    },
+    totalActualTonnage() {
+      const sum = this.groupedPlans.reduce(
+        (acc, p) => acc + (parseFloat(p.actualDisplay) || 0),
+        0,
+      );
+      // Tonnes shown to 3 decimals; Kg to 2.
+      return this.weightUnit === 'grams'
+        ? sum.toFixed(3)
+        : sum.toFixed(2);
     },
   },
   async created() {
@@ -475,13 +540,14 @@ export default {
     },
     downloadTableData() {
       if (!this.groupedPlans.length) return;
-      const headers = 'Part,Color,Quantity,Planned Tonnage,Actual Tonnage,Month,Machine\n';
+      const u = this.unitLabel;
+      const headers = `Part,Color,Quantity (${u}),Planned Tonnage,Actual Tonnage (${u}),Month,Machine\n`;
       const rows = this.groupedPlans.map((r) => [
         `"${r.partname}"`,
         `"${r.color}"`,
-        r.quantity,
+        r.quantityDisplay,
         r.productionintonnage,
-        r.actualtonnage || 0,
+        r.actualDisplay || 0,
         this.formatMonth(r.monthyear),
         `"${r.machinename || '-'}"`,
       ].join(',')).join('\n');
