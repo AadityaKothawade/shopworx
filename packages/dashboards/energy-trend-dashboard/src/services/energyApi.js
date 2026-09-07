@@ -8,17 +8,11 @@ class EnergyApiService {
     const parsedData = this.parseApiResponse(response);
     const dashboardData = this.transformToDashboardFormat(parsedData);
 
-    console.log('Real API - Parsed data:', parsedData);
-    console.log('Real API - Transformed dashboard data:', dashboardData);
-    console.log('Real API - YTD data structure:', dashboardData.ytd?.monthlyData);
-
     const { dashboardData: validatedData, validation, isValid } = createDashboardResponse(dashboardData);
 
     if (!isValid) {
       console.warn('API Response validation warnings:', validation.errors);
     }
-
-    console.log('Real API dashboard data:', validatedData);
 
     return {
       data: validatedData,
@@ -28,260 +22,6 @@ class EnergyApiService {
       rawData: parsedData,
       source,
     };
-  }
-
-  /**
-   * Enhanced mock data with comparison fields for testing
-   * @returns {Promise<Object>} Enhanced mock dashboard data
-   */
-  async getEnhancedMockData() {
-    try {
-      console.log('Using enhanced mock data with comparison fields...');
-
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      // Enhanced mock API response with comparison fields
-      const mockApiResponse = {
-        reportData: JSON.stringify({
-          cols: [
-            { name: 'reporttype', type: 'string', description: 'Report Type' },
-            { name: 'dg', type: 'number', description: 'DG kWh' },
-            { name: 'lt', type: 'number', description: 'LT kWh' },
-            { name: 'ht', type: 'number', description: 'HT kWh' },
-            { name: 'tranformerloss', type: 'number', description: 'Transformer Loss' },
-            { name: 'solar', type: 'number', description: 'Solar kWh' },
-          ],
-          reportData: {
-            daily: {
-              reporttype: 'daily',
-              dg: 420.0,
-              lt: 850.0,
-              ht: 900.0,
-              tranformerloss: 50.0,
-              solar: 580.0,
-            },
-            mtd: {
-              reporttype: 'Month',
-              dg: 4174.59,
-              lt: 13590.53,
-              ht: 13792.47,
-              tranformerloss: 201.94,
-              solar: 2200.0,
-              kwhRate: 157.0,
-              kvaRate: 13200.0,
-              kvaDemand: 950,
-              serviceCharges: 16769.0,
-              vatRate: 18.0,
-              reaRate: 3.0,
-              ewuraRate: 1.0,
-              runhour: 240,
-              dgEfficiency: 4.2,
-              // NEW FIELDS FOR COMPARISONS:
-              billAmount: 2500000.50,
-              billingPeriod: 'January 2026',
-              currency: 'TZS',
-              totalLitres: 993.45, // 4174.59 / 4.2
-              dieselCost: 2781660.0,
-              fuelRate: 2800.0,
-            },
-            live: {
-              timestamp: new Date().toISOString(),
-              sources: {
-                lt: { value: 850.0, percentage: 45.9 },
-                dg: { value: 420.0, percentage: 22.7 },
-                solar: { value: 580.0, percentage: 31.4 },
-              },
-              totalEnergy: 1850.0,
-            },
-            ytd: [
-              {
-                month: 1,
-                year: 2026,
-                monthName: 'January',
-                lt: 295007.0,
-                dg: 24057.0,
-                ht: 300025.0,
-                solar: 15000,
-                tranformerloss: 5018.0,
-                dieselLitres: 6014.25,
-                dieselCost: 16839900.0,
-                billAmount: 4710392.50,
-              },
-              {
-                month: 2,
-                year: 2026,
-                monthName: 'February',
-                lt: 268223.0,
-                dg: 18000.0,
-                ht: 272957.0,
-                solar: 12000,
-                tranformerloss: 4734.0,
-                dieselLitres: 4500.0,
-                dieselCost: 12600000.0,
-                billAmount: 4285000.0,
-              },
-              {
-                month: 3,
-                year: 2026,
-                monthName: 'March',
-                lt: 11739.0,
-                dg: 8000.0,
-                ht: 12368.0,
-                solar: 5000,
-                tranformerloss: 629.0,
-                dieselLitres: 2000.0,
-                dieselCost: 5600000.0,
-                billAmount: 1941776.0,
-              },
-              {
-                month: 4,
-                year: 2026,
-                monthName: 'April',
-                lt: 302602.0,
-                dg: 22000.0,
-                ht: 308102.0,
-                solar: 18000,
-                tranformerloss: 5500.0,
-                dieselLitres: 5500.0,
-                dieselCost: 15400000.0,
-                billAmount: 4837200.0,
-              },
-              {
-                month: 5,
-                year: 2026,
-                monthName: 'May',
-                lt: 176963.0,
-                dg: 6731.0,
-                ht: 180032.0,
-                solar: 14000,
-                tranformerloss: 3069.0,
-                dieselLitres: 1682.75,
-                dieselCost: 4711700.0,
-                billAmount: 2825032.0,
-              },
-              {
-                month: 6,
-                year: 2026,
-                monthName: 'June',
-                lt: 200262.0,
-                dg: 18914.0,
-                ht: 203917.0,
-                solar: 16000,
-                tranformerloss: 3655.0,
-                dieselLitres: 4728.5,
-                dieselCost: 13239800.0,
-                billAmount: 3201567.0,
-              },
-              {
-                month: 7,
-                year: 2026,
-                monthName: 'July',
-                lt: 237090.0,
-                dg: 6460.0,
-                ht: 241372.0,
-                solar: 13000,
-                tranformerloss: 4282.0,
-                dieselLitres: 1615.0,
-                dieselCost: 4522000.0,
-                billAmount: 3789532.0,
-              },
-              {
-                month: 8,
-                year: 2026,
-                monthName: 'August',
-                lt: 318340.0,
-                dg: 6280.0,
-                ht: 324056.0,
-                solar: 19000,
-                tranformerloss: 5716.0,
-                dieselLitres: 1570.0,
-                dieselCost: 4396000.0,
-                billAmount: 5088880.0,
-              },
-              {
-                month: 9,
-                year: 2026,
-                monthName: 'September',
-                lt: 270507.0,
-                dg: 8169.0,
-                ht: 275332.0,
-                solar: 17000,
-                tranformerloss: 4825.0,
-                dieselLitres: 2042.25,
-                dieselCost: 5718300.0,
-                billAmount: 4325208.0,
-              },
-              {
-                month: 10,
-                year: 2026,
-                monthName: 'October',
-                lt: 447572.0,
-                dg: 27310.0,
-                ht: 453009.0,
-                solar: 21000,
-                tranformerloss: 5437.0,
-                dieselLitres: 6827.5,
-                dieselCost: 19117000.0,
-                billAmount: 7112641.0,
-              },
-              {
-                month: 11,
-                year: 2026,
-                monthName: 'November',
-                lt: 320000.0,
-                dg: 15000.0,
-                ht: 325000.0,
-                solar: 18500,
-                tranformerloss: 5000.0,
-                dieselLitres: 3750.0,
-                dieselCost: 10500000.0,
-                billAmount: 5100000.0,
-              },
-              {
-                month: 12,
-                year: 2025,
-                monthName: 'December',
-                lt: 280000.0,
-                dg: 12000.0,
-                ht: 285000.0,
-                solar: 16000,
-                tranformerloss: 5000.0,
-                dieselLitres: 3000.0,
-                dieselCost: 8400000.0,
-                billAmount: 4470000.0,
-              },
-            ],
-          },
-        }),
-      };
-
-      // Parse the nested JSON response
-      const parsedData = this.parseApiResponse(mockApiResponse);
-
-      // Transform to our dashboard format
-      const dashboardData = this.transformToDashboardFormat(parsedData);
-
-      // Validate the response using our data models
-      const { dashboardData: validatedData, validation, isValid } = createDashboardResponse(dashboardData);
-
-      if (!isValid) {
-        console.warn('Enhanced mock data validation warnings:', validation.errors);
-      }
-
-      console.log('Enhanced mock dashboard data with comparisons:', validatedData);
-
-      return {
-        data: validatedData,
-        validation,
-        isValid,
-        timestamp: new Date(),
-        rawData: parsedData,
-      };
-    } catch (error) {
-      console.error('Error with enhanced mock data:', error);
-      throw this.handleApiError(error);
-    }
   }
 
   /**
@@ -340,7 +80,7 @@ class EnergyApiService {
         totalLitres: mtd.totalLitres || this.calculateDieselLitres(mtd),
         totalKwh: mtd.dg || 0,
         efficiency: mtd.dgEfficiency || this.calculateEfficiencyFromData(mtd),
-        dailyConsumption: [], // Would need additional API call for daily breakdown
+        dailyConsumption: [],
       },
       analysis: {
         meterReadings: {
@@ -424,7 +164,6 @@ class EnergyApiService {
           dg: monthData.dg || 0,
           solar: monthData.solar || 0,
         },
-        // NEW COMPARISON FIELDS:
         billAmount: monthData.billAmount || 0,
         billSource: monthData.billSource,
         currency: monthData.currency || currency || '',
@@ -585,7 +324,7 @@ class EnergyApiService {
       return await apiCall();
     } catch (error) {
       if (attempt < this.maxRetries && this.shouldRetry(error)) {
-        console.log(`API call failed, retrying... (${attempt}/${this.maxRetries})`);
+        console.warn(`API call failed, retrying... (${attempt}/${this.maxRetries})`);
         await this.delay(this.retryDelay * attempt); // Exponential backoff
         return this.executeWithRetry(apiCall, attempt + 1);
       }

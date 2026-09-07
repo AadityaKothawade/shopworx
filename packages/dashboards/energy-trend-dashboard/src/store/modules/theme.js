@@ -93,8 +93,6 @@ const actions = {
 
       // Apply theme to document
       document.documentElement.setAttribute('data-theme', themeName);
-
-      console.log(`Theme changed to: ${themeName}`);
     } catch (error) {
       console.warn('Failed to save theme to localStorage:', error);
     }

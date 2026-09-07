@@ -257,28 +257,14 @@ export default {
       const { liveData } = this;
       const ytdData = this.ytdMonthlyData;
 
-      // Debug: Log the data we're working with
-      console.log('QuickStats Debug:', {
-        mtdBilling,
-        mtdDiesel,
-        liveData,
-        ytdData: ytdData?.slice(0, 3), // Just first 3 months for brevity
-      });
-
       // Get current and last month data for comparisons
       const currentMonth = new Date().getMonth() + 1; // 1-12
       const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
       const currentYear = new Date().getFullYear();
       const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
 
-      console.log('Date calculation:', {
-        currentMonth, lastMonth, currentYear, lastMonthYear,
-      });
-
       // Find last month data from YTD
       const lastMonthData = ytdData?.find((item) => item.month === lastMonth && item.year === lastMonthYear);
-
-      console.log('Last month data found:', lastMonthData);
 
       // Calculate MTD Bill with comparison to last month
       let billAmount = 'N/A';
@@ -311,13 +297,7 @@ export default {
             trend: percentChange >= 0 ? 'up' : 'down',
             isGood: percentChange < 0, // Lower bill is good
           };
-
-          console.log('Bill comparison calculated:', billComparison);
-        } else {
-          console.log('No last month bill data for comparison');
         }
-      } else {
-        console.log('No current MTD billing data');
       }
 
       // Calculate Live Energy (keep as current implementation)
@@ -335,10 +315,6 @@ export default {
 
         // Compare with last month efficiency
         if (lastMonthData?.dieselLitres && lastMonthData?.sources?.dg && lastMonthData.dieselLitres > 0) {
-          console.log('Calculating efficiency comparison with last month data:', {
-            lastMonthDieselLitres: lastMonthData.dieselLitres,
-            lastMonthDgKwh: lastMonthData.sources.dg,
-          });
           const lastMonthEfficiency = lastMonthData.sources.dg / lastMonthData.dieselLitres;
           const percentChange = ((currentEfficiency - lastMonthEfficiency) / lastMonthEfficiency) * 100;
 
@@ -347,13 +323,7 @@ export default {
             trend: percentChange >= 0 ? 'up' : 'down',
             isGood: percentChange >= 0, // Higher efficiency is good
           };
-
-          console.log('Efficiency comparison calculated:', efficiencyComparison);
-        } else {
-          console.log('No last month diesel data for efficiency comparison');
         }
-      } else {
-        console.log('No current MTD diesel data');
       }
 
       // Calculate Solar Percentage with comparison to last month
@@ -382,18 +352,12 @@ export default {
                 trend: percentChange >= 0 ? 'up' : 'down',
                 isGood: percentChange >= 0, // Higher solar percentage is good
               };
-
-              console.log('Solar comparison calculated:', solarComparison);
             }
-          } else {
-            console.log('No last month sources data for solar comparison');
           }
         }
-      } else {
-        console.log('No current MTD analysis data');
       }
 
-      const result = {
+      return {
         billAmount,
         billComparison,
         totalEnergy,
@@ -402,10 +366,6 @@ export default {
         solarPercentage,
         solarComparison,
       };
-
-      console.log('Final quickStats result:', result);
-
-      return result;
     },
   },
 
@@ -428,8 +388,6 @@ export default {
         this.isInitialLoading = true;
         this.initializationError = null;
 
-        console.log('Initializing dashboard...');
-
         // Initialize dashboard through Vuex store
         const result = await this.$store.dispatch('energyTrendDashboard/initializeDashboard', {
           enablePolling: this.autoRefreshEnabled,
@@ -439,8 +397,6 @@ export default {
         if (!result.success) {
           throw result.error || new Error('Dashboard initialization failed');
         }
-
-        console.log('Dashboard initialized successfully');
       } catch (error) {
         console.error('Dashboard initialization error:', error);
         this.initializationError = error;
@@ -462,15 +418,11 @@ export default {
         this.isRefreshing = true;
         this.initializationError = null;
 
-        console.log('Manual refresh triggered');
-
         // Refresh data through Vuex store
         await this.$store.dispatch('energyTrendDashboard/refreshData');
 
         // Update last manual refresh timestamp
         this.lastManualRefresh = new Date();
-
-        console.log('Manual refresh completed');
       } catch (error) {
         console.error('Manual refresh error:', error);
 
@@ -488,7 +440,6 @@ export default {
      * Handle initialization errors gracefully
      */
     handleInitializationError(error) {
-      // Log error for debugging
       console.error('Dashboard initialization failed:', error);
 
       // Try to continue with cached data if available
@@ -497,7 +448,6 @@ export default {
                         || this.$store.getters['energyTrendDashboard/ytdData'];
 
       if (hasAnyData) {
-        console.log('Continuing with cached data');
         // Clear the error after a delay to show cached data
         setTimeout(() => {
           this.initializationError = null;
@@ -509,8 +459,6 @@ export default {
      * Cleanup dashboard resources
      */
     cleanupDashboard() {
-      console.log('Cleaning up dashboard...');
-
       // Stop polling and clear resources
       this.$store.dispatch('energyTrendDashboard/cleanupDashboard');
 
