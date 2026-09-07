@@ -1,156 +1,9 @@
-import axios from 'axios';
 import { createDashboardResponse } from '../models';
-import dashboardDummyData from '../assets/dummy/dashboardData.json';
-import { getUrlParam } from '../utils/urlParams';
 
 /**
- * Energy API Service - REAL API MODE
- *
- * Now using real API integration with enhanced comparison data support
- * Includes retry mechanism, error handling, and data transformation
+ * Energy dashboard data service.
  */
 class EnergyApiService {
-  constructor() {
-    this.client = axios.create({
-      baseURL: process.env.VUE_APP_API_BASE_URL || '', // Empty baseURL to use proxy configuration
-      timeout: 15000,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    // API Configuration
-    this.useDummyData = process.env.VUE_APP_USE_DUMMY_DATA === 'true';
-
-    // Request interceptor
-    this.client.interceptors.request.use(
-      (config) => {
-        // Add timestamp to prevent caching
-        config.params = {
-          ...config.params,
-          _t: Date.now(),
-        };
-
-        console.log(`API Request: ${config.method?.toUpperCase()} ${config.url}`);
-        return config;
-      },
-      (error) => {
-        console.error('API Request Error:', error);
-        return Promise.reject(error);
-      },
-    );
-
-    // Response interceptor
-    this.client.interceptors.response.use(
-      (response) => {
-        console.log(`API Response: ${response.status} ${response.config.url}`);
-        return response.data;
-      },
-      (error) => {
-        console.error('API Response Error:', error);
-        return Promise.reject(this.handleApiError(error));
-      },
-    );
-
-    // Retry configuration
-    this.maxRetries = 3;
-    this.retryDelay = 1000; // 1 second
-  }
-
-  getRuntimeContext(rootState = {}) {
-    return {
-      sessionId: rootState.auth?.sessionId || getUrlParam('sessionid') || '',
-    };
-  }
-
-  /**
-   * Fetch all dashboard data.
-   * @returns {Promise<Object>} Complete dashboard data with validation
-   */
-  async getDashboardData(rootState) {
-    return this.useDummyData ? this.getDummyDashboardData() : this.getRealDashboardData(rootState);
-  }
-
-  /**
-   * Fetch all dashboard data from the local dummy response.
-   * @returns {Promise<Object>} Complete dashboard data with validation
-   */
-  async getDummyDashboardData() {
-    try {
-      console.log('Using dummy dashboard data from src/assets/dummy/dashboardData.json...');
-
-      await this.delay(300);
-
-      const parsedData = this.parseApiResponse(dashboardDummyData);
-      const dashboardData = this.transformToDashboardFormat(parsedData);
-
-      console.log('Dummy data - Parsed data:', parsedData);
-      console.log('Dummy data - Transformed dashboard data:', dashboardData);
-      console.log('Dummy data - YTD data structure:', dashboardData.ytd?.monthlyData);
-
-      const { dashboardData: validatedData, validation, isValid } = createDashboardResponse(dashboardData);
-
-      if (!isValid) {
-        console.warn('Dummy data validation warnings:', validation.errors);
-      }
-
-      console.log('Dummy dashboard data:', validatedData);
-
-      return {
-        data: validatedData,
-        validation,
-        isValid,
-        timestamp: new Date(),
-        rawData: parsedData,
-        source: 'dummy',
-      };
-    } catch (error) {
-      console.error('Error with dummy dashboard data:', error);
-      throw this.handleApiError(error);
-    }
-  }
-
-  /**
-   * Fetch all dashboard data from the real API.
-   * @returns {Promise<Object>} Complete dashboard data with validation
-   */
-  async getRealDashboardData(rootState) {
-    try {
-      console.log('Fetching data from real API...');
-
-      const dateRanges = this.calculateDateRanges();
-      const { sessionId } = this.getRuntimeContext(rootState);
-      const endpoint = '/server/executereport/cumulativeemsreport';
-      const params = {
-        all: false,
-      };
-      const headers = sessionId ? { sessionId } : {};
-      const payload = {
-        startdate: dateRanges.dayStart,
-        enddate: dateRanges.dayEnd,
-        startmonthdate: dateRanges.monthStart,
-        endmonthdate: dateRanges.monthEnd,
-        startyeardate: dateRanges.yearStart,
-        endyeardate: dateRanges.yearEnd,
-        startbilldate: dateRanges.billStart,
-        endbilldate: dateRanges.billEnd,
-        siteid: rootState.user?.activeSite || getUrlParam('siteid') || '',
-      };
-
-      console.log('API Request:', { endpoint, params, payload });
-
-      const response = await this.executeWithRetry(() => this.client.post(endpoint, payload, {
-        params,
-        headers,
-      }));
-
-      return this.buildDashboardResponse(response, 'api');
-    } catch (error) {
-      console.error('Error with real API:', error);
-      throw this.handleApiError(error);
-    }
-  }
-
   buildDashboardResponse(response, source = 'api') {
     const parsedData = this.parseApiResponse(response);
     const dashboardData = this.transformToDashboardFormat(parsedData);
@@ -573,6 +426,7 @@ class EnergyApiService {
         },
         // NEW COMPARISON FIELDS:
         billAmount: monthData.billAmount || 0,
+        billSource: monthData.billSource,
         currency: monthData.currency || currency || '',
         dieselLitres: monthData.dieselLitres || 0,
         dieselCost: monthData.dieselCost || 0,

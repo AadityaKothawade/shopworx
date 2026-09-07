@@ -38,7 +38,6 @@
 
 <script>
 import {
-  mapActions,
   mapGetters,
   mapMutations,
   mapState,
@@ -49,7 +48,6 @@ export default {
   computed: {
     ...mapState('helper', ['configDrawer', 'isFullscreen']),
     ...mapGetters('helper', ['isTV']),
-    ...mapGetters('energyTrendDashboard/theme', ['currentTheme']),
     drawerInput: {
       get() {
         return this.configDrawer;
@@ -60,27 +58,36 @@ export default {
     },
     themeInput: {
       get() {
-        return this.currentTheme;
+        return this.$vuetify.theme.dark ? 'dark' : 'light';
       },
       set(theme) {
         const isDark = theme === 'dark';
+        this.setIsDark(isDark);
         this.$vuetify.theme.dark = isDark;
-        this.setTheme(isDark);
+        document.documentElement.setAttribute('data-theme', theme);
       },
     },
-  },
-  created() {
-    this.$store.dispatch('energyTrendDashboard/theme/initializeTheme');
-    const isDark = this.$store.getters['energyTrendDashboard/theme/isDarkMode'];
-    this.$vuetify.theme.dark = isDark;
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   },
   mounted() {
     this.$nextTick(() => this.setConfigDrawer(false));
   },
+  watch: {
+    '$vuetify.theme.dark': {
+      immediate: true,
+      handler(isDark) {
+        document.documentElement.setAttribute(
+          'data-theme',
+          isDark ? 'dark' : 'light',
+        );
+      },
+    },
+  },
   methods: {
-    ...mapActions('energyTrendDashboard/theme', ['setTheme']),
-    ...mapMutations('helper', ['setConfigDrawer', 'toggleConfigDrawer']),
+    ...mapMutations('helper', [
+      'setConfigDrawer',
+      'setIsDark',
+      'toggleConfigDrawer',
+    ]),
   },
 };
 </script>
@@ -88,7 +95,6 @@ export default {
 <style scoped>
 .energy-trend-dashboard {
   color: var(--text-primary);
-  font-family: Avenir, Helvetica, Arial, sans-serif;
   height: 100%;
   overflow: hidden;
 }

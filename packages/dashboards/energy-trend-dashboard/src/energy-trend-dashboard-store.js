@@ -4,79 +4,42 @@ import theme from './store/modules/theme';
 const state = {
   mtd: {
     billing: {
-      billAmount: 2500000,
-      billingPeriod: 'January 2025',
-      htMeterReading: 15000,
+      billAmount: 0,
+      billingPeriod: '',
+      htMeterReading: 0,
       currency: '',
     },
     diesel: {
-      totalLitres: 450,
-      totalKwh: 1800,
-      efficiency: 4.0,
+      totalLitres: 0,
+      totalKwh: 0,
+      efficiency: 0,
       dailyConsumption: [],
     },
     analysis: {
       meterReadings: {
-        ht: 15000,
-        lt: 14500,
-        transformerLoss: 500,
+        ht: 0,
+        lt: 0,
+        transformerLoss: 0,
       },
       sourceBreakdown: {
-        lt: 14500,
-        dg: 1800,
-        solar: 2200,
+        lt: 0,
+        dg: 0,
+        solar: 0,
       },
     },
   },
   live: {
     timestamp: new Date().toISOString(),
     sources: {
-      lt: { value: 850, percentage: 45.9 },
-      dg: { value: 420, percentage: 22.7 },
-      solar: { value: 580, percentage: 31.4 },
+      lt: { value: 0, percentage: 0 },
+      dg: { value: 0, percentage: 0 },
+      solar: { value: 0, percentage: 0 },
     },
-    totalEnergy: 1850,
+    totalEnergy: 0,
   },
   ytd: {
-    year: 2024,
-    monthlyData: [
-      {
-        month: 1, monthName: 'January', meterReadings: { ht: 295007, lt: 290000, transformerLoss: 5007 }, sources: { lt: 290000, dg: 24057, solar: 15000 }, billAmount: 4500000, dieselLitres: 6014.25,
-      },
-      {
-        month: 2, monthName: 'February', meterReadings: { ht: 268223, lt: 264000, transformerLoss: 4223 }, sources: { lt: 264000, dg: 18000, solar: 12000 }, billAmount: 4200000, dieselLitres: 4500.0,
-      },
-      {
-        month: 3, monthName: 'March', meterReadings: { ht: 11739, lt: 11000, transformerLoss: 739 }, sources: { lt: 11000, dg: 8000, solar: 5000 }, billAmount: 1800000, dieselLitres: 2000.0,
-      },
-      {
-        month: 4, monthName: 'April', meterReadings: { ht: 302602, lt: 298000, transformerLoss: 4602 }, sources: { lt: 298000, dg: 22000, solar: 18000 }, billAmount: 4800000, dieselLitres: 5500.0,
-      },
-      {
-        month: 5, monthName: 'May', meterReadings: { ht: 176963, lt: 173000, transformerLoss: 3963 }, sources: { lt: 173000, dg: 6731, solar: 14000 }, billAmount: 3200000, dieselLitres: 1682.75,
-      },
-      {
-        month: 6, monthName: 'June', meterReadings: { ht: 200262, lt: 196000, transformerLoss: 4262 }, sources: { lt: 196000, dg: 18914, solar: 16000 }, billAmount: 3800000, dieselLitres: 4728.5,
-      },
-      {
-        month: 7, monthName: 'July', meterReadings: { ht: 237090, lt: 233000, transformerLoss: 4090 }, sources: { lt: 233000, dg: 6460, solar: 13000 }, billAmount: 3600000, dieselLitres: 1615.0,
-      },
-      {
-        month: 8, monthName: 'August', meterReadings: { ht: 318340, lt: 314000, transformerLoss: 4340 }, sources: { lt: 314000, dg: 6280, solar: 19000 }, billAmount: 4100000, dieselLitres: 1570.0,
-      },
-      {
-        month: 9, monthName: 'September', meterReadings: { ht: 270507, lt: 266000, transformerLoss: 4507 }, sources: { lt: 266000, dg: 8169, solar: 17000 }, billAmount: 3900000, dieselLitres: 2042.25,
-      },
-      {
-        month: 10, monthName: 'October', meterReadings: { ht: 447572, lt: 442000, transformerLoss: 5572 }, sources: { lt: 442000, dg: 27310, solar: 21000 }, billAmount: 5200000, dieselLitres: 6827.5,
-      },
-      {
-        month: 11, monthName: 'November', meterReadings: { ht: 320000, lt: 315000, transformerLoss: 5000 }, sources: { lt: 315000, dg: 15000, solar: 18500 }, billAmount: 4300000, dieselLitres: 3750.0,
-      },
-      {
-        month: 12, monthName: 'December', meterReadings: { ht: 285000, lt: 280000, transformerLoss: 5000 }, sources: { lt: 280000, dg: 12000, solar: 16000 }, billAmount: 3700000, dieselLitres: 3000.0,
-      },
-    ],
+    year: new Date().getFullYear(),
+    monthlyData: [],
   },
   loading: {
     mtd: false,
@@ -178,34 +141,29 @@ const actions = {
       // Import the API service dynamically to avoid circular dependencies
       const { default: energyApi } = await import('./services/energyApi');
 
-      let response;
-      if (energyApi.useDummyData) {
-        response = await energyApi.getDummyDashboardData();
-      } else {
-        const activeSite = rootState.user?.activeSite || getUrlParam('siteid');
-        const dateRanges = energyApi.calculateDateRanges();
-        const payload = {
-          startdate: dateRanges.dayStart,
-          enddate: dateRanges.dayEnd,
-          startmonthdate: dateRanges.monthStart,
-          endmonthdate: dateRanges.monthEnd,
-          startyeardate: 20260301 || dateRanges.yearStart,
-          endyeardate: 20260401 || dateRanges.yearEnd,
-          startbilldate: dateRanges.billStart,
-          endbilldate: dateRanges.billEnd,
-          siteid: activeSite,
-        };
+      const activeSite = rootState.user?.activeSite || getUrlParam('siteid');
+      const dateRanges = energyApi.calculateDateRanges();
+      const payload = {
+        startdate: dateRanges.dayStart,
+        enddate: dateRanges.dayEnd,
+        startmonthdate: dateRanges.monthStart,
+        endmonthdate: dateRanges.monthEnd,
+        startyeardate: dateRanges.yearStart,
+        endyeardate: dateRanges.yearEnd,
+        startbilldate: dateRanges.billStart,
+        endbilldate: dateRanges.billEnd,
+        siteid: 70705 || activeSite,
+      };
 
-        const reportData = await dispatch(
-          'report/executeReport',
-          {
-            reportName: 'cumulativeemsreport',
-            payload,
-          },
-          { root: true },
-        );
-        response = energyApi.buildDashboardResponse({ reportData });
-      }
+      const reportData = await dispatch(
+        'report/executeReport',
+        {
+          reportName: 'cumulativeemsreport',
+          payload,
+        },
+        { root: true },
+      );
+      const response = energyApi.buildDashboardResponse({ reportData });
 
       if (response.data) {
         // Commit data to store

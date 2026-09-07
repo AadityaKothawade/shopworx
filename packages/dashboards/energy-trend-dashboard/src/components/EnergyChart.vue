@@ -48,8 +48,8 @@ export default {
               color: '#60798b',
             },
           },
-          lineColor: 'rgba(0, 80, 143, 0.18)',
-          tickColor: 'rgba(0, 80, 143, 0.18)',
+          lineColor: 'rgba(53, 68, 147, 0.18)',
+          tickColor: 'rgba(53, 68, 147, 0.18)',
         },
         yAxis: {
           title: {
@@ -64,7 +64,7 @@ export default {
               return this.value >= 1000 ? `${(this.value / 1000).toFixed(0)}K` : this.value;
             },
           },
-          gridLineColor: 'rgba(0, 80, 143, 0.12)',
+          gridLineColor: 'transparent',
         },
         legend: {
           enabled: this.options.showLegend !== false,
@@ -77,7 +77,7 @@ export default {
         },
         tooltip: {
           backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderColor: 'rgba(0, 80, 143, 0.18)',
+          borderColor: 'rgba(53, 68, 147, 0.18)',
           borderRadius: 4,
           shadow: false,
           style: {
@@ -87,7 +87,7 @@ export default {
         },
         plotOptions: this.getPlotOptions(),
         series: this.chartData.series || [],
-        colors: this.options.colors || ['#00508f', '#55bd3a', '#f7b731', '#dc3545', '#27b6cf'],
+        colors: this.options.colors || ['#354493', '#21C77C', '#FFC107', '#FF5252', '#01C1E2'],
         credits: {
           enabled: false,
         },

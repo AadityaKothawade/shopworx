@@ -183,7 +183,7 @@ export default {
             const lt = month.meterReadings?.lt || 0;
             return Math.max(0, ht - lt); // Ensure non-negative loss
           }),
-          color: '#f7b731',
+          color: '#FFC107',
           type: 'column',
           yAxis: 0,
           stack: 'energy',
@@ -193,7 +193,7 @@ export default {
           name: 'LT Reading',
           visible: this.visibleSeries.lt,
           data: this.sortedMonthlyData.map((month) => month.meterReadings?.lt || 0),
-          color: '#00508f',
+          color: '#354493',
           type: 'column',
           yAxis: 0,
           stack: 'energy',
@@ -202,12 +202,32 @@ export default {
 
       // Add billing data as line chart if available
       const billingData = this.sortedMonthlyData.map((month) => month.billAmount || 0);
+      const billSourceMeta = {
+        manual: {
+          label: 'Manual',
+          icon: '',
+        },
+        calculated: {
+          label: 'Calculated',
+          icon: 'fas fa-calculator',
+        },
+        none: {
+          label: '',
+          icon: '',
+        },
+      };
+
       if (billingData.some((amount) => amount > 0)) {
         series.push({
           name: this.billingCurrency ? `Monthly Bill (${this.billingCurrency})` : 'Monthly Bill',
           visible: this.visibleSeries.bill,
-          data: billingData,
-          color: '#d32f2f',
+          data: this.sortedMonthlyData.map((month, index) => ({
+            y: billingData[index],
+            billSource: month.billSource,
+            billSourceLabel: billSourceMeta[month.billSource].label,
+            billSourceIcon: billSourceMeta[month.billSource].icon,
+          })),
+          color: '#FF5252',
           type: 'line',
           yAxis: 1,
           lineWidth: 3,
@@ -227,16 +247,20 @@ export default {
         chart: {
           type: 'column',
           height: null,
-          margin: [10, 10, 30, 40],
+          margin: [20, 10, 30, 55],
         },
         title: {
           text: null,
         },
         xAxis: {
           categories: this.monthCategories,
+          gridLineWidth: 0,
+          minorGridLineWidth: 0,
         },
         yAxis: [{
           // Primary Y-axis for energy readings (stacked columns)
+          gridLineWidth: 0,
+          minorGridLineWidth: 0,
           title: {
             text: null,
           },
@@ -249,6 +273,9 @@ export default {
           },
           stackLabels: {
             enabled: true,
+            crop: false,
+            overflow: 'allow',
+            y: -6,
             style: {
               fontWeight: 'bold',
               fontSize: '9px',
@@ -259,6 +286,8 @@ export default {
           },
         }, {
           // Secondary Y-axis for billing (line chart)
+          gridLineWidth: 0,
+          minorGridLineWidth: 0,
           title: {
             text: null,
           },
@@ -296,7 +325,7 @@ export default {
             // Show HT Total (sum of stacked columns)
             if (stackedPoints.length > 0) {
               const totalFormatted = stackTotal >= 1000 ? `${(stackTotal / 1000).toFixed(1)}K` : stackTotal.toFixed(0);
-              tooltip += `<span style="color:#dc3545">●</span> HT Total: <b>${totalFormatted} kWh</b><br/>`;
+              tooltip += `<span style="color:#FF5252">●</span> HT Total: <b>${totalFormatted} kWh</b><br/>`;
             }
 
             // Show line chart data (billing)
@@ -311,7 +340,10 @@ export default {
                 value = point.y.toFixed(0);
               }
               const currencySuffix = billingCurrency ? ` ${billingCurrency}` : '';
-              tooltip += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${value}${currencySuffix}</b><br/>`;
+              const sourceLabel = point.point.billSourceLabel
+                ? ` (${point.point.billSourceLabel})`
+                : '';
+              tooltip += `<span style="color:${point.color}">●</span> Monthly Bill${sourceLabel}: <b>${value}${currencySuffix}</b><br/>`;
             });
 
             return tooltip;
@@ -327,6 +359,19 @@ export default {
           },
           line: {
             lineWidth: 3,
+            dataLabels: {
+              enabled: true,
+              useHTML: true,
+              crop: false,
+              overflow: 'allow',
+              y: -18,
+              formatter() {
+                if (!this.point.billSourceIcon) return '';
+                return `<span style="color:#FF5252;font-size:11px;">
+                  <i class="${this.point.billSourceIcon}"></i>
+                </span>`;
+              },
+            },
             marker: {
               radius: 4,
               states: {

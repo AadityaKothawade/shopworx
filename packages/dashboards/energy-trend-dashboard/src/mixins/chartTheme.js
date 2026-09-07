@@ -3,30 +3,26 @@
  * Provides theme-aware Highcharts configuration
  */
 
-import { mapGetters } from 'vuex';
-
 export default {
   computed: {
-    ...mapGetters('energyTrendDashboard/theme', ['isDarkMode']),
-
     /**
      * Get theme-aware chart colors
      */
     chartThemeColors() {
-      return this.isDarkMode ? {
+      return this.$vuetify.theme.dark ? {
         backgroundColor: 'transparent',
-        textColor: '#f8fafc',
-        gridLineColor: 'rgba(85, 189, 58, 0.24)',
-        axisLineColor: 'rgba(145, 217, 121, 0.5)',
-        tickColor: 'rgba(145, 217, 121, 0.5)',
-        labelColor: '#a8c5d6',
+        textColor: '#ffffff',
+        gridLineColor: 'transparent',
+        axisLineColor: 'rgba(255, 255, 255, 0.28)',
+        tickColor: 'rgba(255, 255, 255, 0.28)',
+        labelColor: '#ffffff',
       } : {
         backgroundColor: 'transparent',
-        textColor: '#17364d',
-        gridLineColor: 'rgba(0, 80, 143, 0.16)',
-        axisLineColor: 'rgba(0, 80, 143, 0.38)',
-        tickColor: 'rgba(0, 80, 143, 0.38)',
-        labelColor: '#60798b',
+        textColor: '#333333',
+        gridLineColor: 'transparent',
+        axisLineColor: 'rgba(0, 0, 0, 0.24)',
+        tickColor: 'rgba(0, 0, 0, 0.24)',
+        labelColor: '#666666',
       };
     },
 
@@ -40,7 +36,7 @@ export default {
         chart: {
           backgroundColor: colors.backgroundColor,
           style: {
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            fontFamily: 'inherit',
           },
         },
         title: {
@@ -66,6 +62,7 @@ export default {
           lineColor: colors.axisLineColor,
           tickColor: colors.tickColor,
           gridLineColor: colors.gridLineColor,
+          gridLineWidth: 0,
         },
         yAxis: {
           labels: {
@@ -75,6 +72,7 @@ export default {
             },
           },
           gridLineColor: colors.gridLineColor,
+          gridLineWidth: 0,
           lineColor: colors.axisLineColor,
           tickColor: colors.tickColor,
           title: {
@@ -99,7 +97,7 @@ export default {
           },
         },
         tooltip: {
-          backgroundColor: this.isDarkMode ? 'rgba(13, 38, 57, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+          backgroundColor: this.$vuetify.theme.dark ? '#1E1E1E' : '#ffffff',
           borderColor: colors.gridLineColor,
           borderRadius: 8,
           borderWidth: 1,
@@ -160,7 +158,7 @@ export default {
     /**
      * Watch for theme changes and update chart
      */
-    isDarkMode: {
+    '$vuetify.theme.dark': {
       handler() {
         // Force chart re-render when theme changes
         this.$nextTick(() => {

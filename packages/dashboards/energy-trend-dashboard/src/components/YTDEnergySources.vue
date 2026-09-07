@@ -171,19 +171,19 @@ export default {
           name: 'LT Consumption',
           visible: this.visibleSeries.lt,
           data: this.sortedMonthlyData.map((month) => month.sources?.lt || 0),
-          color: '#00508f',
+          color: '#354493',
         },
         {
           name: 'DG Generation',
           visible: this.visibleSeries.dg,
           data: this.sortedMonthlyData.map((month) => month.sources?.dg || 0),
-          color: '#f7b731',
+          color: '#FFC107',
         },
         {
           name: 'Solar Generation',
           visible: this.visibleSeries.solar,
           data: this.sortedMonthlyData.map((month) => month.sources?.solar || 0),
-          color: '#55bd3a',
+          color: '#21C77C',
         },
       ];
     },
@@ -193,15 +193,19 @@ export default {
         chart: {
           type: 'column',
           height: null,
-          margin: [10, 10, 30, 40],
+          margin: [20, 10, 30, 55],
         },
         title: {
           text: null,
         },
         xAxis: {
           categories: this.monthCategories,
+          gridLineWidth: 0,
+          minorGridLineWidth: 0,
         },
         yAxis: {
+          gridLineWidth: 0,
+          minorGridLineWidth: 0,
           min: 0,
           title: {
             text: null,
@@ -213,6 +217,9 @@ export default {
           },
           stackLabels: {
             enabled: true,
+            crop: false,
+            overflow: 'allow',
+            y: -6,
             style: {
               fontWeight: 'bold',
               fontSize: '9px',

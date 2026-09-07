@@ -40,7 +40,7 @@ export default {
     },
     colors: {
       type: Array,
-      default: () => ['#00508f', '#55bd3a', '#f7b731', '#dc3545', '#27b6cf'],
+      default: () => ['#354493', '#21C77C', '#FFC107', '#FF5252', '#01C1E2'],
     },
     options: {
       type: Object,
@@ -64,7 +64,7 @@ export default {
         return this.data.flatMap((series, seriesIndex) => series.data.map((value, dataIndex) => ({
           name: categories[dataIndex] || `Item ${dataIndex + 1}`,
           value,
-          color: series.color || this.colors[seriesIndex] || '#00508f',
+          color: series.color || this.colors[seriesIndex] || '#354493',
         })));
       }
       return [];
@@ -76,14 +76,14 @@ export default {
         return this.data.map((series, index) => ({
           name: series.name || `Series ${index + 1}`,
           data: series.data || [],
-          color: series.color || this.colors[index] || '#00508f',
+          color: series.color || this.colors[index] || '#354493',
         }));
       }
       // Single series format
       return [{
         name: 'Data',
         data: this.chartData.map((item) => item.value),
-        color: this.colors[0] || '#00508f',
+        color: this.colors[0] || '#354493',
       }];
     },
 

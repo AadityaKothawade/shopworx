@@ -253,17 +253,17 @@ export default {
         {
           name: 'HT Meter',
           value: readings.ht || 0,
-          color: '#dc3545',
+          color: '#FF5252',
         },
         {
           name: 'LT Meter',
           value: readings.lt || 0,
-          color: '#00508f',
+          color: '#354493',
         },
         {
           name: 'Transformer Loss',
           value: loss || 0,
-          color: '#f7b731',
+          color: '#FFC107',
         },
       ];
     },
@@ -292,17 +292,17 @@ export default {
         {
           name: 'LT Consumption',
           value: sources.lt || 0,
-          color: '#00508f',
+          color: '#354493',
         },
         {
           name: 'DG Generation',
           value: sources.dg || 0,
-          color: '#f7b731',
+          color: '#FFC107',
         },
         {
           name: 'Solar Generation',
           value: sources.solar || 0,
-          color: '#55bd3a',
+          color: '#21C77C',
         },
       ];
     },
@@ -477,7 +477,7 @@ export default {
 }
 
 .metric-icon.bg-danger {
-  background-color: #dc3545;
+  background-color: var(--color-danger);
 }
 
 .metric-icon.bg-primary {

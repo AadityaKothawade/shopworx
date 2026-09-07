@@ -32,7 +32,7 @@ export default {
     },
     colors: {
       type: Array,
-      default: () => ['#00508f', '#55bd3a', '#f7b731', '#dc3545', '#27b6cf'],
+      default: () => ['#354493', '#21C77C', '#FFC107', '#FF5252', '#01C1E2'],
     },
     options: {
       type: Object,
@@ -52,14 +52,14 @@ export default {
         return this.data.map((s, index) => ({
           name: s.name || `Series ${index + 1}`,
           data: s.data || [],
-          color: s.color || this.colors[index] || '#00508f',
+          color: s.color || this.colors[index] || '#354493',
         }));
       }
       // Simple array format: [1,2,3]
       return [{
         name: 'Data',
         data: this.data,
-        color: this.colors[0] || '#00508f',
+        color: this.colors[0] || '#354493',
       }];
     },
 

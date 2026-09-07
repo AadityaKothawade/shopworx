@@ -31,7 +31,7 @@ export default {
     },
     colors: {
       type: Array,
-      default: () => ['#00508f', '#f7b731', '#55bd3a', '#dc3545', '#27b6cf'],
+      default: () => ['#354493', '#FFC107', '#21C77C', '#FF5252', '#01C1E2'],
     },
     options: {
       type: Object,
@@ -70,7 +70,7 @@ export default {
         },
         tooltip: {
           backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderColor: 'rgba(0, 80, 143, 0.18)',
+          borderColor: 'rgba(53, 68, 147, 0.18)',
           borderRadius: 4,
           shadow: false,
           style: {

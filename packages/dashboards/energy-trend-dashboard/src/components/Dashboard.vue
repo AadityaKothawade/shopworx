@@ -30,137 +30,135 @@
         </div>
 
         <!-- Single Page TV Dashboard Layout -->
-        <div v-else class="tv-dashboard-grid">
-          <!-- Top Row: Quick Stats with Month-over-Month Comparisons -->
-          <div class="stats-row">
-            <div class="stat-card">
-              <div class="stat-icon bg-danger">
-                <i class="fas fa-file-invoice-dollar"></i>
-              </div>
-              <div class="stat-content">
-                <div class="stat-value">{{ quickStats.billAmount }}</div>
-                <div class="stat-label">
-                  MTD Bill
-                  <div v-if="quickStats.billComparison" class="stat-comparison">
-                    <i :class="comparisonIconClass(quickStats.billComparison)"></i>
-                    <span :class="comparisonTextClass(quickStats.billComparison)">
-                      {{ quickStats.billComparison.percentage }}% vs last month
-                    </span>
+        <div v-else class="tv-dashboard-viewport">
+          <DashboardScaleFrame
+            :class="{
+              'tv-dashboard-scale-frame--stretch': dashboardFitMode === 'stretch',
+            }"
+            :width="1366"
+            :height="768"
+            :fit-mode="dashboardFitMode"
+          >
+            <div class="tv-dashboard-grid">
+              <!-- Top Row: Quick Stats with Month-over-Month Comparisons -->
+              <DashboardGrid
+                class="stats-row"
+                columns="repeat(4, minmax(0, 1fr))"
+                tablet-columns="repeat(4, minmax(0, 1fr))"
+                mobile-columns="repeat(4, minmax(0, 1fr))"
+                gap="10px"
+              >
+                <div class="stat-card">
+                  <div class="stat-icon bg-danger">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.billAmount }}</div>
+                    <div class="stat-label">
+                      MTD Bill
+                      <div v-if="quickStats.billComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.billComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.billComparison)">
+                          {{ quickStats.billComparison.percentage }}% vs last month
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-primary">
-                <i class="fas fa-bolt"></i>
-              </div>
-              <div class="stat-content">
-                <div class="stat-value">{{ quickStats.totalEnergy }}</div>
-                <div class="stat-label">
-                  Live Energy
-                  <div class="stat-comparison">
-                    <i class="fas fa-clock"></i>
-                    <span class="text-muted">Real-time</span>
+                <div class="stat-card">
+                  <div class="stat-icon bg-primary">
+                    <i class="fas fa-bolt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.totalEnergy }}</div>
+                    <div class="stat-label">
+                      Live Energy
+                      <div class="stat-comparison">
+                        <i class="fas fa-clock"></i>
+                        <span class="text-muted">Real-time</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-warning">
-                <i class="fas fa-tachometer-alt"></i>
-              </div>
-              <div class="stat-content">
-                <div class="stat-value">{{ quickStats.dieselEfficiency }}</div>
-                <div class="stat-label">
-                  DG Efficiency
-                  <div v-if="quickStats.efficiencyComparison" class="stat-comparison">
-                    <i :class="comparisonIconClass(quickStats.efficiencyComparison)"></i>
-                    <span :class="comparisonTextClass(quickStats.efficiencyComparison)">
-                      {{ quickStats.efficiencyComparison.percentage }}% vs last month
-                    </span>
+                <div class="stat-card">
+                  <div class="stat-icon bg-warning">
+                    <i class="fas fa-tachometer-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.dieselEfficiency }}</div>
+                    <div class="stat-label">
+                      DG Efficiency
+                      <div v-if="quickStats.efficiencyComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.efficiencyComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.efficiencyComparison)">
+                          {{ quickStats.efficiencyComparison.percentage }}% vs last month
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-success">
-                <i class="fas fa-sun"></i>
-              </div>
-              <div class="stat-content">
-                <div class="stat-value">{{ quickStats.solarPercentage }}</div>
-                <div class="stat-label">
-                  Solar % (MTD)
-                  <div v-if="quickStats.solarComparison" class="stat-comparison">
-                    <i :class="comparisonIconClass(quickStats.solarComparison)"></i>
-                    <span :class="comparisonTextClass(quickStats.solarComparison)">
-                      {{ quickStats.solarComparison.percentage }}pp vs last month
-                    </span>
+                <div class="stat-card">
+                  <div class="stat-icon bg-success">
+                    <i class="fas fa-sun"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.solarPercentage }}</div>
+                    <div class="stat-label">
+                      Solar % (MTD)
+                      <div v-if="quickStats.solarComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.solarComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.solarComparison)">
+                          {{ quickStats.solarComparison.percentage }}pp vs last month
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </DashboardGrid>
+
+              <!-- Main Content Grid: 2 Column Layout -->
+              <DashboardGrid
+                class="main-grid"
+                columns="300px minmax(0, 1fr)"
+                tablet-columns="300px minmax(0, 1fr)"
+                mobile-columns="300px minmax(0, 1fr)"
+                gap="12px"
+                full-height
+              >
+                <!-- Left Column: Live Energy & MTD Analysis -->
+                <div class="left-column">
+                  <!-- Live Energy -->
+                  <DashboardCard title="Live Energy Sources" icon="fas fa-bolt">
+                    <LiveEnergy />
+                  </DashboardCard>
+
+                  <!-- MTD Analysis (Expanded) -->
+                  <DashboardCard title="MTD Analysis" icon="fas fa-chart-bar">
+                    <MTDAnalysis />
+                  </DashboardCard>
+                </div>
+
+                <!-- Right Column: LTM Widgets Stacked -->
+                <div class="ytd-column">
+                  <!-- YTD Meter Trends -->
+                  <DashboardCard
+                    title="LTM Trends (Energy & Billing)"
+                    icon="fas fa-chart-line"
+                  >
+                    <YTDTrends />
+                  </DashboardCard>
+
+                  <!-- YTD Energy Sources -->
+                  <DashboardCard
+                    title="LTM Energy Sources (LT, DG, Solar)"
+                    icon="fas fa-chart-area"
+                  >
+                    <YTDEnergySources />
+                  </DashboardCard>
+                </div>
+              </DashboardGrid>
             </div>
-          </div>
-
-          <!-- Main Content Grid: 2 Column Layout -->
-          <div class="main-grid">
-            <!-- Left Column: Live Energy & MTD Analysis -->
-            <div class="left-column">
-              <!-- Live Energy -->
-              <div class="grid-card">
-                <div class="card-header">
-                  <h6 class="card-title">
-                    <i class="fas fa-bolt mr-2"></i>
-                    Live Energy Sources
-                  </h6>
-                </div>
-                <div class="card-body">
-                  <LiveEnergy />
-                </div>
-              </div>
-
-              <!-- MTD Analysis (Expanded) -->
-              <div class="grid-card">
-                <div class="card-header">
-                  <h6 class="card-title">
-                    <i class="fas fa-chart-bar mr-2"></i>
-                    MTD Analysis
-                  </h6>
-                </div>
-                <div class="card-body">
-                  <MTDAnalysis />
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Column: LTM Widgets Stacked -->
-            <div class="ytd-column">
-              <!-- YTD Meter Trends -->
-              <div class="grid-card">
-                <div class="card-header">
-                  <h6 class="card-title">
-                    <i class="fas fa-chart-line mr-2"></i>
-                    LTM Trends (Energy & Billing)
-                  </h6>
-                </div>
-                <div class="card-body">
-                  <YTDTrends />
-                </div>
-              </div>
-
-              <!-- YTD Energy Sources -->
-              <div class="grid-card">
-                <div class="card-header">
-                  <h6 class="card-title">
-                    <i class="fas fa-chart-area mr-2"></i>
-                    LTM Energy Sources (LT, DG, Solar)
-                  </h6>
-                </div>
-                <div class="card-body">
-                  <YTDEnergySources />
-                </div>
-              </div>
-            </div>
-          </div>
+          </DashboardScaleFrame>
         </div>
       </div>
     </div>
@@ -168,11 +166,14 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 import LiveEnergy from './LiveEnergy.vue';
 import MTDAnalysis from './MTDAnalysis.vue';
 import YTDTrends from './YTDTrends.vue';
 import YTDEnergySources from './YTDEnergySources.vue';
+import DashboardCard from './layout/DashboardCard.vue';
+import DashboardGrid from './layout/DashboardGrid.vue';
+import DashboardScaleFrame from './layout/DashboardScaleFrame.vue';
 
 export default {
   name: 'Dashboard',
@@ -181,6 +182,9 @@ export default {
     MTDAnalysis,
     YTDTrends,
     YTDEnergySources,
+    DashboardCard,
+    DashboardGrid,
+    DashboardScaleFrame,
   },
   data() {
     return {
@@ -211,6 +215,12 @@ export default {
       'liveData',
       'ytdMonthlyData',
     ]),
+    ...mapGetters('helper', ['isTV']),
+    ...mapState('helper', ['isFullscreen']),
+
+    dashboardFitMode() {
+      return this.isTV || this.isFullscreen ? 'stretch' : 'contain';
+    },
 
     /**
      * Check if there's a global dashboard error
@@ -552,35 +562,60 @@ export default {
 <style scoped>
 /* Dashboard Layout */
 .dashboard {
-  min-height: 100vh;
   background-color: var(--bg-primary);
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Dashboard Content */
 .dashboard-content {
   flex: 1;
-  padding: 10px 0;
+  min-height: 0;
   overflow: hidden;
+  padding: 0;
+}
+
+.dashboard-content .container-fluid {
+  height: 100%;
+  padding: 0;
+}
+
+.tv-dashboard-viewport {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+}
+
+.tv-dashboard-scale-frame--stretch {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.tv-dashboard-scale-frame--stretch ::v-deep .dashboard-scale-frame__stage {
+  transform-origin: top left;
 }
 
 /* TV Dashboard Layout */
 .tv-dashboard-grid {
-  height: calc(100vh - 60px); /* Account for smaller header */
-  max-height: calc(100vh - 60px);
+  background-color: var(--bg-primary);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 8px; /* Reduced gap to give more space to main content */
-  padding: 0 15px 15px 15px; /* Maintain padding for better spacing */
+  height: 100%;
+  padding: 8px;
   overflow: hidden;
+  width: 100%;
 }
 
 /* Stats Row */
 .stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px; /* Increased gap */
   height: 75px; /* Increased height further */
   flex-shrink: 0;
   overflow: hidden; /* Prevent content overflow */
@@ -637,9 +672,6 @@ export default {
 
 /* Main Grid - 2 Column Layout with YTD stacked */
 .main-grid {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 12px; /* Increased gap to prevent overlapping */
   flex: 1;
   min-height: 0; /* Important for grid items to shrink */
   overflow: hidden; /* Prevent overflow */
@@ -654,11 +686,11 @@ export default {
   min-height: 0;
 }
 
-.left-column .grid-card:first-child {
+.left-column .dashboard-card:first-child {
   flex: 1.3; /* Balanced space for Live Energy */
 }
 
-.left-column .grid-card:last-child {
+.left-column .dashboard-card:last-child {
   flex: 0.7; /* Adequate space for MTD Analysis */
 }
 
@@ -669,43 +701,8 @@ export default {
   min-height: 0;
 }
 
-.ytd-column .grid-card {
+.ytd-column .dashboard-card {
   flex: 1; /* Equal space for both YTD widgets */
-}
-
-.grid-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  box-shadow: 0 2px 10px var(--shadow-color);
-  display: flex;
-  flex-direction: column;
-  min-height: 0; /* Important for content to fit */
-}
-
-.grid-card .card-header {
-  background-color: var(--bg-tertiary);
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 8px 8px 0 0;
-  padding: 6px 12px; /* Balanced padding */
-  flex-shrink: 0;
-}
-
-.grid-card .card-title {
-  color: var(--text-primary);
-  font-weight: 600;
-  font-size: 0.82rem; /* Slightly larger for readability */
-  margin: 0;
-  line-height: 1.2;
-}
-
-.grid-card .card-body {
-  flex: 1;
-  padding: 10px; /* Balanced padding */
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
 }
 
 /* Dashboard Header */
@@ -765,13 +762,6 @@ export default {
 
 .last-updated-info {
   color: rgba(255, 255, 255, 0.7);
-}
-
-/* Dashboard Content */
-.dashboard-content {
-  flex: 1;
-  padding: 20px 0;
-  overflow: hidden;
 }
 
 .dashboard-grid {
@@ -873,35 +863,6 @@ export default {
   font-weight: 500;
 }
 
-/* Dashboard Cards */
-.dashboard-card {
-  background: var(--bg-card);
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  height: calc(42vh - 40px); /* Reduced height to fit without scrolling */
-  display: flex;
-  flex-direction: column;
-}
-
-.dashboard-card .card-header {
-  background-color: var(--bg-tertiary);
-  border-bottom: 1px solid var(--border-color);
-  border-radius: 8px 8px 0 0 !important;
-  padding: 12px 20px;
-  flex-shrink: 0;
-}
-
-.dashboard-card .card-title {
-  color: var(--text-primary);
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.dashboard-card .card-body {
-  flex: 1;
-  overflow: hidden;
-}
-
 /* Global Error State */
 .alert-danger {
   border-radius: 8px;
@@ -932,7 +893,7 @@ export default {
 }
 
 .status-error {
-  background-color: #dc3545;
+  background-color: var(--color-danger);
 }
 
 @keyframes pulse {
@@ -951,18 +912,13 @@ export default {
 /* Smaller Desktop Screens (1400px - 1600px) */
 @media (max-width: 1600px) and (min-width: 1400px) {
   .tv-dashboard-grid {
-    height: calc(100vh - 60px); /* Keep same height */
+    height: 100%;
     gap: 6px; /* Reduced gap for more content space */
-    padding: 0 12px 12px 12px; /* Moderate padding */
+    padding: 8px;
   }
 
   .stats-row {
     height: 70px; /* Adequate stats row height */
-    gap: 8px;
-  }
-
-  .main-grid {
-    gap: 10px; /* Adequate gap between columns */
   }
 
   .left-column {
@@ -971,14 +927,6 @@ export default {
 
   .ytd-column {
     gap: 8px; /* Adequate gap for YTD widgets */
-  }
-
-  .grid-card .card-header {
-    padding: 6px 10px; /* Moderate header padding */
-  }
-
-  .grid-card .card-body {
-    padding: 8px; /* Moderate body padding */
   }
 
   .stat-card {
@@ -999,14 +947,6 @@ export default {
 }
 
 @media (max-width: 1200px) {
-  .main-grid {
-    grid-template-columns: 280px 1fr;
-  }
-
-  .stats-row {
-    gap: 10px;
-  }
-
   .stat-card {
     padding: 12px;
   }
@@ -1016,41 +956,8 @@ export default {
   }
 
   .tv-dashboard-grid {
-    height: calc(100vh - 85px); /* Slightly more buffer for smaller screens */
-    padding: 0 15px 15px 15px;
-  }
-}
-
-@media (max-width: 992px) {
-  .tv-dashboard-grid {
-    height: auto; /* Remove fixed height on tablets */
-    min-height: calc(100vh - 90px);
-    padding: 0 15px 20px 15px;
-  }
-
-  .main-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    gap: 20px;
-  }
-
-  .left-column {
-    grid-row: 1;
-  }
-
-  .ytd-column {
-    grid-row: 2;
-  }
-
-  .stats-row {
-    grid-template-columns: repeat(2, 1fr);
-    height: auto;
-  }
-
-  .grid-card {
-    height: auto;
-    min-height: 400px;
-    margin-bottom: 20px;
+    height: 100%;
+    padding: 8px;
   }
 }
 
@@ -1075,18 +982,7 @@ export default {
   }
 
   .dashboard-content {
-    padding: 10px 0;
-  }
-
-  .tv-dashboard-grid {
-    height: auto;
-    min-height: calc(100vh - 100px); /* More buffer for mobile */
-    padding: 0 10px 15px 10px;
-  }
-
-  .stats-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    padding: 0;
   }
 
   .stat-card {
@@ -1108,10 +1004,6 @@ export default {
     font-size: 0.8rem;
   }
 
-  .grid-card {
-    height: auto;
-    min-height: 350px;
-  }
 }
 
 @media (max-width: 576px) {
@@ -1142,8 +1034,43 @@ export default {
     font-size: 1.1rem;
   }
 
-  .dashboard-card {
-    min-height: 300px;
+}
+
+@media (max-width: 1600px) {
+  .tv-dashboard-grid {
+    gap: 8px;
+    height: 100%;
+    padding: 8px;
+  }
+
+  .stats-row {
+    height: 75px;
+  }
+
+  .left-column,
+  .ytd-column {
+    gap: 10px;
+  }
+
+  .stat-card {
+    max-height: 75px;
+    padding: 8px;
+  }
+
+  .stat-icon {
+    font-size: 18px;
+    height: 45px;
+    margin-right: 15px;
+    width: 45px;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
   }
 }
 
@@ -1181,7 +1108,7 @@ export default {
 }
 
 .stat-comparison .text-danger {
-  color: #dc3545 !important;
+  color: var(--color-danger) !important;
 }
 
 .stat-comparison .text-muted {
