@@ -167,13 +167,13 @@
 
 <script>
 import { mapGetters, mapState } from 'vuex';
+import DashboardCard from '@shopworx/ui-components/dashboard/DashboardCard.vue';
+import DashboardGrid from '@shopworx/ui-components/dashboard/DashboardGrid.vue';
+import DashboardScaleFrame from '@shopworx/ui-components/dashboard/DashboardScaleFrame.vue';
 import LiveEnergy from './LiveEnergy.vue';
 import MTDAnalysis from './MTDAnalysis.vue';
 import YTDTrends from './YTDTrends.vue';
 import YTDEnergySources from './YTDEnergySources.vue';
-import DashboardCard from './layout/DashboardCard.vue';
-import DashboardGrid from './layout/DashboardGrid.vue';
-import DashboardScaleFrame from './layout/DashboardScaleFrame.vue';
 
 export default {
   name: 'Dashboard',

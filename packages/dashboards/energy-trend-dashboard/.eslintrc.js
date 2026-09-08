@@ -22,5 +22,10 @@ module.exports = {
     'no-shadow': 'off',
     'no-underscore-dangle': 'off',
     'max-classes-per-file': 'off',
+    'import/no-extraneous-dependencies': ['error', {
+      packageDir: [
+        __dirname,
+      ],
+    }],
   },
 };
