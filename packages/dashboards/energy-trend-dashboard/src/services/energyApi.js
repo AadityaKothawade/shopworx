@@ -71,15 +71,15 @@ class EnergyApiService {
     // Transform MTD data
     const mtdData = {
       billing: {
-        billAmount: mtd.billAmount || this.calculateBillAmount(mtd),
+        billAmount: mtd.billAmount ?? null,
         billingPeriod: mtd.billingPeriod || this.getCurrentBillingPeriod(),
         htMeterReading: mtd.ht || 0,
         currency: mtd.currency || '',
       },
       diesel: {
-        totalLitres: mtd.totalLitres || this.calculateDieselLitres(mtd),
+        totalLitres: mtd.totalLitres || 0,
         totalKwh: mtd.dg || 0,
-        efficiency: mtd.dgEfficiency || this.calculateEfficiencyFromData(mtd),
+        efficiency: mtd.dgEfficiency || 0,
         dailyConsumption: [],
       },
       analysis: {
@@ -145,7 +145,7 @@ class EnergyApiService {
     return ytdArray.map((monthData) => {
       const fallbackConsumption = monthData.actualBillKwh || 0;
       const lt = monthData.lt || fallbackConsumption;
-      const ht = monthData.ht || lt;
+      const ht = monthData.ht || 0;
       const year = monthData.year && monthData.year >= 2000
         ? monthData.year
         : new Date().getFullYear();
@@ -175,74 +175,6 @@ class EnergyApiService {
       const dateB = new Date(b.year, b.month - 1);
       return dateA - dateB;
     });
-  }
-
-  /**
-   * Calculate bill amount from MTD data
-   * @param {Object} mtd - MTD data from API
-   * @returns {number} Calculated bill amount
-   */
-  calculateBillAmount(mtd) {
-    // Check if billing data is already provided in the API response
-    if (mtd.billAmount) {
-      return mtd.billAmount;
-    }
-
-    // Use provided rates or defaults
-    const kwhRate = mtd.kwhRate || 157.0;
-    const kvaRate = mtd.kvaRate || 13200.0;
-    const kvaDemand = mtd.kvaDemand || 950;
-    const serviceCharges = mtd.serviceCharges || 16769.0;
-    const vatRate = mtd.vatRate || 18.0;
-    const reaRate = mtd.reaRate || 3.0;
-    const ewuraRate = mtd.ewuraRate || 1.0;
-
-    // Calculate bill components
-    const energyCharges = (mtd.ht || 0) * kwhRate;
-    const demandCharges = kvaDemand * kvaRate;
-    const subtotal = energyCharges + demandCharges + serviceCharges;
-    const vat = subtotal * (vatRate / 100);
-    const rea = subtotal * (reaRate / 100);
-    const ewura = subtotal * (ewuraRate / 100);
-
-    const totalBill = subtotal + vat + rea + ewura;
-
-    return totalBill;
-  }
-
-  /**
-   * Calculate diesel consumption in litres from kWh and efficiency
-   * @param {Object} mtd - MTD data from API
-   * @returns {number} Diesel consumption in litres
-   */
-  calculateDieselLitres(mtd) {
-    const dgKwh = mtd.dg || 0;
-    const efficiency = mtd.dgEfficiency || 4.0; // Default 4 kWh per litre
-
-    if (efficiency > 0) {
-      return dgKwh / efficiency;
-    }
-    return 0;
-  }
-
-  /**
-   * Calculate diesel efficiency from kWh and litres when efficiency is not provided
-   * @param {Object} mtd - MTD data from API
-   * @returns {number} Calculated efficiency in kWh/L
-   */
-  calculateEfficiencyFromData(mtd) {
-    const dgKwh = mtd.dg || 0;
-    const runHours = mtd.runhour || 0;
-
-    // If we have run hours, estimate litres based on typical consumption
-    if (runHours > 0 && dgKwh > 0) {
-      // Typical diesel generator consumes ~0.25L per kWh
-      const estimatedLitres = dgKwh * 0.25;
-      return estimatedLitres > 0 ? dgKwh / estimatedLitres : 4.0; // Default to 4.0 kWh/L
-    }
-
-    // Default efficiency if no data available
-    return 4.0;
   }
 
   /**

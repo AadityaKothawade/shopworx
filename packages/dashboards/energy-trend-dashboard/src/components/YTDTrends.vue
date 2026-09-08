@@ -407,8 +407,7 @@ export default {
       return this.sortedMonthlyData.reduce((totals, month) => {
         // Calculate monthly total inline to avoid circular dependency
         const monthlyTotal = (month.sources?.lt || 0) + (month.sources?.dg || 0) + (month.sources?.solar || 0);
-        // Calculate monthly transformer loss inline
-        const monthlyLoss = (month.meterReadings?.ht || 0) - (month.meterReadings?.lt || 0);
+        const monthlyLoss = month.meterReadings?.transformerLoss || 0;
 
         return {
           ht: totals.ht + (month.meterReadings?.ht || 0),

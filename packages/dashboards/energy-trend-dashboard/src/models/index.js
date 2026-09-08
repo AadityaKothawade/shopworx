@@ -31,7 +31,7 @@ export const isValidString = (value) => typeof value === 'string' && value.trim(
  */
 export class MTDBillingData {
   constructor(data = {}) {
-    this.billAmount = data.billAmount || 0;
+    this.billAmount = data.billAmount ?? null;
     this.billingPeriod = {
       startDate: data.billingPeriod?.startDate || null,
       endDate: data.billingPeriod?.endDate || null,
@@ -47,7 +47,7 @@ export class MTDBillingData {
   validate() {
     const errors = [];
 
-    if (!isValidNumber(this.billAmount) || this.billAmount < 0) {
+    if (this.billAmount !== null && (!isValidNumber(this.billAmount) || this.billAmount < 0)) {
       errors.push('billAmount must be a valid non-negative number');
     }
 

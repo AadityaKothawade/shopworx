@@ -5,7 +5,7 @@ export default ({
   state: {
     mtd: {
       billing: {
-        billAmount: 0,
+        billAmount: null,
         billingPeriod: '',
         htMeterReading: 0,
         currency: '',
