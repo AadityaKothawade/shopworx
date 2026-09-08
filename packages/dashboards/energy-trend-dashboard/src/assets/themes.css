@@ -123,115 +123,138 @@
 }
 
 /* Base styles using CSS variables */
-body {
+.energy-trend-dashboard {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.energy-trend-dashboard .spinner-border {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  vertical-align: text-bottom;
+  border: 0.25em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: energy-spinner-border 0.75s linear infinite;
+}
+
+.energy-trend-dashboard .spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 0.2em;
+}
+
+@keyframes energy-spinner-border {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Card styles */
-.card,
-.dashboard-card,
-.grid-card,
-.stat-card {
+.energy-trend-dashboard .card,
+.energy-trend-dashboard .dashboard-card,
+.energy-trend-dashboard .grid-card,
+.energy-trend-dashboard .stat-card {
   background-color: var(--bg-card) !important;
   border: 1px solid var(--border-color) !important;
   color: var(--text-primary) !important;
   box-shadow: 0 4px 6px var(--shadow-color) !important;
 }
 
-.card-header,
-.dashboard-card .card-header,
-.grid-card .card-header {
+.energy-trend-dashboard .card-header,
+.energy-trend-dashboard .dashboard-card .card-header,
+.energy-trend-dashboard .grid-card .card-header {
   background-color: var(--bg-tertiary) !important;
   border-bottom: 1px solid var(--border-color) !important;
   color: var(--text-primary) !important;
 }
 
 /* Text colors with better contrast */
-.text-primary {
+.energy-trend-dashboard .text-primary {
   color: var(--text-primary) !important;
 }
 
-.text-secondary {
+.energy-trend-dashboard .text-secondary {
   color: var(--text-secondary) !important;
 }
 
-.text-muted {
+.energy-trend-dashboard .text-muted {
   color: var(--text-muted) !important;
 }
 
 /* Stat card improvements */
-.stat-card {
+.energy-trend-dashboard .stat-card {
   background: linear-gradient(180deg, var(--bg-card), var(--bg-secondary)) !important;
   border: 1px solid var(--border-light) !important;
   box-shadow: 0 2px 10px var(--shadow-color) !important;
 }
 
-.stat-card:hover {
+.energy-trend-dashboard .stat-card:hover {
   box-shadow: 0 4px 12px var(--shadow-color) !important;
   border-color: var(--brand-green) !important;
 }
 
-.stat-value {
+.energy-trend-dashboard .stat-value {
   color: var(--text-primary) !important;
   font-weight: 700 !important;
 }
 
-.stat-label {
+.energy-trend-dashboard .stat-label {
   color: var(--text-muted) !important;
   font-weight: 500 !important;
 }
 
 /* Dashboard specific styles */
-.dashboard {
+.energy-trend-dashboard .dashboard {
   background-color: var(--bg-primary) !important;
   min-height: 100vh;
 }
 
-.dashboard-header {
+.energy-trend-dashboard .dashboard-header {
   background: var(--bg-header) !important;
   box-shadow: 0 2px 12px var(--shadow-color) !important;
 }
 
-.dashboard-title {
+.energy-trend-dashboard .dashboard-title {
   color: var(--text-inverse) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
 }
 
-.dashboard-subtitle {
+.energy-trend-dashboard .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.9) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
 }
 
-.dashboard-footer {
+.energy-trend-dashboard .dashboard-footer {
   background-color: var(--bg-secondary) !important;
   color: var(--text-muted) !important;
   border-top: 1px solid var(--border-color) !important;
 }
 
 /* Improved alert styles */
-.alert {
+.energy-trend-dashboard .alert {
   border: 1px solid var(--border-color) !important;
   background-color: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
 
-.alert-danger {
+.energy-trend-dashboard .alert-danger {
   background-color: rgba(239, 68, 68, 0.1) !important;
   border-color: var(--color-danger) !important;
   color: var(--text-primary) !important;
 }
 
 /* Enhanced button styles */
-.btn-outline-primary {
+.energy-trend-dashboard .btn-outline-primary {
   border: 1px solid rgba(255, 255, 255, 0.6) !important;
   color: var(--text-inverse) !important;
   background: rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(10px) !important;
 }
 
-.btn-outline-primary:hover {
+.energy-trend-dashboard .btn-outline-primary:hover {
   background: rgba(255, 255, 255, 0.2) !important;
   border-color: rgba(255, 255, 255, 0.8) !important;
   color: var(--text-inverse) !important;
@@ -239,31 +262,31 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
 }
 
-.btn-outline-primary:disabled {
+.energy-trend-dashboard .btn-outline-primary:disabled {
   opacity: 0.6 !important;
   transform: none !important;
   box-shadow: none !important;
 }
 
 /* Enhanced form controls */
-.custom-control-label {
+.energy-trend-dashboard .custom-control-label {
   color: rgba(255, 255, 255, 0.95) !important;
   font-weight: 500 !important;
 }
 
-.custom-control-input:checked ~ .custom-control-label::before {
+.energy-trend-dashboard .custom-control-input:checked ~ .custom-control-label::before {
   background-color: var(--color-success) !important;
   border-color: var(--color-success) !important;
   box-shadow: 0 0 0 2px rgba(33, 199, 124, 0.24) !important;
 }
 
 /* Enhanced loading overlay */
-.loading-overlay {
+.energy-trend-dashboard .loading-overlay {
   background-color: rgba(15, 23, 42, 0.95) !important;
   backdrop-filter: blur(8px) !important;
 }
 
-.loading-content {
+.energy-trend-dashboard .loading-content {
   background: var(--bg-card) !important;
   color: var(--text-primary) !important;
   box-shadow: 0 8px 32px var(--shadow-color) !important;
@@ -272,9 +295,9 @@ body {
 }
 
 /* Smooth transitions for theme changes — scoped to color/border only, not transforms */
-*,
-*::before,
-*::after {
+.energy-trend-dashboard *,
+.energy-trend-dashboard *::before,
+.energy-trend-dashboard *::after {
   transition:
     background-color 0.3s ease,
     color 0.3s ease,
@@ -283,99 +306,99 @@ body {
 }
 
 /* Highcharts theme integration */
-.highcharts-container {
+.energy-trend-dashboard .highcharts-container {
   color: var(--chart-text) !important;
 }
 
-.highcharts-background {
+.energy-trend-dashboard .highcharts-background {
   fill: var(--chart-bg) !important;
 }
 
-.highcharts-title {
+.energy-trend-dashboard .highcharts-title {
   fill: var(--chart-text) !important;
 }
 
-.highcharts-axis-labels text {
+.energy-trend-dashboard .highcharts-axis-labels text {
   fill: var(--chart-text) !important;
 }
 
-.highcharts-grid-line {
+.energy-trend-dashboard .highcharts-grid-line {
   stroke: transparent !important;
 }
 
 /* Enhanced visual hierarchy */
-.card-title,
-.dashboard-card .card-title,
-.grid-card .card-title {
+.energy-trend-dashboard .card-title,
+.energy-trend-dashboard .dashboard-card .card-title,
+.energy-trend-dashboard .grid-card .card-title {
   color: var(--text-primary) !important;
   font-weight: 600 !important;
   font-size: 0.95rem !important;
 }
 
 /* Better stat card styling */
-.stat-icon {
+.energy-trend-dashboard .stat-icon {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
 }
 
-.stat-icon.bg-primary {
+.energy-trend-dashboard .stat-icon.bg-primary {
   background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue)) !important;
 }
 
-.stat-icon.bg-warning {
+.energy-trend-dashboard .stat-icon.bg-warning {
   background: linear-gradient(135deg, var(--color-warning), #d89500) !important;
 }
 
-.stat-icon.bg-success {
+.energy-trend-dashboard .stat-icon.bg-success {
   background: linear-gradient(135deg, var(--brand-green-soft), var(--brand-green-dark)) !important;
 }
 
-.stat-icon.bg-danger {
+.energy-trend-dashboard .stat-icon.bg-danger {
   background: linear-gradient(135deg, var(--color-danger), #dc2626) !important;
 }
 
 /* Enhanced source stats in components */
-.source-stat {
+.energy-trend-dashboard .source-stat {
   padding: 8px 12px !important;
   background: var(--bg-secondary) !important;
   border-radius: 6px !important;
   border: 1px solid var(--border-light) !important;
 }
 
-.source-value {
+.energy-trend-dashboard .source-value {
   font-weight: 700 !important;
   font-size: 1.1rem !important;
 }
 
-.source-label {
+.energy-trend-dashboard .source-label {
   color: var(--text-muted) !important;
   font-weight: 500 !important;
   font-size: 0.8rem !important;
 }
 
 /* Better spacing and typography */
-.dashboard-content {
+.energy-trend-dashboard .dashboard-content {
   background-color: var(--bg-primary) !important;
 }
 
 /* Enhanced status indicators */
-.status-indicator {
+.energy-trend-dashboard .status-indicator {
   box-shadow: 0 0 8px currentColor !important;
 }
 
-.status-connected {
+.energy-trend-dashboard .status-connected {
   background-color: var(--color-success) !important;
 }
 
-.status-disconnected {
+.energy-trend-dashboard .status-disconnected {
   background-color: var(--color-warning) !important;
 }
 
-.status-error {
+.energy-trend-dashboard .status-error {
   background-color: var(--color-danger) !important;
 }
 
 /* Improved no-data message styling */
-.no-data-message {
+.energy-trend-dashboard .no-data-message {
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px dashed var(--border-color) !important;
   border-radius: 8px !important;
@@ -383,53 +406,58 @@ body {
   text-align: center !important;
 }
 
-.no-data-message .text-muted {
+.energy-trend-dashboard .no-data-message .text-muted {
   color: var(--text-muted) !important;
   font-style: italic !important;
 }
 
 /* Better focus states */
-button:focus,
-.btn:focus {
+.energy-trend-dashboard button:focus,
+.energy-trend-dashboard .btn:focus {
   outline: 2px solid var(--color-primary) !important;
   outline-offset: 2px !important;
 }
 
 /* Enhanced transitions */
-.card,
-.stat-card,
-.grid-card {
+.energy-trend-dashboard .card,
+.energy-trend-dashboard .stat-card,
+.energy-trend-dashboard .grid-card {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.card:hover,
-.stat-card:hover,
-.grid-card:hover {
+.energy-trend-dashboard .card:hover,
+.energy-trend-dashboard .stat-card:hover,
+.energy-trend-dashboard .grid-card:hover {
   transform: translateY(-2px) !important;
 }
 
 /* Better scrollbar styling for dark mode */
-::-webkit-scrollbar {
+.energy-trend-dashboard::-webkit-scrollbar,
+.energy-trend-dashboard ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-::-webkit-scrollbar-track {
+.energy-trend-dashboard::-webkit-scrollbar-track,
+.energy-trend-dashboard ::-webkit-scrollbar-track {
   background: var(--bg-secondary);
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb {
+.energy-trend-dashboard::-webkit-scrollbar-thumb,
+.energy-trend-dashboard ::-webkit-scrollbar-thumb {
   background: var(--border-color);
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+.energy-trend-dashboard::-webkit-scrollbar-thumb:hover,
+.energy-trend-dashboard ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
 
 /* Firefox scrollbar */
-* {
+.energy-trend-dashboard,
+.energy-trend-dashboard * {
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) var(--bg-secondary);
 }
@@ -441,105 +469,105 @@ button:focus,
    ============================================================ */
 
 /* YTD stats / source stats background in dark mode */
-[data-theme="dark"] .ytd-stat,
-[data-theme="dark"] .source-stat {
+[data-theme="dark"] .energy-trend-dashboard .ytd-stat,
+[data-theme="dark"] .energy-trend-dashboard .source-stat {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
 /* Metric cards in dark mode (MTDAnalysis, MTDSummary) */
-[data-theme="dark"] .metric-card,
-[data-theme="dark"] .metric-small,
-[data-theme="dark"] .insights-section,
-[data-theme="dark"] .insight-row {
+[data-theme="dark"] .energy-trend-dashboard .metric-card,
+[data-theme="dark"] .energy-trend-dashboard .metric-small,
+[data-theme="dark"] .energy-trend-dashboard .insights-section,
+[data-theme="dark"] .energy-trend-dashboard .insight-row {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
-[data-theme="dark"] .insight-row:not(:last-child) {
+[data-theme="dark"] .energy-trend-dashboard .insight-row:not(:last-child) {
   border-bottom-color: var(--border-light) !important;
 }
 
 /* Energy cards / insights in LiveEnergy */
-[data-theme="dark"] .energy-card,
-[data-theme="dark"] .energy-insights,
-[data-theme="dark"] .total-energy {
+[data-theme="dark"] .energy-trend-dashboard .energy-card,
+[data-theme="dark"] .energy-trend-dashboard .energy-insights,
+[data-theme="dark"] .energy-trend-dashboard .total-energy {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
-[data-theme="dark"] .insight-row:not(:last-child) {
+[data-theme="dark"] .energy-trend-dashboard .insight-row:not(:last-child) {
   border-bottom-color: var(--border-light) !important;
 }
 
 /* MTDSummary billing card — use a solid card bg instead of gradient in dark */
-[data-theme="dark"] .billing-card {
+[data-theme="dark"] .energy-trend-dashboard .billing-card {
   background: var(--bg-tertiary) !important;
   border: 1px solid var(--border-color) !important;
 }
 
 /* Small metric rows */
-[data-theme="dark"] .small-metric {
+[data-theme="dark"] .energy-trend-dashboard .small-metric {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
 /* Alert warning in dark mode */
-[data-theme="dark"] .alert-warning {
+[data-theme="dark"] .energy-trend-dashboard .alert-warning {
   background-color: rgba(247, 183, 49, 0.12) !important;
   border-color: rgba(247, 183, 49, 0.4) !important;
   color: var(--color-warning) !important;
 }
 
 /* Spinner in dark mode */
-[data-theme="dark"] .text-primary {
+[data-theme="dark"] .energy-trend-dashboard .text-primary {
   color: var(--color-primary) !important;
 }
 
 /* Key metrics / metric-small in YTDEnergySources */
-[data-theme="dark"] .metric-small {
+[data-theme="dark"] .energy-trend-dashboard .metric-small {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
 /* Ensure stat comparison text is readable */
-[data-theme="dark"] .stat-comparison .text-muted {
+[data-theme="dark"] .energy-trend-dashboard .stat-comparison .text-muted {
   color: var(--text-muted) !important;
 }
 
 /* Loading overlay dark mode */
-[data-theme="dark"] .loading-overlay {
+[data-theme="dark"] .energy-trend-dashboard .loading-overlay {
   background-color: rgba(6, 19, 31, 0.95) !important;
 }
 
-[data-theme="dark"] .loading-content {
+[data-theme="dark"] .energy-trend-dashboard .loading-content {
   background: var(--bg-card) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-color) !important;
 }
 
 /* Light mode explicit overrides to ensure clean white/light look */
-[data-theme="light"] .energy-card,
-[data-theme="light"] .energy-insights,
-[data-theme="light"] .total-energy {
+[data-theme="light"] .energy-trend-dashboard .energy-card,
+[data-theme="light"] .energy-trend-dashboard .energy-insights,
+[data-theme="light"] .energy-trend-dashboard .total-energy {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
-[data-theme="light"] .ytd-stat,
-[data-theme="light"] .source-stat {
+[data-theme="light"] .energy-trend-dashboard .ytd-stat,
+[data-theme="light"] .energy-trend-dashboard .source-stat {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
-[data-theme="light"] .metric-card,
-[data-theme="light"] .metric-small,
-[data-theme="light"] .insights-section,
-[data-theme="light"] .small-metric {
+[data-theme="light"] .energy-trend-dashboard .metric-card,
+[data-theme="light"] .energy-trend-dashboard .metric-small,
+[data-theme="light"] .energy-trend-dashboard .insights-section,
+[data-theme="light"] .energy-trend-dashboard .small-metric {
   background-color: var(--bg-secondary) !important;
   border-color: var(--border-light) !important;
 }
 
-[data-theme="light"] .billing-card {
+[data-theme="light"] .energy-trend-dashboard .billing-card {
   background: var(--bg-header) !important;
 }

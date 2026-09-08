@@ -2,7 +2,6 @@ import HighchartsVue from 'highcharts-vue';
 import routes from './src/energy-trend-dashboard-routes';
 import store from './src/energy-trend-dashboard-store';
 
-import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './src/assets/themes.css';
 
