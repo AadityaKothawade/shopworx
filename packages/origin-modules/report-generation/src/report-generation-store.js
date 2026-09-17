@@ -1,5 +1,6 @@
 import { set } from '@shopworx/services/util/store.helper';
 import GenerateReportService from '@shopworx/services/api/generatereport.service';
+import GitHubService from '@shopworx/services/api/github.service';
 import {
   mockGenerateReport,
   mockSaveReport,
@@ -263,6 +264,22 @@ export default ({
 
         commit('setSaveSuccess', true);
         commit('setIsSaved', true);
+
+        // Push .vm and .xml to GitHub: swxreleases/reports (branch 5.x, path 4.x/)
+        if (GitHubService.hasToken()) {
+          try {
+            const report = state.generatedReport;
+            await GitHubService.pushReport({
+              reportName: state.reportName || 'generated_report',
+              reportXml: report.reportXml,
+              reportVm: report.reportVm,
+            });
+          } catch (gitErr) {
+            // Show Git push error but don't fail the save
+            console.error('GitHub push failed:', gitErr.message || gitErr);
+            commit('setError', `Report saved, but GitHub push failed: ${gitErr.message}`);
+          }
+        }
       } catch (e) {
         const msg = e.message || 'Save failed';
         if (msg.toLowerCase().includes('already exists')) {
