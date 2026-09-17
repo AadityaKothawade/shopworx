@@ -217,7 +217,7 @@ export default {
           netweight: this.form.weight,
           productionintonnage: parseFloat(this.tonnage) || 0,
           monthyear: this.form.monthYear
-            ? parseInt(this.form.monthYear.replace('-', '') + '01', 10)
+            ? parseInt(`${this.form.monthYear.replace('-', '')}01`, 10)
             : 0,
           machinename: this.form.machine || '',
           assetid: assetId,
