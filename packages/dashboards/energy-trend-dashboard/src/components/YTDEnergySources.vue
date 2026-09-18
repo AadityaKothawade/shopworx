@@ -145,7 +145,7 @@ export default {
         const dateB = new Date(b.year, b.month - 1);
         return dateB - dateA;
       })
-        .slice(0, 14); // Limit to last 14 months (current year + previous months)
+        .slice(0, 13); // Current month + last 12 months
     },
 
     /**
@@ -166,7 +166,7 @@ export default {
     chartData() {
       if (!this.hasValidSourceData) return [];
 
-      return [
+      const series = [
         {
           name: 'LT Consumption',
           visible: this.visibleSeries.lt,
@@ -186,14 +186,56 @@ export default {
           color: '#21C77C',
         },
       ];
+
+      const energyTotalLabels = this.sortedMonthlyData.map((month) => {
+        const total = (this.visibleSeries.lt ? month.sources?.lt || 0 : 0)
+          + (this.visibleSeries.dg ? month.sources?.dg || 0 : 0)
+          + (this.visibleSeries.solar ? month.sources?.solar || 0 : 0);
+        return total > 0 ? total : null;
+      });
+      if (energyTotalLabels.some((total) => total > 0)) {
+        series.push({
+          name: 'Energy Total',
+          data: energyTotalLabels,
+          color: 'transparent',
+          type: 'scatter',
+          showInLegend: false,
+          enableMouseTracking: false,
+          marker: {
+            enabled: false,
+          },
+          dataLabels: {
+            enabled: true,
+            allowOverlap: true,
+            crop: false,
+            overflow: 'allow',
+            y: -6,
+            style: {
+              fontWeight: 'bold',
+              fontSize: '9px',
+            },
+            formatter() {
+              return this.y >= 1000 ? `${(this.y / 1000).toFixed(0)}K` : this.y;
+            },
+          },
+        });
+      }
+
+      return series;
     },
 
     chartOptions() {
+      const energyAxisMax = this.sortedMonthlyData.reduce((max, month) => {
+        const total = (month.sources?.lt || 0)
+          + (month.sources?.dg || 0)
+          + (month.sources?.solar || 0);
+        return Math.max(max, total);
+      }, 0);
       const baseOptions = {
         chart: {
           type: 'column',
           height: null,
-          margin: [20, 10, 30, 55],
+          margin: [30, 10, 30, 55],
         },
         title: {
           text: null,
@@ -207,6 +249,7 @@ export default {
           gridLineWidth: 0,
           minorGridLineWidth: 0,
           min: 0,
+          max: energyAxisMax > 0 ? energyAxisMax * 1.15 : undefined,
           title: {
             text: null,
           },
@@ -216,17 +259,7 @@ export default {
             },
           },
           stackLabels: {
-            enabled: true,
-            crop: false,
-            overflow: 'allow',
-            y: -6,
-            style: {
-              fontWeight: 'bold',
-              fontSize: '9px',
-            },
-            formatter() {
-              return this.total >= 1000 ? `${(this.total / 1000).toFixed(0)}K` : this.total;
-            },
+            enabled: false,
           },
         },
         legend: {
@@ -250,6 +283,7 @@ export default {
         plotOptions: {
           column: {
             stacking: 'normal',
+            minPointLength: 3,
             dataLabels: {
               enabled: false,
             },

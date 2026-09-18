@@ -148,7 +148,7 @@ export default {
           const dateB = new Date(b.year, b.month - 1);
           return dateB - dateA;
         })
-        .slice(0, 14); // Limit to last 14 months (current year + previous months)
+        .slice(0, 13); // Current month + last 12 months
     },
 
     /**
@@ -200,6 +200,43 @@ export default {
         },
       ];
 
+      const energyTotalLabels = this.sortedMonthlyData.map((month) => {
+        const ht = month.meterReadings?.ht || 0;
+        const lt = month.meterReadings?.lt || 0;
+        const loss = Math.max(0, ht - lt);
+        const total = (this.visibleSeries.lt ? lt : 0)
+          + (this.visibleSeries.loss ? loss : 0);
+        return total > 0 ? total : null;
+      });
+      if (energyTotalLabels.some((total) => total > 0)) {
+        series.push({
+          name: 'Energy Total',
+          data: energyTotalLabels,
+          color: 'transparent',
+          type: 'scatter',
+          yAxis: 0,
+          showInLegend: false,
+          enableMouseTracking: false,
+          marker: {
+            enabled: false,
+          },
+          dataLabels: {
+            enabled: true,
+            allowOverlap: true,
+            crop: false,
+            overflow: 'allow',
+            y: -6,
+            style: {
+              fontWeight: 'bold',
+              fontSize: '9px',
+            },
+            formatter() {
+              return this.y >= 1000 ? `${(this.y / 1000).toFixed(0)}K` : this.y;
+            },
+          },
+        });
+      }
+
       // Add billing data as line chart if available
       const billingData = this.sortedMonthlyData.map((month) => month.billAmount || 0);
       const billSourceMeta = {
@@ -243,11 +280,16 @@ export default {
 
     chartOptions() {
       const { billingCurrency } = this;
+      const energyAxisMax = this.sortedMonthlyData.reduce((max, month) => {
+        const ht = month.meterReadings?.ht || 0;
+        const lt = month.meterReadings?.lt || 0;
+        return Math.max(max, lt + Math.max(0, ht - lt));
+      }, 0);
       const baseOptions = {
         chart: {
           type: 'column',
           height: null,
-          margin: [20, 10, 30, 55],
+          margin: [30, 10, 30, 55],
         },
         title: {
           text: null,
@@ -266,23 +308,14 @@ export default {
           },
           visible: true,
           showEmpty: true,
+          max: energyAxisMax > 0 ? energyAxisMax * 1.15 : undefined,
           labels: {
             formatter() {
               return this.value >= 1000 ? `${(this.value / 1000).toFixed(0)}K` : this.value;
             },
           },
           stackLabels: {
-            enabled: true,
-            crop: false,
-            overflow: 'allow',
-            y: -6,
-            style: {
-              fontWeight: 'bold',
-              fontSize: '9px',
-            },
-            formatter() {
-              return this.total >= 1000 ? `${(this.total / 1000).toFixed(0)}K` : this.total;
-            },
+            enabled: false,
           },
         }, {
           // Secondary Y-axis for billing (line chart)
@@ -352,6 +385,7 @@ export default {
         plotOptions: {
           column: {
             stacking: 'normal',
+            minPointLength: 3,
             dataLabels: {
               enabled: false,
             },

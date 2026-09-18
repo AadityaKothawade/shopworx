@@ -142,35 +142,77 @@ class EnergyApiService {
       'July', 'August', 'September', 'October', 'November', 'December',
     ];
 
-    return ytdArray.map((monthData) => {
-      const fallbackConsumption = monthData.actualBillKwh || 0;
-      const lt = monthData.lt || fallbackConsumption;
-      const ht = monthData.ht || 0;
-      const year = monthData.year && monthData.year >= 2000
-        ? monthData.year
-        : new Date().getFullYear();
+    const transformedData = ytdArray
+      .filter((monthData) => monthData.year >= 2000
+        && monthData.month >= 1
+        && monthData.month <= 12)
+      .map((monthData) => {
+        const lt = Number(monthData.lt) || 0;
+        const ht = Number(monthData.ht) || 0;
+        const dg = Number(monthData.dg) || 0;
+        const solar = Number(monthData.solar) || 0;
+        const transformerLoss = Number(monthData.tranformerloss) || Math.max(0, ht - lt);
 
-      return {
-        month: monthData.month,
-        monthName: monthData.monthName || monthNames[monthData.month - 1] || `Month ${monthData.month}`,
+        return {
+          month: monthData.month,
+          monthName: monthData.monthName || monthNames[monthData.month - 1] || `Month ${monthData.month}`,
+          year: monthData.year,
+          meterReadings: {
+            ht,
+            lt,
+            transformerLoss,
+          },
+          sources: {
+            lt,
+            dg,
+            solar,
+          },
+          billAmount: Number(monthData.billAmount) || 0,
+          billSource: monthData.billSource,
+          currency: monthData.currency || currency || '',
+          dieselLitres: Number(monthData.dieselLitres) || 0,
+          dieselCost: Number(monthData.dieselCost) || 0,
+        };
+      });
+
+    const dataByMonth = new Map(transformedData.map((monthData) => [
+      `${monthData.year}-${monthData.month}`,
+      monthData,
+    ]));
+    const now = new Date();
+    const filledData = [];
+    const cursor = new Date(now.getFullYear(), now.getMonth());
+
+    while (filledData.length < 13) {
+      const year = cursor.getFullYear();
+      const month = cursor.getMonth() + 1;
+      const key = `${year}-${month}`;
+
+      filledData.push(dataByMonth.get(key) || {
+        month,
+        monthName: monthNames[month - 1],
         year,
         meterReadings: {
-          ht,
-          lt,
-          transformerLoss: monthData.tranformerloss || Math.max(0, ht - lt),
+          ht: 0,
+          lt: 0,
+          transformerLoss: 0,
         },
         sources: {
-          lt,
-          dg: monthData.dg || 0,
-          solar: monthData.solar || 0,
+          lt: 0,
+          dg: 0,
+          solar: 0,
         },
-        billAmount: monthData.billAmount || 0,
-        billSource: monthData.billSource,
-        currency: monthData.currency || currency || '',
-        dieselLitres: monthData.dieselLitres || 0,
-        dieselCost: monthData.dieselCost || 0,
-      };
-    }).sort((a, b) => {
+        billAmount: 0,
+        billSource: undefined,
+        currency,
+        dieselLitres: 0,
+        dieselCost: 0,
+      });
+
+      cursor.setMonth(cursor.getMonth() - 1);
+    }
+
+    return filledData.sort((a, b) => {
       const dateA = new Date(a.year, a.month - 1);
       const dateB = new Date(b.year, b.month - 1);
       return dateA - dateB;
