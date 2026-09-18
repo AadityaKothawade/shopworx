@@ -3,7 +3,7 @@ const routes = [
     path: 'energy-trend-dashboard',
     component: () => import(/* webpackChunkName: "energy-trend-dashboard" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {

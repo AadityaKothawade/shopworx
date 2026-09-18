@@ -30,6 +30,17 @@
         </template>
         <span>Toggle Demo Mode</span>
       </v-tooltip>
+      <v-tooltip bottom>
+        <template v-slot:activator="{ on }">
+          <v-btn icon small v-on="on" @click="gitDialog = true">
+            <v-icon
+              small
+              :color="hasGitToken ? 'success' : 'error'"
+            >mdi-github</v-icon>
+          </v-btn>
+        </template>
+        <span>{{ hasGitToken ? 'GitHub connected' : 'Set GitHub token to push reports' }}</span>
+      </v-tooltip>
     </portal>
 
     <v-container fluid class="pa-4 pa-md-6">
@@ -91,6 +102,63 @@
         <v-icon left>mdi-check-circle</v-icon>
         {{ $t('reportGeneration.saved') }}
       </v-snackbar>
+      <v-snackbar v-model="showGitWarning" color="warning" top>
+        <v-icon left>mdi-github</v-icon>
+        {{ gitWarningMsg }}
+      </v-snackbar>
+
+      <!-- GitHub Token Dialog -->
+      <v-dialog v-model="gitDialog" max-width="500">
+        <v-card>
+          <v-card-title>
+            <v-icon left>mdi-github</v-icon>
+            GitHub Token Setup
+          </v-card-title>
+          <v-card-text>
+            <p class="text-body-2 mb-3">
+              Reports are pushed to
+              <strong>github.com/swxreleases/reports</strong>
+              (branch <code>5.x</code>, path <code>4.x/</code>).
+            </p>
+            <p class="text-body-2 mb-3">
+              Create a token at
+              <a
+                href="https://github.com/settings/tokens/new"
+                target="_blank"
+              >GitHub → Settings → Tokens</a>
+              with <strong>repo</strong> scope.
+            </p>
+            <v-text-field
+              v-model="gitTokenInput"
+              label="Personal Access Token"
+              placeholder="ghp_xxxxxxxxxxxx"
+              :type="showTokenText ? 'text' : 'password'"
+              outlined dense
+              :append-icon="showTokenText ? 'mdi-eye-off' : 'mdi-eye'"
+              @click:append="showTokenText = !showTokenText"
+            />
+            <v-chip
+              v-if="hasGitToken"
+              small color="success" dark class="mt-1"
+            >
+              <v-icon left x-small>mdi-check</v-icon>
+              Token configured
+            </v-chip>
+          </v-card-text>
+          <v-card-actions>
+            <v-btn text color="error" @click="clearToken">
+              Clear Token
+            </v-btn>
+            <v-spacer />
+            <v-btn text @click="gitDialog = false">
+              Cancel
+            </v-btn>
+            <v-btn color="primary" depressed @click="saveToken">
+              Save Token
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
     </v-container>
   </div>
 </template>
@@ -111,7 +179,15 @@ export default {
     ReportResults,
   },
   data() {
-    return { showError: false, showSuccess: false };
+    return {
+      showError: false,
+      showSuccess: false,
+      showGitWarning: false,
+      gitWarningMsg: '',
+      gitDialog: false,
+      gitTokenInput: '',
+      showTokenText: false,
+    };
   },
   computed: {
     ...mapState('reportGeneration', [
@@ -121,10 +197,21 @@ export default {
       'saveSuccess',
       'demoMode',
     ]),
+    hasGitToken() {
+      return !!localStorage.getItem('github_pat');
+    },
   },
   watch: {
     error(v) { if (v) this.showError = true; },
-    saveSuccess(v) { if (v) this.showSuccess = true; },
+    saveSuccess(v) {
+      if (v) {
+        this.showSuccess = true;
+        if (!this.hasGitToken) {
+          this.gitWarningMsg = 'Report saved but NOT pushed to GitHub. Click the GitHub icon to set your token.';
+          this.showGitWarning = true;
+        }
+      }
+    },
   },
   methods: {
     ...mapActions('reportGeneration', [
@@ -132,6 +219,17 @@ export default {
       'resetForm',
       'toggleDemoMode',
     ]),
+    saveToken() {
+      if (this.gitTokenInput && this.gitTokenInput.trim()) {
+        localStorage.setItem('github_pat', this.gitTokenInput.trim());
+      }
+      this.gitDialog = false;
+    },
+    clearToken() {
+      localStorage.removeItem('github_pat');
+      this.gitTokenInput = '';
+      this.gitDialog = false;
+    },
   },
 };
 </script>

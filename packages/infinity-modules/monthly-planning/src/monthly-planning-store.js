@@ -13,6 +13,7 @@ export default ({
     filterPart: 'All',
     filterMonth: 'All',
     filterColor: 'All',
+    weightUnit: 'kgs',
     selectedMonthYear: null,
     actualProductionData: [],
     selectedPartDetail: null,
@@ -29,6 +30,7 @@ export default ({
     setFilterPart: set('filterPart'),
     setFilterMonth: set('filterMonth'),
     setFilterColor: set('filterColor'),
+    setWeightUnit: set('weightUnit'),
     setSelectedMonthYear: set('selectedMonthYear'),
     setActualProductionData: set('actualProductionData'),
     setSelectedPartDetail: set('selectedPartDetail'),
@@ -385,6 +387,25 @@ export default ({
       // Convert kgs to tonnage: /1000
       Object.keys(map).forEach((key) => {
         map[key] = parseFloat((map[key] / 1000).toFixed(3));
+      });
+      return map;
+    },
+    // Raw summed produced weight in kilograms (no /1000), keyed the same way
+    // as actualTonnageMap. Used to show actual in Kg exactly.
+    actualKgMap: (state) => {
+      const map = {};
+      if (!state.actualProductionData
+        || !state.actualProductionData.length) return map;
+      state.actualProductionData.forEach((row) => {
+        const colorKey = `${row.partname}||${row.color || '-'}`;
+        if (!map[colorKey]) map[colorKey] = 0;
+        map[colorKey] += parseFloat(row.producedweightinkgs) || 0;
+        const partKey = `${row.partname}||*`;
+        if (!map[partKey]) map[partKey] = 0;
+        map[partKey] += parseFloat(row.producedweightinkgs) || 0;
+      });
+      Object.keys(map).forEach((key) => {
+        map[key] = parseFloat(map[key].toFixed(2));
       });
       return map;
     },
