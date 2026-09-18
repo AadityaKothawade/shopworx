@@ -1,4 +1,3 @@
-import HighchartsVue from 'highcharts-vue';
 import routes from './src/energy-trend-dashboard-routes';
 import store from './src/energy-trend-dashboard-store';
 
@@ -18,8 +17,6 @@ function loadLocaleMessages(i18nInstance) {
 
 export default {
   install(Vue, options) {
-    Vue.use(HighchartsVue);
-
     const { router, store: rootStore, i18n } = options;
 
     if (!rootStore.hasModule('energyTrendDashboard')) {
