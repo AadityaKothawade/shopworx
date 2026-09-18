@@ -7,7 +7,7 @@ module.exports = {
     proxy: {
       '/server': {
         // target: 'http://192.168.1.20/server',
-        target: 'http://app.shopworx.io/server',
+        target: 'http://192.168.1.200/server',
         changeOrigin: true,
         pathRewrite: {
           '^/server': '',
@@ -15,7 +15,7 @@ module.exports = {
       },
       '/assets': {
         // target: 'http://192.168.1.20/assets',
-        target: 'http://app.shopworx.io/assets',
+        target: 'http://192.168.1.200/assets',
         changeOrigin: true,
         pathRewrite: {
           '^/assets': '',
@@ -31,7 +31,7 @@ module.exports = {
       },
       '/sse': {
         // target: 'http://192.168.1.20/sse',
-        target: 'http://app.shopworx.io/sse',
+        target: 'http://192.168.1.200/sse',
         changeOrigin: true,
         pathRewrite: {
           '^/sse': '',
@@ -39,7 +39,7 @@ module.exports = {
       },
       '/executereport': {
         // target: 'http://192.168.1.20/executereport',
-        target: 'http://app.shopworx.io/executereport',
+        target: 'http://192.168.1.200/executereport',
         changeOrigin: true,
         pathRewrite: {
           '^/executereport': '',
