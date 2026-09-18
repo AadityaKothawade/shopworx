@@ -25,7 +25,6 @@ import Setup from '@shopworx/setup';
 import Spc from '@shopworx/spc';
 import UserDashboard from '@shopworx/user-dashboard';
 import BillingApp from '@shopworx/billing-app';
-import energyTrendDashboard from '@shopworx/energy-trend-dashboard';
 import KpiDashboard from '@shopworx/kpi-dashboard';
 import BottleneckMachineDashboard from '@shopworx/bottleneck-machine-dashboard';
 import CellwiseDowntimeDashboard from '@shopworx/cellwise-downtime-dashboard';
@@ -170,11 +169,6 @@ Vue.use(UserDashboard, {
   i18n,
 });
 Vue.use(BillingApp, {
-  router,
-  store,
-  i18n,
-});
-Vue.use(energyTrendDashboard, {
   router,
   store,
   i18n,

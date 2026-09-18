@@ -28,7 +28,6 @@
     "@shopworx/data-analyzer": "workspace:^",
     "@shopworx/data-visualizer": "workspace:^",
     "@shopworx/downtime-log": "workspace:^",
-    "@shopworx/energy-trend-dashboard": "workspace:^",
     "@shopworx/ems-dashboard": "workspace:^",
     "@shopworx/file-manager": "workspace:^",
     "@shopworx/kpi-dashboard": "workspace:^",

@@ -797,12 +797,6 @@ importers:
       axios:
         specifier: ^0.21.4
         version: 0.21.4
-      highcharts:
-        specifier: ^8.2.2
-        version: 8.2.2
-      highcharts-vue:
-        specifier: ^1.3.5
-        version: 1.4.3(highcharts@8.2.2)(vue@2.7.16)
       vuex:
         specifier: ^3.5.1
         version: 3.6.2(vue@2.7.16)
@@ -1650,9 +1644,6 @@ importers:
       '@shopworx/ems-dashboard':
         specifier: workspace:^
         version: link:../dashboards/ems-dashboard
-      '@shopworx/energy-trend-dashboard':
-        specifier: workspace:^
-        version: link:../dashboards/energy-trend-dashboard
       '@shopworx/file-manager':
         specifier: workspace:^
         version: link:../infinity-modules/file-manager
