@@ -178,6 +178,80 @@ export default {
         required: false,
         emgTagType: 'float',
       }],
+      linePartMoldCustomerMasterTags: [{
+        tagName: 'linename',
+        tagDescription: 'Line name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'partname',
+        tagDescription: 'Part name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'equipmentname',
+        tagDescription: 'Equipment',
+        required: true,
+        emgTagType: 'string',
+        aliases: ['Mold', 'Mold name', 'Mold / Tool', 'Tool'],
+      }, {
+        tagName: 'customer',
+        tagDescription: 'Customer',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'plannedquantity',
+        tagDescription: 'Quantity',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'scheduledstart',
+        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        required: true,
+        emgTagType: 'date',
+      }, {
+        tagName: 'netweight',
+        tagDescription: 'Net Weight',
+        required: false,
+        emgTagType: 'float',
+      }],
+      linePartMoldCustomerMasterTags: [{
+        tagName: 'linename',
+        tagDescription: 'Line name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'partname',
+        tagDescription: 'Part name',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'equipmentname',
+        tagDescription: 'Equipment',
+        required: true,
+        emgTagType: 'string',
+        aliases: ['Mold', 'Mold name', 'Mold / Tool', 'Tool'],
+      }, {
+        tagName: 'customer',
+        tagDescription: 'Customer',
+        required: true,
+        emgTagType: 'string',
+      }, {
+        tagName: 'plannedquantity',
+        tagDescription: 'Quantity',
+        required: true,
+        emgTagType: 'int',
+      }, {
+        tagName: 'scheduledstart',
+        tagDescription: 'Scheduled start (DD-MM-YYYY HH:mm)',
+        required: true,
+        emgTagType: 'date',
+      }, {
+        tagName: 'netweight',
+        tagDescription: 'Net Weight',
+        required: false,
+        emgTagType: 'float',
+      }],
     };
   },
   computed: {

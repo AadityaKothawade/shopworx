@@ -252,13 +252,13 @@ export const BILLING_ELEMENTS = [
       elementType: 'DEFAULT',
       uniqueTag: false,
       assetBased: false,
-      businessTimeTagsRequired: false,
+      businessTimeTagsRequired: true,
       optional: false,
     },
     tags: [
       {
         tagName: 'billing_period_start',
-        emgTagType: 'Double',
+        emgTagType: 'Long',
         tagDescription: 'Billing Period Start',
         required: true,
         hide: false,
@@ -266,7 +266,7 @@ export const BILLING_ELEMENTS = [
       },
       {
         tagName: 'billing_period_end',
-        emgTagType: 'Double',
+        emgTagType: 'Long',
         tagDescription: 'Billing Period End',
         required: true,
         hide: false,
@@ -372,7 +372,7 @@ export const BILLING_ELEMENTS = [
       elementType: 'DEFAULT',
       uniqueTag: false,
       assetBased: false,
-      businessTimeTagsRequired: false,
+      businessTimeTagsRequired: true,
       optional: false,
     },
     tags: [

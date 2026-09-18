@@ -46,6 +46,7 @@
     "@shopworx/cellwise-quality-dashboard": "workspace:^",
     "@shopworx/cellwise-downtime-dashboard": "workspace:^",
     "@shopworx/cellwise-production-dashboard": "workspace:^",
+    "@shopworx/energy-trend-dashboard":"workspace:^",
     "highcharts": "^8.2.2",
     "highcharts-vue": "^1.3.5",
     "lodash.camelcase": "^4.3.0",

@@ -1,0 +1,1065 @@
+<template>
+  <div class="dashboard">
+    <!-- Dashboard Content - Single Page Layout -->
+    <div class="dashboard-content">
+      <div class="container-fluid">
+        <!-- Global Loading State -->
+        <div v-if="isInitialLoading" class="loading-overlay">
+          <div class="loading-content">
+            <div class="spinner-border text-primary mb-3" role="status">
+              <span class="sr-only">Loading...</span>
+            </div>
+            <h5>Loading Dashboard Data...</h5>
+            <p class="text-muted">Please wait while we fetch the latest energy data</p>
+          </div>
+        </div>
+
+        <!-- Global Error State -->
+        <div v-else-if="hasGlobalError" class="alert alert-danger" role="alert">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x mr-3"></i>
+            <div>
+              <h5 class="alert-heading mb-1">Dashboard Error</h5>
+              <p class="mb-2">{{ globalErrorMessage }}</p>
+              <button class="btn btn-outline-danger btn-sm" @click="handleRefresh">
+                <i class="fas fa-redo mr-1"></i>
+                Retry
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Page TV Dashboard Layout -->
+        <div v-else class="tv-dashboard-viewport">
+          <DashboardScaleFrame
+            :class="{
+              'tv-dashboard-scale-frame--stretch': dashboardFitMode === 'stretch',
+            }"
+            :width="1366"
+            :height="768"
+            :fit-mode="dashboardFitMode"
+          >
+            <div class="tv-dashboard-grid">
+              <!-- Top Row: Quick Stats with Month-over-Month Comparisons -->
+              <DashboardGrid
+                class="stats-row"
+                columns="repeat(4, minmax(0, 1fr))"
+                tablet-columns="repeat(4, minmax(0, 1fr))"
+                mobile-columns="repeat(4, minmax(0, 1fr))"
+                gap="10px"
+              >
+                <div class="stat-card">
+                  <div class="stat-icon bg-danger">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.billAmount }}</div>
+                    <div class="stat-label">
+                      MTD Bill
+                      <div v-if="quickStats.billComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.billComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.billComparison)">
+                          {{ quickStats.billComparison.percentage }}% vs last month
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon bg-primary">
+                    <i class="fas fa-bolt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.totalEnergy }}</div>
+                    <div class="stat-label">
+                      Live Energy
+                      <div class="stat-comparison">
+                        <i class="fas fa-clock"></i>
+                        <span class="text-muted">Real-time</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon bg-warning">
+                    <i class="fas fa-tachometer-alt"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.dieselEfficiency }}</div>
+                    <div class="stat-label">
+                      DG Efficiency
+                      <div v-if="quickStats.efficiencyComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.efficiencyComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.efficiencyComparison)">
+                          {{ quickStats.efficiencyComparison.percentage }}% vs last month
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon bg-success">
+                    <i class="fas fa-sun"></i>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ quickStats.solarPercentage }}</div>
+                    <div class="stat-label">
+                      Solar % (MTD)
+                      <div v-if="quickStats.solarComparison" class="stat-comparison">
+                        <i :class="comparisonIconClass(quickStats.solarComparison)"></i>
+                        <span :class="comparisonTextClass(quickStats.solarComparison)">
+                          {{ quickStats.solarComparison.percentage }}pp vs last month
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DashboardGrid>
+
+              <!-- Main Content Grid: 2 Column Layout -->
+              <DashboardGrid
+                class="main-grid"
+                columns="300px minmax(0, 1fr)"
+                tablet-columns="300px minmax(0, 1fr)"
+                mobile-columns="300px minmax(0, 1fr)"
+                gap="12px"
+                full-height
+              >
+                <!-- Left Column: Live Energy & MTD Analysis -->
+                <div class="left-column">
+                  <!-- Live Energy -->
+                  <DashboardCard title="Live Energy Sources" icon="fas fa-bolt">
+                    <LiveEnergy />
+                  </DashboardCard>
+
+                  <!-- MTD Analysis (Expanded) -->
+                  <DashboardCard title="MTD Analysis" icon="fas fa-chart-bar">
+                    <MTDAnalysis />
+                  </DashboardCard>
+                </div>
+
+                <!-- Right Column: LTM Widgets Stacked -->
+                <div class="ytd-column">
+                  <!-- YTD Meter Trends -->
+                  <DashboardCard
+                    title="LTM Trends (Energy & Billing)"
+                    icon="fas fa-chart-line"
+                  >
+                    <YTDTrends />
+                  </DashboardCard>
+
+                  <!-- YTD Energy Sources -->
+                  <DashboardCard
+                    title="LTM Energy Sources (LT, DG, Solar)"
+                    icon="fas fa-chart-area"
+                  >
+                    <YTDEnergySources />
+                  </DashboardCard>
+                </div>
+              </DashboardGrid>
+            </div>
+          </DashboardScaleFrame>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { mapGetters, mapState } from 'vuex';
+import DashboardCard from '@shopworx/ui-components/dashboard/DashboardCard.vue';
+import DashboardGrid from '@shopworx/ui-components/dashboard/DashboardGrid.vue';
+import DashboardScaleFrame from '@shopworx/ui-components/dashboard/DashboardScaleFrame.vue';
+import LiveEnergy from './LiveEnergy.vue';
+import MTDAnalysis from './MTDAnalysis.vue';
+import YTDTrends from './YTDTrends.vue';
+import YTDEnergySources from './YTDEnergySources.vue';
+
+export default {
+  name: 'Dashboard',
+  components: {
+    LiveEnergy,
+    MTDAnalysis,
+    YTDTrends,
+    YTDEnergySources,
+    DashboardCard,
+    DashboardGrid,
+    DashboardScaleFrame,
+  },
+  data() {
+    return {
+      // Auto-refresh configuration
+      autoRefreshEnabled: true,
+      refreshInterval: 30000, // 30 seconds
+      refreshTimer: null,
+
+      // Loading states
+      isInitialLoading: true,
+      isRefreshing: false,
+
+      // Error handling
+      initializationError: null,
+
+      // Dashboard state
+      lastManualRefresh: null,
+    };
+  },
+  computed: {
+    ...mapGetters('energyTrendDashboard', [
+      'isAnyLoading',
+      'hasAnyError',
+      'lastDataFetch',
+      'isPolling',
+      'mtdBilling',
+      'mtdDiesel',
+      'liveData',
+      'ytdMonthlyData',
+    ]),
+    ...mapGetters('helper', ['isTV']),
+    ...mapState('helper', ['isFullscreen']),
+
+    dashboardFitMode() {
+      return this.isTV || this.isFullscreen ? 'stretch' : 'contain';
+    },
+
+    /**
+     * Check if there's a global dashboard error
+     */
+    hasGlobalError() {
+      return !!this.initializationError || this.hasAnyError;
+    },
+
+    /**
+     * Get global error message
+     */
+    globalErrorMessage() {
+      if (this.initializationError) {
+        return this.initializationError.message || 'Failed to initialize dashboard';
+      }
+      return 'Unable to load dashboard data. Please check your connection and try again.';
+    },
+
+    /**
+     * Get API connection status class
+     */
+    apiStatusClass() {
+      if (this.hasGlobalError) return 'status-error';
+      if (this.isPolling) return 'status-connected';
+      return 'status-disconnected';
+    },
+
+    /**
+     * Calculate quick stats for the stats bar with month-over-month comparisons
+     */
+    quickStats() {
+      const { mtdBilling } = this;
+      const { mtdDiesel } = this;
+      const { liveData } = this;
+      const ytdData = this.ytdMonthlyData;
+
+      // Get current and last month data for comparisons
+      const currentMonth = new Date().getMonth() + 1; // 1-12
+      const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+      const currentYear = new Date().getFullYear();
+      const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+
+      // Find last month data from YTD
+      const lastMonthData = ytdData?.find((item) => item.month === lastMonth && item.year === lastMonthYear);
+
+      // Calculate MTD Bill with comparison to last month
+      let billAmount = 'N/A';
+      let billComparison = null;
+      if (mtdBilling?.billAmount) {
+        const amount = mtdBilling.billAmount;
+        const { currency } = mtdBilling;
+        const currencyPrefix = currency ? `${currency} ` : '';
+
+        // Format current bill amount
+        if (amount >= 1000000) {
+          billAmount = `${currencyPrefix}${(amount / 1000000).toFixed(1)}M`;
+        } else if (amount >= 1000) {
+          billAmount = `${currencyPrefix}${(amount / 1000).toFixed(0)}K`;
+        } else {
+          billAmount = `${currencyPrefix}${amount.toFixed(0)}`;
+        }
+
+        // Calculate comparison with last month (daily average basis)
+        if (lastMonthData?.billAmount) {
+          const currentDayOfMonth = new Date().getDate();
+          const daysInLastMonth = new Date(lastMonthYear, lastMonth, 0).getDate();
+
+          const currentDailyAvg = amount / currentDayOfMonth;
+          const lastMonthDailyAvg = lastMonthData.billAmount / daysInLastMonth;
+
+          const percentChange = ((currentDailyAvg - lastMonthDailyAvg) / lastMonthDailyAvg) * 100;
+          billComparison = {
+            percentage: Math.abs(percentChange).toFixed(1),
+            trend: percentChange >= 0 ? 'up' : 'down',
+            isGood: percentChange < 0, // Lower bill is good
+          };
+        }
+      }
+
+      // Calculate Live Energy (keep as current implementation)
+      let totalEnergy = 'N/A';
+      if (liveData?.totalEnergy) {
+        totalEnergy = `${this.formatQuickStatNumber(liveData.totalEnergy)} kWh`;
+      }
+
+      // Calculate DG Efficiency with comparison to last month
+      let dieselEfficiency = 'N/A';
+      let efficiencyComparison = null;
+      if (mtdDiesel?.totalKwh && mtdDiesel?.totalLitres && mtdDiesel.totalLitres > 0) {
+        const currentEfficiency = mtdDiesel.totalKwh / mtdDiesel.totalLitres;
+        dieselEfficiency = `${currentEfficiency.toFixed(1)} kWh/L`;
+
+        // Compare with last month efficiency
+        if (lastMonthData?.dieselLitres && lastMonthData?.sources?.dg && lastMonthData.dieselLitres > 0) {
+          const lastMonthEfficiency = lastMonthData.sources.dg / lastMonthData.dieselLitres;
+          const percentChange = ((currentEfficiency - lastMonthEfficiency) / lastMonthEfficiency) * 100;
+
+          efficiencyComparison = {
+            percentage: Math.abs(percentChange).toFixed(1),
+            trend: percentChange >= 0 ? 'up' : 'down',
+            isGood: percentChange >= 0, // Higher efficiency is good
+          };
+        }
+      }
+
+      // Calculate Solar Percentage with comparison to last month
+      let solarPercentage = 'N/A';
+      let solarComparison = null;
+
+      // Current month solar percentage (MTD) - use mtdAnalysis data
+      const mtdAnalysis = this.$store.getters['energyTrendDashboard/mtdAnalysis'];
+      if (mtdAnalysis?.sourceBreakdown) {
+        const { lt, dg, solar } = mtdAnalysis.sourceBreakdown;
+        const totalMTDEnergy = (lt || 0) + (dg || 0) + (solar || 0);
+        if (totalMTDEnergy > 0) {
+          const currentSolarPercent = (solar / totalMTDEnergy) * 100;
+          solarPercentage = `${currentSolarPercent.toFixed(1)}%`;
+
+          // Compare with last month
+          if (lastMonthData?.sources) {
+            const { lt: lastLt, dg: lastDg, solar: lastSolar } = lastMonthData.sources;
+            const lastMonthTotalEnergy = (lastLt || 0) + (lastDg || 0) + (lastSolar || 0);
+            if (lastMonthTotalEnergy > 0) {
+              const lastMonthSolarPercent = (lastSolar / lastMonthTotalEnergy) * 100;
+              const percentChange = currentSolarPercent - lastMonthSolarPercent;
+
+              solarComparison = {
+                percentage: Math.abs(percentChange).toFixed(1),
+                trend: percentChange >= 0 ? 'up' : 'down',
+                isGood: percentChange >= 0, // Higher solar percentage is good
+              };
+            }
+          }
+        }
+      }
+
+      return {
+        billAmount,
+        billComparison,
+        totalEnergy,
+        dieselEfficiency,
+        efficiencyComparison,
+        solarPercentage,
+        solarComparison,
+      };
+    },
+  },
+
+  async mounted() {
+    // Initialize dashboard when component mounts
+    await this.initializeDashboard();
+  },
+
+  beforeDestroy() {
+    // Cleanup when component is destroyed
+    this.cleanupDashboard();
+  },
+
+  methods: {
+    /**
+     * Initialize dashboard - fetch data and start polling
+     */
+    async initializeDashboard() {
+      try {
+        this.isInitialLoading = true;
+        this.initializationError = null;
+
+        // Initialize dashboard through Vuex store
+        const result = await this.$store.dispatch('energyTrendDashboard/initializeDashboard', {
+          enablePolling: this.autoRefreshEnabled,
+          pollingInterval: this.refreshInterval,
+        });
+
+        if (!result.success) {
+          throw result.error || new Error('Dashboard initialization failed');
+        }
+      } catch (error) {
+        console.error('Dashboard initialization error:', error);
+        this.initializationError = error;
+
+        // Try to show cached data if available
+        this.handleInitializationError(error);
+      } finally {
+        this.isInitialLoading = false;
+      }
+    },
+
+    /**
+     * Handle manual refresh
+     */
+    async handleRefresh() {
+      if (this.isRefreshing) return;
+
+      try {
+        this.isRefreshing = true;
+        this.initializationError = null;
+
+        // Refresh data through Vuex store
+        await this.$store.dispatch('energyTrendDashboard/refreshData');
+
+        // Update last manual refresh timestamp
+        this.lastManualRefresh = new Date();
+      } catch (error) {
+        console.error('Manual refresh error:', error);
+
+        // Show error notification but don't break the UI
+        this.$store.dispatch('energyTrendDashboard/handleApiError', {
+          type: 'dashboard',
+          error,
+        });
+      } finally {
+        this.isRefreshing = false;
+      }
+    },
+
+    /**
+     * Handle initialization errors gracefully
+     */
+    handleInitializationError(error) {
+      console.error('Dashboard initialization failed:', error);
+
+      // Try to continue with cached data if available
+      const hasAnyData = this.$store.getters['energyTrendDashboard/mtdBilling']
+                        || this.$store.getters['energyTrendDashboard/liveData']
+                        || this.$store.getters['energyTrendDashboard/ytdData'];
+
+      if (hasAnyData) {
+        // Clear the error after a delay to show cached data
+        setTimeout(() => {
+          this.initializationError = null;
+        }, 3000);
+      }
+    },
+
+    /**
+     * Cleanup dashboard resources
+     */
+    cleanupDashboard() {
+      // Stop polling and clear resources
+      this.$store.dispatch('energyTrendDashboard/cleanupDashboard');
+
+      // Clear local timers
+      if (this.refreshTimer) {
+        clearTimeout(this.refreshTimer);
+        this.refreshTimer = null;
+      }
+    },
+
+    /**
+     * Format numbers for quick stats
+     */
+    formatQuickStatNumber(value) {
+      if (value == null || isNaN(value)) return 'N/A';
+
+      if (value >= 1000000) {
+        return `${(value / 1000000).toFixed(1)}M`;
+      } if (value >= 1000) {
+        return `${(value / 1000).toFixed(1)}K`;
+      }
+      return value.toFixed(0);
+    },
+
+    /**
+     * Get comparison icon class based on trend and whether it's good or bad
+     */
+    comparisonIconClass(comparison) {
+      if (!comparison) return '';
+
+      const baseClass = comparison.trend === 'up' ? 'fas fa-arrow-up' : 'fas fa-arrow-down';
+      const colorClass = comparison.isGood ? 'text-success' : 'text-danger';
+
+      return `${baseClass} ${colorClass}`;
+    },
+
+    /**
+     * Get comparison text class based on whether the trend is good or bad
+     */
+    comparisonTextClass(comparison) {
+      if (!comparison) return 'text-muted';
+
+      return comparison.isGood ? 'text-success' : 'text-danger';
+    },
+  },
+};
+</script>
+
+<style scoped>
+/* Dashboard Layout */
+.dashboard {
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.dashboard-content .container-fluid {
+  height: 100%;
+  padding: 0;
+}
+
+.tv-dashboard-viewport {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+}
+
+.tv-dashboard-scale-frame--stretch {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.tv-dashboard-scale-frame--stretch ::v-deep .dashboard-scale-frame__stage {
+  transform-origin: top left;
+}
+
+/* TV Dashboard Layout */
+.tv-dashboard-grid {
+  background-color: var(--bg-primary);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Reduced gap to give more space to main content */
+  height: 100%;
+  padding: 8px;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Stats Row */
+.stats-row {
+  height: 75px; /* Increased height further */
+  flex-shrink: 0;
+  overflow: hidden; /* Prevent content overflow */
+}
+
+.stat-card {
+  background: linear-gradient(180deg, var(--bg-card), var(--bg-secondary));
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--shadow-color);
+  display: flex;
+  align-items: center;
+  padding: 8px; /* Reduced padding to fit in 75px container */
+  transition: box-shadow 0.2s ease;
+  height: 100%; /* Ensure it fills the container */
+  max-height: 75px; /* Match the stats-row height */
+}
+
+.stat-card:hover {
+  border-color: var(--brand-green);
+  box-shadow: 0 4px 14px var(--shadow-color);
+}
+
+.stat-icon {
+  width: 40px; /* Reduced to fit in 70px container */
+  height: 40px; /* Reduced to fit in 70px container */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px; /* Reduced margin */
+  color: white;
+  font-size: 16px; /* Reduced font size */
+  flex-shrink: 0;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 1.2rem; /* Reduced to fit in 70px container */
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1; /* Tighter line height */
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem; /* Reduced font size */
+  font-weight: 500;
+  line-height: 1.1; /* Tighter line height */
+}
+
+/* Main Grid - 2 Column Layout with YTD stacked */
+.main-grid {
+  flex: 1;
+  min-height: 0; /* Important for grid items to shrink */
+  overflow: hidden; /* Prevent overflow */
+  position: relative; /* Ensure proper positioning */
+  z-index: 0; /* Lower z-index than stats */
+}
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Increased gap to prevent overlapping */
+  min-height: 0;
+}
+
+.left-column .dashboard-card:first-child {
+  flex: 1.3; /* Balanced space for Live Energy */
+}
+
+.left-column .dashboard-card:last-child {
+  flex: 0.7; /* Adequate space for MTD Analysis */
+}
+
+.ytd-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Increased gap to prevent overlapping */
+  min-height: 0;
+}
+
+.ytd-column .dashboard-card {
+  flex: 1; /* Equal space for both YTD widgets */
+}
+
+/* Dashboard Header */
+.dashboard-header {
+  background: var(--bg-header);
+  color: white;
+  padding: 10px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.dashboard-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.dashboard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.btn-outline-primary {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: white;
+  background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: white;
+  color: white;
+}
+
+.btn-outline-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.custom-control-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.last-updated-info {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.dashboard-grid {
+  height: 100%;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(6, 19, 31, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.loading-content {
+  text-align: center;
+  padding: 40px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.loading-content .spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Quick Stats */
+.quick-stats-card {
+  background: var(--bg-card);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background-color: var(--bg-secondary);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  color: white;
+  font-size: 18px;
+}
+
+.stat-icon.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.stat-icon.bg-warning {
+  background-color: var(--color-warning);
+}
+
+.stat-icon.bg-success {
+  background-color: var(--color-success);
+}
+
+.stat-icon.bg-info {
+  background-color: #17a2b8;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Global Error State */
+.alert-danger {
+  border-radius: 8px;
+  border: none;
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+}
+
+.alert-heading {
+  color: #721c24;
+}
+
+/* Status Indicators */
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 5px;
+}
+
+.status-connected {
+  background-color: var(--color-success);
+  animation: pulse 2s infinite;
+}
+
+.status-disconnected {
+  background-color: var(--color-warning);
+}
+
+.status-error {
+  background-color: var(--color-danger);
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+  }
+}
+
+/* Responsive Design */
+/* Smaller Desktop Screens (1400px - 1600px) */
+@media (max-width: 1600px) and (min-width: 1400px) {
+  .tv-dashboard-grid {
+    height: 100%;
+    gap: 6px; /* Reduced gap for more content space */
+    padding: 8px;
+  }
+
+  .stats-row {
+    height: 70px; /* Adequate stats row height */
+  }
+
+  .left-column {
+    gap: 8px; /* Adequate gap between widgets */
+  }
+
+  .ytd-column {
+    gap: 8px; /* Adequate gap for YTD widgets */
+  }
+
+  .stat-card {
+    padding: 6px; /* Further reduced for smaller screens */
+    max-height: 65px; /* Ensure it fits in reduced stats row */
+  }
+
+  .stat-value {
+    font-size: 1.1rem; /* Further reduced for smaller screens */
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+    margin-right: 8px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-value {
+    font-size: 1.2rem;
+  }
+
+  .tv-dashboard-grid {
+    height: 100%;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding: 10px 0;
+  }
+
+  .dashboard-title {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+  }
+
+  .dashboard-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .dashboard-controls {
+    justify-content: flex-start;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-content {
+    padding: 0;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    margin-right: 12px;
+  }
+
+  .stat-value {
+    font-size: 1.2rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+  }
+
+}
+
+@media (max-width: 576px) {
+  .dashboard-title {
+    font-size: 1.25rem;
+  }
+
+  .dashboard-controls {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .btn-outline-primary {
+    font-size: 0.9rem;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .quick-stats-card {
+    padding: 15px;
+  }
+
+  .stat-item {
+    padding: 10px;
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+  }
+
+}
+
+@media (max-width: 1600px) {
+  .tv-dashboard-grid {
+    gap: 8px;
+    height: 100%;
+    padding: 8px;
+  }
+
+  .stats-row {
+    height: 75px;
+  }
+
+  .left-column,
+  .ytd-column {
+    gap: 10px;
+  }
+
+  .stat-card {
+    max-height: 75px;
+    padding: 8px;
+  }
+
+  .stat-icon {
+    font-size: 18px;
+    height: 45px;
+    margin-right: 15px;
+    width: 45px;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .dashboard-header,
+  .loading-overlay {
+    display: none !important;
+  }
+
+  .dashboard {
+    background-color: white !important;
+  }
+
+  .dashboard-content {
+    padding: 0 !important;
+  }
+}
+
+/* Stat Comparison Styles */
+.stat-comparison {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-comparison i {
+  font-size: 0.7rem;
+}
+
+.stat-comparison .text-success {
+  color: var(--color-success) !important;
+}
+
+.stat-comparison .text-danger {
+  color: var(--color-danger) !important;
+}
+
+.stat-comparison .text-muted {
+  color: var(--text-muted) !important;
+}
+</style>

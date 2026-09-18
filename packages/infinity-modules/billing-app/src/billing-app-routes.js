@@ -3,7 +3,7 @@ const routes = [
     path: 'billing-app',
     component: () => import(/* webpackChunkName: "billing-app" */ './views/Index.vue'),
     meta: {
-      permissionRequired: false,
+      permissionRequired: true,
     },
     children: [
       {
