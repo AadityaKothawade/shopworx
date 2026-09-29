@@ -129,7 +129,10 @@
             </v-btn>
           </template>
           <template #body.append>
-            <tr class="font-weight-bold grey lighten-4">
+            <tr
+              class="font-weight-bold"
+              :class="$vuetify.theme.dark ? 'grey darken-3' : 'grey lighten-4'"
+            >
               <td>Total</td>
               <td></td>
               <td>{{ totalQuantityDisplay }}</td>

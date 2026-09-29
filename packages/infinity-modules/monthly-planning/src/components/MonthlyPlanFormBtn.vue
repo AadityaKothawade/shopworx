@@ -64,7 +64,7 @@
             outlined
             readonly
             class="mb-2"
-            hint="Quantity x Net Weight (Kg) / 1000 = Tonnage"
+            :hint="tonnageHint"
             persistent-hint
           />
           <v-menu
@@ -162,7 +162,17 @@ export default {
     };
   },
   computed: {
-    ...mapState('monthlyPlanning', ['parts', 'machines', 'colors']),
+    ...mapState('monthlyPlanning', ['parts', 'machines', 'colors', 'weightUnit']),
+    // Net weight is entered in grams when the Weight Unit filter is "grams",
+    // otherwise in Kg. The divisor to reach tonnes differs accordingly.
+    isGrams() {
+      return this.weightUnit === 'grams';
+    },
+    tonnageHint() {
+      return this.isGrams
+        ? 'Quantity x Net Weight (g) / 1,000,000 = Tonnage'
+        : 'Quantity x Net Weight (Kg) / 1000 = Tonnage';
+    },
     partList() {
       return this.parts || [];
     },
@@ -225,6 +235,10 @@ export default {
     'form.weight': function formWeightWatcher() {
       this.updateTonnage();
     },
+    // Recompute if the user switches the Weight Unit while the form is open.
+    weightUnit() {
+      this.updateTonnage();
+    },
   },
   methods: {
     ...mapActions('monthlyPlanning', ['submitMonthlyPlan']),
@@ -259,12 +273,14 @@ export default {
     },
     updateTonnage() {
       const qty = Number(this.form.quantity) || 0;
-      const weightKg = parseFloat(this.form.weight) || 0;
-      if (!qty || !weightKg) {
+      const weight = parseFloat(this.form.weight) || 0;
+      if (!qty || !weight) {
         this.tonnage = '0.000';
         return;
       }
-      const result = (qty * weightKg) / 1000;
+      // Grams: qty x g / 1,000,000. Kg: qty x kg / 1000.
+      const divisor = this.isGrams ? 1000000 : 1000;
+      const result = (qty * weight) / divisor;
       this.tonnage = result.toFixed(3);
     },
     async submitPlan() {
