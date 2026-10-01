@@ -62,17 +62,6 @@
         @change="setFilterColor"
       />
 
-      <!-- Weight Unit Filter -->
-      <v-select
-        :value="weightUnit"
-        :items="weightUnitOptions"
-        label="Weight Unit"
-        dense
-        outlined
-        class="mb-3"
-        @change="setWeightUnit"
-      />
-
       <!-- Reset Filters -->
       <v-btn
         block
@@ -101,14 +90,7 @@ export default {
       'filterPart',
       'filterMonth',
       'filterColor',
-      'weightUnit',
     ]),
-    weightUnitOptions() {
-      return [
-        { text: 'Grams', value: 'grams' },
-        { text: 'Kg', value: 'kgs' },
-      ];
-    },
     ...mapGetters('monthlyPlanning', [
       'machineOptions',
       'partOptions',
@@ -147,14 +129,12 @@ export default {
       'setFilterPart',
       'setFilterMonth',
       'setFilterColor',
-      'setWeightUnit',
     ]),
     resetFilters() {
       this.setFilterMachine('All');
       this.setFilterPart('All');
       this.setFilterMonth('All');
       this.setFilterColor('All');
-      this.setWeightUnit('kgs');
     },
   },
 };

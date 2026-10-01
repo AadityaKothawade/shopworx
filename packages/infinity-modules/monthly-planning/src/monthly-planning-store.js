@@ -13,7 +13,8 @@ export default ({
     filterPart: 'All',
     filterMonth: 'All',
     filterColor: 'All',
-    weightUnit: 'kgs',
+    // Weight unit is fixed to grams; the UI filter has been removed.
+    weightUnit: 'grams',
     selectedMonthYear: null,
     actualProductionData: [],
     selectedPartDetail: null,
