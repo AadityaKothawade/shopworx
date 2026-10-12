@@ -9,6 +9,7 @@
       </span>
     </portal>
 
+    <GestureDashboardControl />
     <DashboardLoading v-if="loading" />
 
     <v-container
@@ -95,6 +96,7 @@ import OEEDaywise from '../components/widgets/OEEDaywise.vue';
 import OEEMonthwise from '../components/widgets/OEEMonthwise.vue';
 import ProductionStatus from '../components/widgets/ProductionStatus.vue';
 import DashboardLoading from '../components/DashboardLoading.vue';
+import GestureDashboardControl from '../components/GestureDashboardControl.vue';
 
 export default {
   name: 'cellwiseProductionDashboard',
@@ -105,6 +107,7 @@ export default {
     OEEDaywise,
     OEEMonthwise,
     DashboardLoading,
+    GestureDashboardControl,
   },
   data() {
     return {
