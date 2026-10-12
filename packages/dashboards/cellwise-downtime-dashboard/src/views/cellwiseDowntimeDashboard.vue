@@ -12,6 +12,7 @@
       </span>
     </portal>
 
+    <GestureDashboardControl />
     <DashboardLoading v-if="loading || !initialized || !activeSite" />
 
     <v-container
@@ -127,9 +128,12 @@ import MachineDowntimeYesterday from '../components/widgets/MachineDowntimeYeste
 import MachineDowntimeWeek from '../components/widgets/MachineDowntimeWeek.vue';
 import DashboardLoading from '../components/DashboardLoading.vue';
 
+import GestureDashboardControl from '../components/GestureDashboardControl.vue';
+
 export default {
   name: 'cellwiseDowntimeDashboard',
   components: {
+    GestureDashboardControl,
     DeptMonth,
     DeptWeek,
     DeptYesterday,

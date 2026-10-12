@@ -1,0 +1,5 @@
+{
+  "part": "Another is a part name",
+  "reasons": ["Black Dot", "Color Line", "Flow Line", "Shot Mold", "Water Mark"],
+  "rejectedqty": [30, 55, 22, 15, 10]
+}

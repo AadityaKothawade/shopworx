@@ -12,6 +12,7 @@
       </span>
     </portal>
 
+    <GestureDashboardControl />
     <DashboardLoading v-if="loading || !initialized" />
 
     <v-container
@@ -128,9 +129,12 @@ import WorstIssueAnalysis from '../components/widgets/WorstIssueAnalysis.vue';
 import WorstPart from '../components/widgets/WorstPart.vue';
 import DashboardLoading from '../components/DashboardLoading.vue';
 
+import GestureDashboardControl from '../components/GestureDashboardControl.vue';
+
 export default {
   name: 'cellwiseQualityDashboard',
   components: {
+    GestureDashboardControl,
     CriticalPart,
     PPMDaywise,
     ProductionStatus,

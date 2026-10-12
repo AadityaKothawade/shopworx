@@ -1,0 +1,14 @@
+{
+  "greaterthangreen": 80,
+  "lessthanred": 70,
+  "theme": "dark",
+  "jsondata": false,
+  "dashboardTitle": "Production Dashboard",
+  "liveOEEandStatusIntervalinSec": 25,
+  "note": "Please use 'cellname=Cell-2' in url for dummy data",
+  "colors": {
+    "safe": "#FF00FF",
+    "warning": "#FFDA6B",
+    "danger": "#ED5353"
+  }
+}
