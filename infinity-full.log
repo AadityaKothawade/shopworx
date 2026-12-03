@@ -1,0 +1,137 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.infinity
+#1 transferring dockerfile: 412B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:18.20.4-bookworm-slim
+#2 DONE 1.9s
+
+#3 [internal] load metadata for docker.io/library/nginx:stable-alpine
+#3 DONE 1.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 136B done
+#4 DONE 0.0s
+
+#5 [build 1/6] FROM docker.io/library/node:18.20.4-bookworm-slim@sha256:f6c7e369acbef53d868ea2bda4a6e3bf4c2cdeda683f12a989211d0fbec7f8c4
+#5 resolve docker.io/library/node:18.20.4-bookworm-slim@sha256:f6c7e369acbef53d868ea2bda4a6e3bf4c2cdeda683f12a989211d0fbec7f8c4 0.0s done
+#5 DONE 0.0s
+
+#6 [build 2/6] WORKDIR /workspace
+#6 CACHED
+
+#7 [stage-1 1/2] FROM docker.io/library/nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+#7 resolve docker.io/library/nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 0.0s done
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 425.90kB 0.6s done
+#8 DONE 0.7s
+
+#9 [build 3/6] RUN npm install --global pnpm@10.27.0
+#9 8.373 
+#9 8.373 added 1 package in 5s
+#9 8.374 
+#9 8.374 1 package is looking for funding
+#9 8.374   run `npm fund` for details
+#9 8.375 npm notice
+#9 8.375 npm notice New major version of npm available! 10.7.0 -> 12.2.3
+#9 8.375 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 8.375 npm notice To update run: npm install -g npm@12.2.3
+#9 8.375 npm notice
+#9 DONE 8.5s
+
+#10 [build 4/6] COPY . .
+#10 DONE 8.9s
+
+#11 [build 5/6] RUN pnpm install --frozen-lockfile --ignore-scripts=false
+#11 1.975 Scope: all 169 workspace projects
+#11 2.502 Lockfile is up to date, resolution step is skipped
+#11 2.964 Progress: resolved 1, reused 0, downloaded 0, added 0
+#11 3.423 Packages: +2017
+#11 3.423 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#11 3.968 Progress: resolved 2017, reused 0, downloaded 0, added 0
+#11 5.021 Progress: resolved 2017, reused 0, downloaded 138, added 0
+#11 6.029 Progress: resolved 2017, reused 0, downloaded 255, added 0
+#11 7.073 Progress: resolved 2017, reused 0, downloaded 366, added 0
+#11 8.076 Progress: resolved 2017, reused 0, downloaded 565, added 72
+#11 8.657 
+#11 8.657    ╭──────────────────────────────────────────╮
+#11 8.657    │                                          │
+#11 8.657    │   Update available! 10.27.0 → 12.25.1.   │
+#11 8.657    │   Changelog: https://pnpm.io/v/12.25.1   │
+#11 8.657    │     To update, run: pnpm add -g pnpm     │
+#11 8.657    │                                          │
+#11 8.657    ╰──────────────────────────────────────────╯
+#11 8.657 
+#11 9.162 Progress: resolved 2017, reused 0, downloaded 686, added 108
+#11 10.17 Progress: resolved 2017, reused 0, downloaded 919, added 214
+#11 11.17 Progress: resolved 2017, reused 0, downloaded 936, added 230
+#11 12.23 Progress: resolved 2017, reused 0, downloaded 1103, added 301
+#11 13.23 Progress: resolved 2017, reused 0, downloaded 1356, added 442
+#11 14.23 Progress: resolved 2017, reused 0, downloaded 1457, added 853
+#11 15.24 Progress: resolved 2017, reused 0, downloaded 1475, added 961
+#11 16.24 Progress: resolved 2017, reused 0, downloaded 1610, added 1139
+#11 17.28 Progress: resolved 2017, reused 0, downloaded 1748, added 1346
+#11 18.38 Progress: resolved 2017, reused 0, downloaded 1797, added 1379
+#11 19.38 Progress: resolved 2017, reused 0, downloaded 1813, added 1382
+#11 20.39 Progress: resolved 2017, reused 0, downloaded 1869, added 1400
+#11 21.48 Progress: resolved 2017, reused 0, downloaded 1941, added 1420
+#11 22.52 Progress: resolved 2017, reused 0, downloaded 1996, added 1565
+#11 23.52 Progress: resolved 2017, reused 0, downloaded 1999, added 1902
+#11 24.52 Progress: resolved 2017, reused 0, downloaded 2000, added 2014
+#11 25.32 Progress: resolved 2017, reused 0, downloaded 2001, added 2017, done
+#11 29.54 
+#11 29.54 dependencies:
+#11 29.54 + @mediapipe/tasks-vision 0.10.14
+#11 29.54 + highcharts 8.2.2
+#11 29.54 + yorkie 2.0.0
+#11 29.54 
+#11 29.54 devDependencies:
+#11 29.54 + @changesets/cli 2.31.0
+#11 29.54 + commitizen 4.3.1
+#11 29.54 + cz-conventional-changelog 3.3.0
+#11 29.54 + husky 5.2.0
+#11 29.54 + turbo 2.9.16
+#11 29.54 
+#11 30.91 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#11 30.91 │                                                                              │
+#11 30.91 │   Ignored build scripts: @fortawesome/fontawesome-free@5.15.4,               │
+#11 30.91 │   core-js@2.6.12, core-js@3.49.0, ejs@2.7.4, node-sass@4.14.1,               │
+#11 30.91 │   yorkie@2.0.0.                                                              │
+#11 30.91 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#11 30.91 │   to run scripts.                                                            │
+#11 30.91 │                                                                              │
+#11 30.91 ╰──────────────────────────────────────────────────────────────────────────────╯
+#11 31.06 Done in 30.4s using pnpm v10.27.0
+#11 DONE 31.4s
+
+#12 [build 6/6] RUN pnpm build:infinity
+#12 3.531 
+#12 3.531 > shopworx@ build:infinity /workspace
+#12 3.531 > turbo run build --filter=@shopworx/infinity
+#12 3.531 
+#12 3.640 
+#12 3.640 Attention:
+#12 3.640 Turborepo now collects completely anonymous telemetry regarding usage.
+#12 3.640 This information is used to shape the Turborepo roadmap and prioritize features.
+#12 3.640 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+#12 3.640 https://turborepo.dev/docs/telemetry
+#12 3.640 
+#12 3.640 • turbo 2.9.16
+#12 5.526 
+#12 5.526    • Packages in scope: @shopworx/infinity
+#12 5.526    • Running build in 1 packages
+#12 5.526    • Remote caching disabled
+#12 5.526 
+#12 5.780 @shopworx/infinity:build: cache miss, executing 39c92b00e9206692
+#12 6.387 @shopworx/infinity:build: 
+#12 6.387 @shopworx/infinity:build: > @shopworx/infinity@4.17.1 build /workspace/packages/infinity
+#12 6.387 @shopworx/infinity:build: > vue-cli-service build
+#12 6.387 @shopworx/infinity:build: 
+#12 7.047 @shopworx/infinity:build: Browserslist: browsers data (caniuse-lite) is 7 months old. Please run:
+#12 7.047 @shopworx/infinity:build:   npx update-browserslist-db@latest
+#12 7.047 @shopworx/infinity:build:   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+#12 7.581 @shopworx/infinity:build: 
+#12 7.582 @shopworx/infinity:build: -  Building for production...
