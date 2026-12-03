@@ -25,6 +25,9 @@ importers:
 
   .:
     dependencies:
+      '@mediapipe/tasks-vision':
+        specifier: 0.10.14
+        version: 0.10.14
       highcharts:
         specifier: ^8.2.2
         version: 8.2.2
@@ -88,13 +91,13 @@ importers:
         version: link:../dashboards/carcass-weight-variation-dashboard
       '@shopworx/cellwise-downtime-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-downtime-dashboard-pr
+        version: link:../dashboards/cellwise-downtime-dashboard
       '@shopworx/cellwise-production-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-production-dashboard-pr
+        version: link:../dashboards/cellwise-production-dashboard
       '@shopworx/cellwise-quality-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-quality-dashboard-pr
+        version: link:../dashboards/cellwise-quality-dashboard
       '@shopworx/cylinder-block-dashboard':
         specifier: workspace:^
         version: link:../dashboards/cylinder-block-dashboard
@@ -1785,13 +1788,13 @@ importers:
         version: link:../infinity-modules/calibration-app
       '@shopworx/cellwise-downtime-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-downtime-dashboard-pr
+        version: link:../dashboards/cellwise-downtime-dashboard
       '@shopworx/cellwise-production-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-production-dashboard-pr
+        version: link:../dashboards/cellwise-production-dashboard
       '@shopworx/cellwise-quality-dashboard':
         specifier: workspace:^
-        version: link:../dashboards/cellwise-quality-dashboard-pr
+        version: link:../dashboards/cellwise-quality-dashboard
       '@shopworx/checklist-report':
         specifier: workspace:^
         version: link:../infinity-modules/checklist-report

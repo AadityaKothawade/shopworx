@@ -1,9 +1,0 @@
-{
-  "cellwiseProductionDashboard": {
-    "title": "Production Dashboard"
-  },
-  "filters": {
-    "selectCell": "Select Cell",
-    "selectMachine": "Select Machine"
-  }
-}

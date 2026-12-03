@@ -76,13 +76,14 @@
     "release:pre": "pnpm changeset pre enter next"
   },
   "devDependencies": {
+    "@changesets/cli": "2.31.0",
     "commitizen": "^4.2.4",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^5.0.1",
-    "@changesets/cli": "2.31.0",
     "turbo": "^2.5.6"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14",
     "highcharts": "^8.2.2",
     "yorkie": "^2.0.0"
   }
